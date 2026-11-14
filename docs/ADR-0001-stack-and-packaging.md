@@ -1,0 +1,167 @@
+# ADR-0001：技术栈、架构与 MSIX 交付
+
+- 状态：已接受（2026-11-15）
+- 决策者：用户（技术栈 / 视觉方向 / 交付）、lead（架构 / 打包）
+- 旧系统：`D:\source\forks\ApeRadar`（.NET 10 WPF，仅作只读参考与 fixture 来源）
+- 新系统：`NeoApeRadar`（本仓库）
+
+## 背景
+
+ApeRadar 是一个 World of Warships 的 Windows 桌面伴侣：监听游戏写入的 `tempArenaInfo.json`（或 `.wowsreplay`），解析对局元数据，从 WG Public / Vortex / Yuyuko 三路公开数据源取玩家战绩，计算队伍战力并生成可粘贴到游戏聊天的输出文本。旧实现约 9.3k 行 C#/XAML，已验证的行为包括隐藏战绩哨兵、加权胜率公式、8 种排序、模板标签、关注名单与自更新。
+
+本次重写的目标不是保持源码级兼容，而是：
+
+1. **现代化、优雅**：自有视觉语言与清晰的模块边界，而不是继续修补 WPF 代码后置。
+2. **仅 Windows**：可以使用 MSIX、Win32、托盘、全局热键、Mica 等平台能力。
+3. **个人自用**：不做旧版设置 / WatchList 迁移，不背负历史数据格式。
+4. **MSIX / Store 交付**：干净的安装、卸载与开始菜单入口。
+
+非目标：跨平台、旧版 `user.config` 兼容、首版上架 Store、游戏进程交互。
+
+## 决策
+
+### 1. 技术栈
+
+- **UI**：Tauri 2.12 + Svelte 5（runes）+ TypeScript + Vite。
+- **核心**：Rust（edition 2024，MSRV 跟随当前 stable），Cargo workspace。
+- **图表**：自绘 SVG/Canvas（KDE 曲线、点分布、构成条），不引入 ECharts 等重型图表库。
+- **样式**：CSS 自定义属性（design tokens）+ Svelte scoped CSS；不引入 Tailwind / UI kit。
+- **IPC 类型**：`ts-rs` 从 Rust DTO 生成 TS 类型；前端只通过 `src/lib/ipc.ts` 访问 Tauri。
+- **打包**：Tauri 构建应用目录 → `winapp` CLI（或 Windows SDK 的 `makeappx` + `signtool`）生成 MSIX。
+
+选择理由：视觉上限与迭代速度高于纯原生方案；安装包小；托盘 / 自启 / 全局热键 / 更新 / 单实例都有成熟插件；Rust 后端适合文件监听、限流与强类型领域逻辑。
+
+### 2. 仓库结构
+
+```text
+NeoApeRadar/
+  Cargo.toml                 # workspace
+  crates/
+    domain/                  # 纯领域：Battle、Participant、PlayerStats、加权胜率、排序、输出模板
+    application/             # BattleIntake 用例、端口（trait）、状态机、重试/取消
+    providers/               # WG Public / Vortex / Yuyuko：DTO、映射、限流、重试
+    infrastructure/          # replay 读取、文件监听、Settings、ShipCatalog、WatchList、日志
+  apps/desktop/
+    src/                     # Svelte 5 + TS
+    src-tauri/               # Tauri shell：命令、事件、托盘、窗口、MSIX 资源
+    package.json
+  docs/                      # ADR、设计方向
+  design/                    # 设计稿与走查截图
+  packaging/                 # MSIX 清单、证书脚本、App Installer 清单
+```
+
+依赖方向固定为：
+
+```text
+desktop ──> application ──> domain
+                ^
+                └── infrastructure / providers（实现 application/domain 定义的端口）
+```
+
+- `domain` 不依赖 Tauri、tokio、serde（DTO 除外）、任何 I/O。
+- `application` 只依赖 `domain` 和抽象端口；不读文件、不发请求。
+- `providers` / `infrastructure` 实现端口；可以被 fixture 与假实现替换。
+- `desktop` 只做适配：命令、事件、窗口、托盘、剪贴板；不写业务规则。
+
+### 3. 领域模型（与旧版的关键差异）
+
+- 用 `Participant`（对局中的玩家）与 `PlayerStats`（取回的战绩）分离旧版 `Player` 上帝类。
+- 战绩值不再使用 `-1` 哨兵：使用 `StatValue<T>`（`Known(T)` / `Hidden` / `Unavailable`），UI 统一渲染 `—`。
+- 加权胜率是纯函数：`weighted_winrate(&WeightingConfig, solo, div2, div3, ship) -> Option<f64>`；除零返回 `None`。
+- 排序是显式枚举 `SortOrder`（8 种），比较器集中在 `domain::ordering`，UI 与服务端共用同一顺序。
+- 输出文本使用标签注册表 + 类型化渲染，不再做 30 次 `String.Replace`；默认模板保持中文对局习惯，标签集合与旧版等价，渲染结果用 `insta` 快照锁定。
+- 关注名单枚举为 `Positive` / `Negative` / `Cheater` / `None`；不做 `Negtive` 拼写兼容（无迁移）。
+
+### 4. 数据流
+
+```text
+notify(FileSystemWatcher)
+  → debounce 250ms + fallback poll 5s
+  → BattleSource::latest()
+  → parse tempArenaInfo.json / .wowsreplay
+  → resolve Server（ClientRunner.log "Selected realm: " 或设置）
+  → StatsProvider 选择（CN/RU → Vortex；其余 WG Public；可选 Yuyuko 代理）
+  → 限流 + 重试 + 取消
+  → normalize → PlayerStats
+  → WatchList + ShipCatalog enrich
+  → Battlefield aggregate + OutputText
+  → event battle:ready → Svelte store → render
+```
+
+状态机：`Idle → Detecting → Loading { attempt } → Ready | Error { kind }`。所有状态变化通过事件推送；前端不轮询命令。
+
+### 5. IPC 契约
+
+命令（窄、幂等、无业务规则）：
+
+- `get_app_state()`、`load_battle(path)`、`refresh_latest()`、`pick_replay()`
+- `get_settings()`、`update_settings(patch)`、`set_game_path(path)`
+- `set_watch_status(player_id, status)`、`list_watchlist()`
+- `copy_output()`、`save_screenshot()`、`open_external(url)`
+
+事件：
+
+- `battle:state`（`idle | detecting | loading | ready | error`）
+- `battle:progress`（attempt、阶段、已用时）
+- `battle:ready`（`BattlefieldDto` + `output_text`）
+- `toast`（level、消息键、可选参数）
+
+DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `apps/desktop/src/lib/contracts.ts`；禁止直接把领域类型序列化给 UI。
+
+### 6. 错误模型
+
+`AppError`（`thiserror`）至少覆盖：`FileFormat`、`ServerDetection`、`Network`、`Api`、`Json`、`RateLimited`、`Update`、`Platform`。每个错误有稳定的 `code` 与 i18n 键；日志记录结构化字段，不把内部错误字符串直接展示给用户。
+
+### 7. 打包与更新（MSIX）
+
+Tauri 官方不产出 MSIX，采用后置打包：
+
+```text
+pnpm tauri build --no-bundle
+  → 暂存 dist/（exe + WebView2 资源 + assets）
+  → winapp pack dist --cert devcert.pfx        # 或 makeappx pack + signtool sign
+  → NeoApeRadar_<version>_x64.msix
+```
+
+关键约束与决策：
+
+- **包标识**：`Identity Name`、`Publisher` 与签名证书 Subject 必须完全一致；自签证书安装到本机 `Trusted People` / `Trusted Root` 一次。
+- **只读安装目录**：MSIX 安装后应用目录不可写；用户数据统一放 `%LOCALAPPDATA%\NeoApeRadar`。
+- **AppData 虚拟化**：manifest 设置 `desktop6:FileSystemWriteVirtualization="disabled"` 与 `desktop6:RegistryWriteVirtualization="disabled"`，并声明 `unvirtualizedResources` 受限能力，确保日志 / 截图 / 设置在真实路径。仅侧载使用；若上架 Store，这条需改为 package-local AppData。
+- **更新**：不使用 Tauri 内置 updater（它会替换安装目录）。侧载用 `.appinstaller`（`OnLaunch` 检查、`HoursBetweenUpdateChecks`），托管在 HTTPS 静态地址；上架 Store 则由 Store 更新。版本号必须递增。
+- **自启**：使用 MSIX 的 `windows.startupTask` 扩展（用户在“设置 → 应用 → 启动”中可见），不使用 `HKCU\Run`（会被虚拟化）。
+- **WebView2**：Windows 11 自带；若未来支持 Win10，安装器 / 首次运行需引导 Evergreen Runtime。
+- **开发回路**：`tauri dev` 用于日常快速迭代（无包标识）；`winapp run` / 安装 MSIX 用于验证包标识、启动任务、通知与路径。
+
+### 8. 用户数据
+
+```text
+%LOCALAPPDATA%\NeoApeRadar\
+  settings.json        # 版本化 schema + 原子写
+  watchlist.json       # 按服务器 / account_id 分组
+  logs\                # tracing 滚动日志
+  screenshots\         # PNG
+  catalog\ships.json   # 船只目录（可更新）
+```
+
+不读取旧版 `ApeRadar` 目录；不写安装目录；不覆盖用户数据。
+
+### 9. 质量门禁
+
+- Rust：`cargo fmt --check`、`cargo clippy -- -D warnings`、`cargo test`。
+- 前端：`svelte-check`、`vitest`（纯格式化函数与关键组件）、`vite build`。
+- 契约：真实 `tempArenaInfo.json` / `.wowsreplay` fixture；三家 API 的固定响应 fixture；输出文本 `insta` 快照。
+- 性能预算：冷启动到可交互 < 800ms；空闲内存 < 180MB；空闲 CPU < 0.5%；开战加载在 2.5s 内进入 `Ready`（网络正常时）。
+- 手工验收：Windows 11 25H2、MSIX 安装/升级/卸载、无网络、损坏 replay、隐藏战绩、双服务器、深/浅色、125%/150% DPI。
+
+## 后果
+
+- 正面：视觉自由度高；Rust 领域层可测试、可替换数据源；MSIX 安装体验接近原生应用；安装包小。
+- 负面：Rust + TS 双栈；WebView2 依赖；MSIX 签名与更新链路比 NSIS 复杂；自签证书需要一次信任操作；MSIX 的 AppData 虚拟化与 Store 政策需要持续注意。
+- 风险缓解：开发期以 `tauri dev` 为主；MSIX 只在发布前验证；先把 domain / application 做成可独立测试的 crate，UI 可替换。
+
+## 未决
+
+1. **更新通道**：侧载 + App Installer（推荐，个人自用）／仅手动重装／上架 Store。
+2. **视觉方向**：Quiet Bridge（见 `docs/design-direction.md` 与 `design/mock.html`）是否作为最终方向，或需要更冷/更暖/更克制的变体。
+3. **v1 范围**：先做核心闭环（自动检测 → 面板 → 输出 → 复制），还是首版就补齐关注名单、截图、双语、自更新等全部旧功能。

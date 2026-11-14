@@ -1,0 +1,36 @@
+# Rust / Cargo
+target/
+Cargo.lock.bak
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Tauri
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/schemas/
+
+# MSIX / signing
+*.msix
+*.msixbundle
+*.appx
+*.appxupload
+*.pfx
+*.cer
+msix-staging/
+msix-output/
+packaging/certs/
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+*.user
+Thumbs.db
+.DS_Store
+
+# Logs / local data
+*.log
+logs/

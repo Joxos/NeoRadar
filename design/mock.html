@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoApeRadar — Quiet Bridge 设计稿</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --font-ui: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+
+    --bg: #0a0e13;
+    --surface: #10161e;
+    --surface-2: #151d27;
+    --surface-3: #1a2330;
+    --line: rgba(255,255,255,.07);
+    --line-strong: rgba(255,255,255,.12);
+    --text: #e8eef6;
+    --text-2: #a7b4c4;
+    --text-3: #6f7d8e;
+    --accent: #f2b35c;
+    --accent-ink: #1a1206;
+    --ally: #5aa7ff;
+    --enemy: #ff6b7a;
+    --good: #56d4a2;
+    --bad: #ff7b86;
+    --cheater: #c792ea;
+    --warn: #f2b35c;
+    --glow: rgba(90,140,220,.10);
+    --desktop-1: #06090d;
+    --desktop-2: #0b1119;
+    --shadow: 0 30px 80px rgba(0,0,0,.55);
+    --titlebar: rgba(16,22,30,.72);
+    --popover: rgba(18,25,35,.94);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f1ec;
+    --surface: #fbfaf7;
+    --surface-2: #f4f1ea;
+    --surface-3: #ece8df;
+    --line: rgba(20,28,38,.09);
+    --line-strong: rgba(20,28,38,.16);
+    --text: #17202a;
+    --text-2: #5b6673;
+    --text-3: #8a94a0;
+    --accent: #a9661c;
+    --accent-ink: #fffaf1;
+    --ally: #2563b8;
+    --enemy: #c23b4a;
+    --good: #1f8f68;
+    --bad: #c23b4a;
+    --cheater: #7b4aa8;
+    --warn: #a9661c;
+    --glow: rgba(180,150,100,.10);
+    --desktop-1: #e9e5dc;
+    --desktop-2: #dcd6ca;
+    --shadow: 0 30px 80px rgba(60,50,30,.22);
+    --titlebar: rgba(251,250,247,.78);
+    --popover: rgba(255,254,251,.96);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 28px;
+    overflow: hidden;
+    color: var(--text);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 600px at 15% -10%, rgba(70,110,170,.16), transparent 60%),
+      radial-gradient(900px 700px at 100% 110%, rgba(150,100,50,.12), transparent 60%),
+      linear-gradient(145deg, var(--desktop-1), var(--desktop-2));
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .35;
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(800px 500px at 50% 30%, #000 0%, transparent 80%);
+  }
+
+  .app {
+    position: relative;
+    width: 1544px;
+    height: 944px;
+    max-width: calc(100vw - 56px);
+    max-height: calc(100vh - 56px);
+    display: grid;
+    grid-template-rows: 56px minmax(0, 1fr) 150px;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.04);
+    isolation: isolate;
+  }
+  .app::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(1100px 420px at 50% -10%, var(--glow), transparent 62%),
+      linear-gradient(180deg, rgba(255,255,255,.012), transparent 18%);
+  }
+  .app > * { position: relative; z-index: 1; }
+
+  /* ---------- titlebar ---------- */
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-left: 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--titlebar);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    user-select: none;
+    -webkit-app-region: drag;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 226px; }
+  .brand-mark { width: 23px; height: 23px; color: var(--accent); flex: 0 0 auto; }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: .2px; }
+  .brand-ver {
+    font: 9.5px/1 var(--font-mono);
+    color: var(--text-3);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 3px 5px;
+    margin-left: 2px;
+  }
+  .battle-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 14%, transparent);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  .status-main { color: var(--text); font-weight: 600; }
+  .status-sep { color: var(--text-3); }
+  .titlebar-spacer { flex: 1; }
+  .titlebar-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    -webkit-app-region: no-drag;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px;
+    margin-right: 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font: 10.5px/1 var(--font-mono);
+    letter-spacing: .1em;
+  }
+  .chip i {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--good);
+  }
+  .icon-btn {
+    width: 32px; height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .icon-btn:hover { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+  .icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .win-controls { display: flex; align-self: stretch; height: 56px; margin-left: 7px; }
+  .win-btn {
+    width: 46px; height: 100%;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    cursor: default;
+  }
+  .win-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.2; }
+  .win-btn:hover { background: var(--surface-2); color: var(--text); }
+  .win-btn.close:hover { background: #c42b1c; color: #fff; }
+
+  /* ---------- workspace ---------- */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+  }
+  .team {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .team-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+  .team-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .team-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .team-dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 auto; }
+  .team-dot.ally { background: var(--ally); box-shadow: 0 0 12px color-mix(in srgb, var(--ally) 40%, transparent); }
+  .team-dot.enemy { background: var(--enemy); box-shadow: 0 0 12px color-mix(in srgb, var(--enemy) 40%, transparent); }
+  .micro { font-size: 9.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); }
+  .team-count { font: 10.5px/1 var(--font-mono); color: var(--text-3); }
+  .team-agg { display: flex; align-items: flex-end; gap: 18px; }
+  .agg { display: flex; flex-direction: column; gap: 4px; }
+  .agg span { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .agg b { font: 600 16px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+  .comp { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-top: 11px; }
+  .comp i { display: block; height: 3px; border-radius: 2px; background: var(--type-color); opacity: .95; }
+
+  .col-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 27px;
+    padding-right: 12px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    color: var(--text-3);
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .col-head .who { flex: 1 1 auto; min-width: 0; }
+  .col-head .num { flex: 0 0 auto; text-align: right; }
+  .stripe-spacer { width: 3px; height: 10px; margin-right: 9px; flex: 0 0 auto; }
+  .ship-spacer { width: 30px; flex: 0 0 auto; }
+  .badge-spacer { width: 16px; flex: 0 0 auto; }
+
+  .rows { display: flex; flex-direction: column; min-height: 0; }
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding-right: 12px;
+    border-bottom: 1px solid var(--line);
+    transition: background 120ms ease;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: var(--surface-2); }
+  .row .stripe { width: 3px; align-self: stretch; margin-right: 9px; flex: 0 0 auto; background: transparent; }
+  .row.watch-positive .stripe { background: var(--good); }
+  .row.watch-negtive .stripe { background: var(--bad); }
+  .row.watch-cheater .stripe { background: var(--cheater); }
+
+  .ship-badge {
+    position: relative;
+    flex: 0 0 30px;
+    width: 30px; height: 30px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--type) 30%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--type) 11%, transparent);
+    color: var(--type);
+    font: 600 9.5px/1 var(--font-ui);
+    letter-spacing: .04em;
+  }
+  .ship-badge .tier {
+    position: absolute;
+    right: -3px; bottom: -3px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--text-2);
+    font: 600 8px/12px var(--font-mono);
+    text-align: center;
+  }
+  .who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .who .line1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .clan { flex: 0 0 auto; color: var(--text-3); font: 600 10.5px/1 var(--font-mono); }
+  .pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--text); }
+  .who .line2 { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; color: var(--text-2); }
+  .ship { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { color: var(--text-3); }
+  .shiptype { color: var(--text-3); font-size: 10px; white-space: nowrap; }
+  .hidden-chip { flex: 0 0 auto; padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; color: var(--text-3); font-size: 9px; }
+  .num { flex: 0 0 auto; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .battles { width: 54px; font-size: 11.5px; color: var(--text-2); }
+  .wr { width: 60px; font-size: 14px; font-weight: 600; }
+  .weighted { width: 60px; font-size: 12px; font-weight: 600; color: var(--text); }
+  .shipwr { width: 56px; font-size: 11.5px; color: var(--text-3); }
+  .wr.high, .weighted.high { color: var(--good); }
+  .wr.elite, .weighted.elite { color: var(--accent); }
+  .wr.low, .weighted.low { color: var(--bad); }
+  .wr.mid, .weighted.mid { color: var(--text-2); }
+  .is-hidden .who, .is-hidden .num { opacity: .5; }
+  .badge { flex: 0 0 16px; width: 16px; height: 16px; display: grid; place-items: center; }
+  .badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .badge.positive { color: var(--good); }
+  .badge.negtive { color: var(--bad); }
+  .badge.cheater { color: var(--cheater); }
+
+  .team.enemy .row { flex-direction: row-reverse; padding-left: 12px; padding-right: 0; }
+  .team.enemy .row .stripe { margin-right: 0; margin-left: 9px; }
+  .team.enemy .who { align-items: flex-end; text-align: right; }
+  .team.enemy .who .line1, .team.enemy .who .line2 { justify-content: flex-end; }
+  .team.enemy .num { text-align: left; }
+  .team.enemy .team-top { flex-direction: row-reverse; }
+  .team.enemy .team-agg { flex-direction: row-reverse; }
+  .team.enemy .team-title { flex-direction: row-reverse; }
+  .team.enemy .col-head { flex-direction: row-reverse; padding-left: 12px; padding-right: 0; }
+  #balanceChart text { font-family: var(--font-ui); }
+  .team.enemy .col-head .num { text-align: left; }
+  .team.enemy .col-head .who { text-align: right; }
+  .team.enemy .stripe-spacer { margin-right: 0; margin-left: 9px; }
+
+  /* ---------- analysis ---------- */
+  .analysis { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .panel.balance { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px 14px 10px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .panel-title { font-size: 13px; font-weight: 600; }
+  .balance-sub { margin-top: 5px; color: var(--text-3); font-size: 10.5px; }
+  .balance-nums { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 15px; }
+  .side { display: flex; flex-direction: column; gap: 5px; }
+  .side.enemy { align-items: flex-end; text-align: right; }
+  .side .big { font: 600 27px/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .side.ally .big { color: var(--ally); }
+  .side.enemy .big { color: var(--enemy); }
+  .side .sub { font-size: 9.5px; color: var(--text-3); letter-spacing: .06em; }
+  .delta {
+    align-self: center;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 5px 8px;
+    border: 1px solid color-mix(in srgb, var(--good) 26%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--good) 9%, transparent);
+    color: var(--good);
+    font: 600 11px/1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .delta.negative { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 26%, transparent); background: color-mix(in srgb, var(--bad) 9%, transparent); }
+  .chart-wrap { flex: 1 1 auto; min-height: 0; margin: 4px -3px 0; }
+  .chart-wrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 1px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 9.5px;
+  }
+  .chart-legend .key { display: inline-flex; align-items: center; gap: 5px; }
+  .chart-legend .key i { width: 9px; height: 2px; border-radius: 2px; background: currentColor; }
+  .chart-legend .key.ally { color: var(--ally); }
+  .chart-legend .key.enemy { color: var(--enemy); }
+
+  .panel.watch { flex: 0 0 auto; padding: 12px 14px 8px; }
+  .watch-list { display: flex; flex-direction: column; margin-top: 4px; }
+  .watch-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 11.5px; }
+  .watch-item:first-child { border-top: 0; }
+  .watch-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+  .watch-ico { width: 14px; height: 14px; display: grid; place-items: center; flex: 0 0 auto; }
+  .watch-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .watch-ico.positive { color: var(--good); }
+  .watch-ico.negtive { color: var(--bad); }
+  .watch-ico.cheater { color: var(--cheater); }
+  .watch-name { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .watch-ship { color: var(--text-3); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .watch-team { margin-left: auto; font: 9.5px/1 var(--font-mono); letter-spacing: .08em; white-space: nowrap; }
+  .watch-team.ally { color: var(--ally); }
+  .watch-team.enemy { color: var(--enemy); }
+  .watch-empty { padding: 12px 0 6px; color: var(--text-3); font-size: 11px; }
+
+  /* ---------- console ---------- */
+  .console {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .console-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .console-title { font-size: 12px; font-weight: 600; }
+  .console-meta { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+  .chip-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-3);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .chip-soft.accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 27px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 600 11px/1 var(--font-ui);
+    cursor: pointer;
+    transition: filter 120ms ease, transform 120ms ease;
+  }
+  .copy-btn:hover { filter: brightness(1.07); }
+  .copy-btn:active { transform: translateY(1px); }
+  .copy-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .console-body { flex: 1 1 auto; min-height: 0; padding: 9px 14px; overflow: hidden; }
+  .output {
+    margin: 0;
+    font: 11.5px/1.72 var(--font-mono);
+    color: var(--text-2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .output .tag-ally { color: var(--ally); }
+  .output .tag-enemy { color: var(--enemy); }
+  .output .tag-strong { color: var(--text); font-weight: 600; }
+  .output .tag-dim { color: var(--text-3); }
+
+  /* ---------- detail popover ---------- */
+  .detail {
+    position: fixed;
+    z-index: 40;
+    width: 326px;
+    padding: 12px 13px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--popover);
+    box-shadow: 0 18px 48px rgba(0,0,0,.45);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    opacity: 0;
+    transform: translateY(3px);
+    pointer-events: none;
+    transition: opacity 120ms ease, transform 120ms ease;
+  }
+  .detail.show { opacity: 1; transform: none; }
+  .detail-head { display: flex; align-items: baseline; gap: 7px; }
+  .detail-name { font-size: 13px; font-weight: 600; }
+  .detail-ship { color: var(--text-3); font-size: 10.5px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 10px; margin-top: 10px; }
+  .detail-col { display: flex; flex-direction: column; gap: 5px; }
+  .detail-col-title { font-size: 9px; letter-spacing: .14em; color: var(--text-3); text-transform: uppercase; }
+  .detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11px; }
+  .detail-row span { color: var(--text-3); }
+  .detail-row b { font: 600 11px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+  .detail-divider { background: var(--line); }
+  .detail-sub { display: flex; gap: 12px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 10px; }
+  .detail-sub b { color: var(--text-2); font-family: var(--font-mono); font-weight: 600; }
+  .detail-hidden { margin-top: 9px; color: var(--text-3); font-size: 11px; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    right: 46px;
+    bottom: 196px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 13px;
+    border: 1px solid color-mix(in srgb, var(--good) 26%, transparent);
+    border-radius: 7px;
+    background: var(--popover);
+    box-shadow: 0 12px 32px rgba(0,0,0,.35);
+    color: var(--text);
+    font-size: 11.5px;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast svg { width: 15px; height: 15px; stroke: var(--good); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 14%, transparent); }
+    50% { opacity: .55; box-shadow: 0 0 0 5px color-mix(in srgb, var(--good) 6%, transparent); }
+  }
+  @keyframes row-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .row { animation: row-in 220ms ease both; animation-delay: calc(var(--i, 0) * 12ms); }
+  .no-anim *, .no-anim *::before, .no-anim *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  @media (max-width: 1280px) {
+    .workspace { grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1fr); }
+    .team-agg { gap: 12px; }
+    .battles { width: 46px; }
+    .wr, .weighted { width: 54px; }
+    .shipwr { width: 50px; }
+  }
+  @media (max-width: 1080px) {
+    .app { grid-template-rows: 56px minmax(0, 1fr) 132px; }
+    .team-agg .agg:nth-child(3) { display: none; }
+    .comp { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="titlebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" opacity=".30"/>
+          <circle cx="12" cy="12" r="5.4" opacity=".55"/>
+          <path d="M12 3v9l6.2 3.9"/>
+          <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="brand-name">NeoApeRadar</span>
+        <span class="brand-ver">0.1.0</span>
+      </div>
+
+      <div class="battle-status">
+        <span class="status-dot"></span>
+        <span class="status-main">战斗中</span>
+        <span class="status-sep">·</span>
+        <span>随机战 12v12</span>
+        <span class="status-sep">·</span>
+        <span class="mono">03:41</span>
+      </div>
+
+      <span class="titlebar-spacer"></span>
+
+      <div class="titlebar-actions">
+        <span class="chip"><i></i>ASIA</span>
+        <button class="icon-btn" id="btnRefresh" title="重新读取最近对局" aria-label="重新读取最近对局">
+          <svg viewBox="0 0 16 16"><path d="M13.2 8a5.2 5.2 0 1 1-1.65-3.8"/><path d="M13.2 2.8v3.1h-3.1"/></svg>
+        </button>
+        <button class="icon-btn" id="btnOpen" title="打开回放文件" aria-label="打开回放文件">
+          <svg viewBox="0 0 16 16"><path d="M2 5.4V12a1.4 1.4 0 0 0 1.4 1.4h9.2A1.4 1.4 0 0 0 14 12V6.4A1.4 1.4 0 0 0 12.6 5H8.2L6.8 3H3.4A1.4 1.4 0 0 0 2 4.4v1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnShot" title="保存截图" aria-label="保存截图">
+          <svg viewBox="0 0 16 16"><rect x="2" y="4.4" width="12" height="8.8" rx="1.8"/><circle cx="8" cy="8.8" r="2.4"/><path d="M5.4 4.4 6.2 2.7h3.6l.8 1.7"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="设置" aria-label="设置">
+          <svg viewBox="0 0 16 16"><path d="M2.6 5.2h10.8M2.6 8h7.2M2.6 10.8h4.6"/><circle cx="12.1" cy="8" r="1.4"/><circle cx="9.4" cy="10.8" r="1.4"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="切换深色 / 浅色" aria-label="切换深色 / 浅色">
+          <svg id="themeIcon" viewBox="0 0 16 16"></svg>
+        </button>
+      </div>
+
+      <div class="win-controls">
+        <button class="win-btn" title="最小化" aria-label="最小化"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+        <button class="win-btn" title="最大化" aria-label="最大化"><svg viewBox="0 0 12 12"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx=".8"/></svg></button>
+        <button class="win-btn close" title="关闭" aria-label="关闭"><svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9"/></svg></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="team ally" id="allyTeam" aria-label="我方队伍"></section>
+
+      <aside class="analysis">
+        <section class="panel balance">
+          <div class="panel-head">
+            <span class="panel-title">战力对比</span>
+            <span class="micro">MATCH BALANCE</span>
+          </div>
+          <div class="balance-sub">断层线 · 随机战 · WG Public</div>
+          <div class="balance-nums">
+            <div class="side ally">
+              <span class="big" id="allyAvg">—</span>
+              <span class="sub" id="allySub">加权平均</span>
+            </div>
+            <span class="delta" id="delta">—</span>
+            <div class="side enemy">
+              <span class="big" id="enemyAvg">—</span>
+              <span class="sub" id="enemySub">加权平均</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="balanceChart" viewBox="0 0 360 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="双方加权胜率分布"></svg>
+          </div>
+          <div class="chart-legend">
+            <span class="key ally"><i></i>我方 11 有效</span>
+            <span class="key enemy"><i></i>敌方 12 有效</span>
+          </div>
+        </section>
+
+        <section class="panel watch">
+          <div class="panel-head">
+            <span class="panel-title">关注命中 <span id="watchCount" class="mono" style="color:var(--accent)">4</span></span>
+            <span class="micro">WATCHLIST</span>
+          </div>
+          <div class="watch-list" id="watchList"></div>
+        </section>
+      </aside>
+
+      <section class="team enemy" id="enemyTeam" aria-label="敌方队伍"></section>
+    </main>
+
+    <footer class="console">
+      <div class="console-head">
+        <span class="console-title">输出文本</span>
+        <span class="micro">OUTPUT</span>
+        <div class="console-meta">
+          <span class="chip-soft accent">自动复制 开</span>
+          <span class="chip-soft">140 字符分段</span>
+          <span class="mono" id="charCount" style="font-size:10px;color:var(--text-3)">—</span>
+          <button class="copy-btn" id="btnCopy">
+            <svg viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="7.6" height="7.6" rx="1.3"/><path d="M3.2 10V4.9A1.7 1.7 0 0 1 4.9 3.2H10"/></svg>
+            复制
+          </button>
+        </div>
+      </div>
+      <div class="console-body">
+        <pre class="output" id="outputText"></pre>
+      </div>
+    </footer>
+  </div>
+
+  <div class="detail" id="detail"></div>
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 16 16"><path d="m3.4 8.4 3 3 6.2-6.4"/></svg>
+    <span>已复制到剪贴板</span>
+  </div>
+
+<script>
+  const TYPE = {
+    BB: { label: '战列舰', color: '#d9a25f' },
+    CA: { label: '巡洋舰', color: '#7fb2e5' },
+    DD: { label: '驱逐舰', color: '#7fd1a6' },
+    CV: { label: '航母',   color: '#c792ea' },
+    SS: { label: '潜艇',   color: '#9aa7b4' },
+  };
+  const WATCH = {
+    positive: { label: '正向关注', icon: 'shield' },
+    negtive:  { label: '负向关注', icon: 'flag' },
+    cheater:  { label: '作弊嫌疑', icon: 'alert' },
+  };
+  const ICONS = {
+    shield: '<svg viewBox="0 0 16 16"><path d="M8 1.8 13 3v4.2c0 3.3-2.2 5.7-5 6.9-2.8-1.2-5-3.6-5-6.9V3l5-1.2z"/><path d="m5.6 7.8 1.6 1.6 3.2-3.2"/></svg>',
+    flag:   '<svg viewBox="0 0 16 16"><path d="M4 14V3M4 3h8l-2 3 2 3H4"/></svg>',
+    alert:  '<svg viewBox="0 0 16 16"><path d="M8 2 14.6 13H1.4L8 2z"/><path d="M8 6v3.2M8 11.4v.2"/></svg>',
+  };
+
+  const allies = [
+    { id: 1,  clan: 'APES', name: '深海', ship: 'Yamato',          type: 'BB', tier: 'X',  wr: 58.4, weighted: 58.9, battles: 12480, shipwr: 61.2, status: 'positive', solo: 57.1, div2: 56.4, div3: 55.8, avgDmg: 118420, avgExp: 1780, shipBattles: 312, shipDmg: 112540 },
+    { id: 2,  clan: 'KAMI', name: '冰河', ship: 'Petropavlovsk',   type: 'CA', tier: 'X',  wr: 56.1, weighted: 56.8, battles: 9820,  shipwr: 57.8, solo: 55.2, div2: 54.9, div3: 54.1, avgDmg: 96400,  avgExp: 1620, shipBattles: 418, shipDmg: 92110 },
+    { id: 3,  clan: 'APES', name: '风铃', ship: 'Shimakaze',       type: 'DD', tier: 'X',  wr: 47.2, weighted: 47.4, battles: 15320, shipwr: 44.1, status: 'negtive', solo: 46.8, div2: 47.9, div3: 48.2, avgDmg: 58200,  avgExp: 1310, shipBattles: 1064, shipDmg: 54120 },
+    { id: 4,  clan: 'SEA',  name: '白鲸', ship: 'Gearing',         type: 'DD', tier: 'X',  wr: 52.6, weighted: 53.6, battles: 7640,  shipwr: 54.0, solo: 52.1, div2: 52.8, div3: 53.3, avgDmg: 61400,  avgExp: 1400, shipBattles: 236, shipDmg: 62800 },
+    { id: 5,  clan: 'KAMI', name: '北风', ship: 'Halland',         type: 'DD', tier: 'X',  wr: 54.8, weighted: 55.1, battles: 11200, shipwr: 55.6, solo: 54.0, div2: 53.7, div3: 54.4, avgDmg: 66800,  avgExp: 1480, shipBattles: 522, shipDmg: 68100 },
+    { id: 6,  clan: 'APES', name: '孤狼', ship: 'Montana',         type: 'BB', tier: 'X',  wr: 49.8, weighted: 51.2, battles: 22100, shipwr: 48.2, solo: 49.1, div2: 50.4, div3: 51.0, avgDmg: 104800, avgExp: 1690, shipBattles: 1840, shipDmg: 96300 },
+    { id: 7,  clan: 'SEA',  name: '苍蓝', ship: 'Des Moines',       type: 'CA', tier: 'X',  wr: 55.3, weighted: 56.7, battles: 8930,  shipwr: 56.4, solo: 54.7, div2: 55.1, div3: 55.9, avgDmg: 102300, avgExp: 1710, shipBattles: 604, shipDmg: 108900 },
+    { id: 8,  clan: 'APES', name: '铁锚', ship: 'Kremlin',         type: 'BB', tier: 'X',  wr: 51.4, weighted: 52.9, battles: 13450, shipwr: 50.9, solo: 50.8, div2: 51.6, div3: 52.2, avgDmg: 109600, avgExp: 1740, shipBattles: 782, shipDmg: 105400 },
+    { id: 9,  clan: 'SEA',  name: '夜航', ship: 'Worcester',       type: 'CA', tier: 'X',  wr: 53.7, weighted: 54.0, battles: 6780,  shipwr: 54.8, solo: 53.2, div2: 53.6, div3: 54.1, avgDmg: 98600,  avgExp: 1650, shipBattles: 391, shipDmg: 94200 },
+    { id: 10, clan: 'KAMI', name: '雾岛', ship: 'Venezia',         type: 'CA', tier: 'X',  wr: 57.9, weighted: 58.2, battles: 10560, shipwr: 58.1, solo: 56.8, div2: 57.4, div3: 56.2, avgDmg: 121300, avgExp: 1820, shipBattles: 908, shipDmg: 126800 },
+    { id: 11, clan: 'SEA',  name: '雷电', ship: 'Alaska',          type: 'CA', tier: 'IX', wr: 48.6, weighted: 50.3, battles: 18770, shipwr: 47.5, solo: 48.0, div2: 49.2, div3: 48.7, avgDmg: 87400,  avgExp: 1520, shipBattles: 1326, shipDmg: 81200 },
+    { id: 12, clan: 'SEA',  name: '隐者', ship: 'U-2501',          type: 'SS', tier: 'X',  hidden: true,                    shipwr: null },
+  ];
+
+  const enemies = [
+    { id: 1,  clan: 'WOLF', name: '孤狼', ship: 'Montana',         type: 'BB', tier: 'X',  wr: 50.2, weighted: 49.8, battles: 19870, shipwr: 51.1, solo: 49.4, div2: 50.1, div3: 49.7, avgDmg: 101200, avgExp: 1650, shipBattles: 2010, shipDmg: 99400 },
+    { id: 2,  clan: 'WOLF', name: '赤城', ship: 'Hakuryu',         type: 'CV', tier: 'X',  wr: 55.1, weighted: 53.8, battles: 6120,  shipwr: 56.8, solo: 54.2, div2: 53.1, div3: 52.8, avgDmg: 131800, avgExp: 1880, shipBattles: 274, shipDmg: 142600 },
+    { id: 3,  clan: 'NEKO', name: '猫耳', ship: 'Shimakaze',       type: 'DD', tier: 'X',  wr: 46.8, weighted: 45.9, battles: 24310, shipwr: 43.2, status: 'negtive', solo: 46.1, div2: 45.4, div3: 46.0, avgDmg: 54800,  avgExp: 1280, shipBattles: 3140, shipDmg: 51200 },
+    { id: 4,  clan: 'NEKO', name: '月影', ship: 'Petropavlovsk',   type: 'CA', tier: 'X',  wr: 53.4, weighted: 53.2, battles: 8760,  shipwr: 52.9, solo: 52.8, div2: 53.4, div3: 53.0, avgDmg: 92800,  avgExp: 1580, shipBattles: 386, shipDmg: 88400 },
+    { id: 5,  clan: 'WOLF', name: '灰烬', ship: 'Kremlin',         type: 'BB', tier: 'X',  wr: 48.9, weighted: 49.6, battles: 16780, shipwr: 47.8, solo: 48.2, div2: 49.1, div3: 48.4, avgDmg: 103100, avgExp: 1660, shipBattles: 1240, shipDmg: 98200 },
+    { id: 6,  clan: 'NEKO', name: '银翼', ship: 'Halland',         type: 'DD', tier: 'X',  wr: 51.7, weighted: 51.8, battles: 9940,  shipwr: 52.2, solo: 51.0, div2: 51.4, div3: 52.1, avgDmg: 63200,  avgExp: 1430, shipBattles: 468, shipDmg: 64800 },
+    { id: 7,  clan: 'WOLF', name: '猎手', ship: 'Gearing',         type: 'DD', tier: 'X',  wr: 49.5, weighted: 48.8, battles: 13220, shipwr: 50.4, solo: 48.9, div2: 49.6, div3: 49.2, avgDmg: 59600,  avgExp: 1370, shipBattles: 792, shipDmg: 57400 },
+    { id: 8,  clan: 'NEKO', name: '赤瞳', ship: 'Des Moines',       type: 'CA', tier: 'X',  wr: 54.2, weighted: 54.2, battles: 7210,  shipwr: 55.3, solo: 53.6, div2: 54.0, div3: 53.8, avgDmg: 100400, avgExp: 1670, shipBattles: 512, shipDmg: 106800 },
+    { id: 9,  clan: 'WOLF', name: '霜刃', ship: 'Venezia',         type: 'CA', tier: 'X',  wr: 52.8, weighted: 52.9, battles: 11080, shipwr: 51.7, solo: 52.1, div2: 52.6, div3: 53.2, avgDmg: 114800, avgExp: 1740, shipBattles: 846, shipDmg: 118200 },
+    { id: 10, clan: 'NEKO', name: '夜莺', ship: 'Worcester',       type: 'CA', tier: 'X',  wr: 47.9, weighted: 47.1, battles: 20140, shipwr: 46.6, status: 'cheater', solo: 47.2, div2: 46.8, div3: 47.5, avgDmg: 91200,  avgExp: 1540, shipBattles: 2680, shipDmg: 88400 },
+    { id: 11, clan: 'WOLF', name: '雷霆', ship: 'Yamato',          type: 'BB', tier: 'X',  wr: 56.3, weighted: 57.1, battles: 15360, shipwr: 57.4, solo: 55.9, div2: 56.4, div3: 55.8, avgDmg: 116200, avgExp: 1790, shipBattles: 1142, shipDmg: 119600 },
+    { id: 12, clan: 'NEKO', name: '白鸦', ship: 'U-2501',          type: 'SS', tier: 'X',  wr: 50.6, weighted: 50.6, battles: 5340,  shipwr: 49.1, solo: 50.0, div2: 50.4, div3: 51.2, avgDmg: 47800,  avgExp: 1260, shipBattles: 214, shipDmg: 45200 },
+  ];
+
+  const valid = (players) => players.filter(p => !p.hidden && typeof p.weighted === 'number');
+  const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+  const pct = (v) => (typeof v === 'number' && !Number.isNaN(v) ? v.toFixed(1) + '%' : '—');
+  const num = (v) => (typeof v === 'number' && !Number.isNaN(v) ? new Intl.NumberFormat('en-US').format(Math.round(v)) : '—');
+  const wrClass = (v) => (v >= 56.5 ? 'elite' : v >= 52 ? 'high' : v >= 48 ? 'mid' : 'low');
+
+  const all = () => [...allies.map(p => ({ ...p, team: 'ally' })), ...enemies.map(p => ({ ...p, team: 'enemy' }))];
+
+  function rowHtml(p, side, index) {
+    const t = TYPE[p.type];
+    const badge = p.status ? `<span class="badge ${p.status}" title="${WATCH[p.status].label}">${ICONS[WATCH[p.status].icon]}</span>` : '<span class="badge"></span>';
+    const hiddenChip = p.hidden ? '<span class="hidden-chip">隐藏</span>' : '';
+    return `
+      <div class="row ${p.hidden ? 'is-hidden' : ''} ${p.status ? 'watch-' + p.status : ''}"
+           data-team="${side}" data-id="${p.id}" style="--i:${index}">
+        <span class="stripe"></span>
+        <span class="ship-badge" style="--type:${t.color}">${p.type}<span class="tier">${p.tier}</span></span>
+        <span class="who">
+          <span class="line1"><span class="clan">[${p.clan}]</span><span class="pname">${p.name}</span>${hiddenChip}</span>
+          <span class="line2"><span class="ship">${p.ship}</span><span class="dot">·</span><span class="shiptype">${t.label}</span></span>
+        </span>
+        <span class="num battles">${p.hidden ? '—' : num(p.battles)}</span>
+        <span class="num wr ${p.hidden ? '' : wrClass(p.wr)}">${p.hidden ? '—' : pct(p.wr)}</span>
+        <span class="num weighted ${p.hidden ? '' : wrClass(p.weighted)}">${p.hidden ? '—' : pct(p.weighted)}</span>
+        <span class="num shipwr">${p.hidden ? '—' : pct(p.shipwr)}</span>
+        ${badge}
+      </div>`;
+  }
+
+  function teamHtml(players, side) {
+    const ok = valid(players);
+    const avgWr = avg(ok.map(p => p.wr));
+    const avgW = avg(ok.map(p => p.weighted));
+    const avgB = avg(ok.map(p => p.battles));
+    const comp = players.map(p => `<i style="--type-color:${TYPE[p.type].color}" title="${p.ship} · ${TYPE[p.type].label}"></i>`).join('');
+    const title = side === 'ally' ? '我方' : '敌方';
+    const micro = side === 'ally' ? 'ALLIES' : 'ENEMIES';
+    return `
+      <header class="team-head">
+        <div class="team-top">
+          <div class="team-title"><span class="team-dot ${side}"></span>${title}<span class="micro">${micro}</span><span class="team-count">12</span></div>
+          <div class="team-agg">
+            <div class="agg"><span>胜率</span><b>${pct(avgWr)}</b></div>
+            <div class="agg"><span>加权</span><b>${pct(avgW)}</b></div>
+            <div class="agg"><span>平均场次</span><b>${num(avgB)}</b></div>
+          </div>
+        </div>
+        <div class="comp">${comp}</div>
+      </header>
+      <div class="col-head">
+        <span class="stripe-spacer"></span><span class="ship-spacer"></span>
+        <span class="who">玩家 / 舰船</span>
+        <span class="num battles">场次</span><span class="num wr">胜率</span>
+        <span class="num weighted">加权</span><span class="num shipwr">单船</span>
+        <span class="badge-spacer"></span>
+      </div>
+      <div class="rows">${players.map((p, i) => rowHtml(p, side, i)).join('')}</div>`;
+  }
+
+  function renderTeams() {
+    document.getElementById('allyTeam').innerHTML = teamHtml(allies, 'ally');
+    document.getElementById('enemyTeam').innerHTML = teamHtml(enemies, 'enemy');
+  }
+
+  function renderHeadline() {
+    const a = avg(valid(allies).map(p => p.weighted));
+    const e = avg(valid(enemies).map(p => p.weighted));
+    document.getElementById('allyAvg').textContent = pct(a);
+    document.getElementById('enemyAvg').textContent = pct(e);
+    document.getElementById('allySub').textContent = `加权平均 · ${valid(allies).length} 有效`;
+    document.getElementById('enemySub').textContent = `加权平均 · ${valid(enemies).length} 有效`;
+    const d = a - e;
+    const delta = document.getElementById('delta');
+    delta.textContent = `${d >= 0 ? '+' : ''}${d.toFixed(1)} pt`;
+    delta.classList.toggle('negative', d < 0);
+  }
+
+  function renderWatch() {
+    const hits = all().filter(p => p.status);
+    document.getElementById('watchCount').textContent = hits.length;
+    const host = document.getElementById('watchList');
+    if (!hits.length) {
+      host.innerHTML = '<div class="watch-empty">本场没有命中关注名单的玩家</div>';
+      return;
+    }
+    host.innerHTML = hits.map(p => `
+      <div class="watch-item">
+        <span class="watch-ico ${p.status}" title="${WATCH[p.status].label}">${ICONS[WATCH[p.status].icon]}</span>
+        <span class="watch-name">${p.name}</span>
+        <span class="watch-ship">${p.ship}</span>
+        <span class="watch-team ${p.team}">${p.team === 'ally' ? '我方' : '敌方'}</span>
+      </div>`).join('');
+  }
+
+  function kde(values, min, max, sigma, steps) {
+    const out = [];
+    for (let i = 0; i < steps; i++) {
+      const x = min + (max - min) * i / (steps - 1);
+      let y = 0;
+      for (const v of values) {
+        const d = v - x;
+        y += Math.exp(-(d * d) / (2 * sigma * sigma));
+      }
+      out.push(y / (values.length * sigma * Math.sqrt(2 * Math.PI)));
+    }
+    return out;
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function drawChart() {
+    const svg = document.getElementById('balanceChart');
+    const allyVals = valid(allies).map(p => p.weighted);
+    const enemyVals = valid(enemies).map(p => p.weighted);
+    const allyAvg = avg(allyVals);
+    const enemyAvg = avg(enemyVals);
+    const min = 38, max = 68;
+    const W = 360, H = 380;
+    const padL = 8, padR = 8;
+    const baseY = 186;
+    const amp = 92;
+
+    const x = (v) => padL + ((v - min) / (max - min)) * (W - padL - padR);
+    const densA = kde(allyVals, min, max, 1.9, 120);
+    const densE = kde(enemyVals, min, max, 1.9, 120);
+    const maxD = Math.max(...densA, ...densE, 1e-9);
+    const normA = densA.map(v => v / maxD);
+    const normE = densE.map(v => v / maxD);
+
+    const ally = cssVar('--ally');
+    const enemy = cssVar('--enemy');
+    const text3 = cssVar('--text-3');
+    const lineStrong = cssVar('--line-strong');
+
+    const area = (norm, dir) => {
+      let d = `M ${x(min).toFixed(1)} ${baseY}`;
+      norm.forEach((v, i) => {
+        const xx = x(min + (max - min) * i / (norm.length - 1));
+        const yy = baseY + dir * v * amp;
+        d += ` L ${xx.toFixed(1)} ${yy.toFixed(1)}`;
+      });
+      d += ` L ${x(max).toFixed(1)} ${baseY} Z`;
+      return d;
+    };
+    const line = (norm, dir) => {
+      let d = '';
+      norm.forEach((v, i) => {
+        const xx = x(min + (max - min) * i / (norm.length - 1));
+        const yy = baseY + dir * v * amp;
+        d += `${i === 0 ? 'M' : 'L'} ${xx.toFixed(1)} ${yy.toFixed(1)} `;
+      });
+      return d.trim();
+    };
+
+    let ticks = '';
+    for (const v of [40, 45, 50, 55, 60, 65]) {
+      const xx = x(v);
+      ticks += `<line x1="${xx}" y1="${baseY - 2.5}" x2="${xx}" y2="${baseY + 2.5}" stroke="${lineStrong}" stroke-width="1"/>`;
+      ticks += `<text x="${xx}" y="344" text-anchor="middle" fill="${text3}" font-size="9">${v}</text>`;
+    }
+
+    let dots = '';
+    allyVals.forEach((v, i) => {
+      const xx = x(v);
+      const yy = baseY - 7 - (i % 3) * 2.4;
+      dots += `<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="2.1" fill="${ally}" opacity=".85"><title>我方 ${pct(v)}</title></circle>`;
+    });
+    enemyVals.forEach((v, i) => {
+      const xx = x(v);
+      const yy = baseY + 7 + (i % 3) * 2.4;
+      dots += `<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="2.1" fill="${enemy}" opacity=".85"><title>敌方 ${pct(v)}</title></circle>`;
+    });
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="gAlly" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${ally}" stop-opacity=".26"/>
+          <stop offset="100%" stop-color="${ally}" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="gEnemy" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${enemy}" stop-opacity=".22"/>
+          <stop offset="100%" stop-color="${enemy}" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${area(normA, -1)}" fill="url(#gAlly)"/>
+      <path d="${area(normE, 1)}" fill="url(#gEnemy)"/>
+      <path d="${line(normA, -1)}" fill="none" stroke="${ally}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+      <path d="${line(normE, 1)}" fill="none" stroke="${enemy}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+      <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="${lineStrong}" stroke-width="1"/>
+      <line x1="${x(allyAvg)}" y1="${baseY - 90}" x2="${x(allyAvg)}" y2="${baseY + 90}" stroke="${ally}" stroke-width="1" stroke-dasharray="3 4" opacity=".45"/>
+      <line x1="${x(enemyAvg)}" y1="${baseY - 90}" x2="${x(enemyAvg)}" y2="${baseY + 90}" stroke="${enemy}" stroke-width="1" stroke-dasharray="3 4" opacity=".45"/>
+      <text x="${x(allyAvg)}" y="76" text-anchor="middle" fill="${ally}" font-size="9">我方 ${pct(allyAvg)}</text>
+      <text x="${x(enemyAvg)}" y="304" text-anchor="middle" fill="${enemy}" font-size="9">敌方 ${pct(enemyAvg)}</text>
+      ${ticks}
+      ${dots}
+      <text x="${W / 2}" y="326" text-anchor="middle" fill="${text3}" font-size="8" letter-spacing="1.6">加权胜率</text>
+    `;
+  }
+
+  function renderOutput() {
+    const okA = valid(allies), okE = valid(enemies);
+    const avgAw = avg(okA.map(p => p.weighted));
+    const avgEw = avg(okE.map(p => p.weighted));
+    const avgAb = avg(okA.map(p => p.battles));
+    const avgEb = avg(okE.map(p => p.battles));
+
+    const byTeam = (list, test) => list.filter(p => !p.hidden && test(p)).map(p => p.ship);
+    const unicum = (p) => p.weighted > 56.5 && p.battles >= 1000;
+    const ape = (p) => p.weighted <= 46.5 && p.battles >= 1000;
+    const hidden = (list) => list.filter(p => p.hidden).map(p => p.ship);
+
+    const list = (xs) => (xs.length ? xs.join('、') : '无');
+    const allyUnicum = byTeam(allies, unicum);
+    const allyApe = byTeam(allies, ape);
+    const allyHidden = hidden(allies);
+    const enemyUnicum = byTeam(enemies, unicum);
+    const enemyApe = byTeam(enemies, ape);
+    const enemyHidden = hidden(enemies);
+
+    const line1 = `<span class="tag-ally">我方</span> 加权 <span class="tag-strong">${pct(avgAw)}</span> · 均场 <span class="tag-strong">${num(avgAb)}</span>  <span class="tag-dim">｜</span>  <span class="tag-enemy">敌方</span> 加权 <span class="tag-strong">${pct(avgEw)}</span> · 均场 <span class="tag-strong">${num(avgEb)}</span>`;
+    const line2 = `<span class="tag-ally">我方上等马</span>：${list(allyUnicum)}。<span class="tag-ally">我方下等马</span>：${list(allyApe)}。<span class="tag-ally">我方隐藏马</span>：${list(allyHidden)}。`;
+    const line3 = `<span class="tag-enemy">敌方上等马</span>：${list(enemyUnicum)}。<span class="tag-enemy">敌方下等马</span>：${list(enemyApe)}。<span class="tag-enemy">敌方隐藏马</span>：${list(enemyHidden)}。`;
+    const line4 = `<span class="tag-dim">数据来源：WG Public API · 仅供参考</span>`;
+
+    const plain = [
+      `我方 加权 ${pct(avgAw)} · 均场 ${num(avgAb)}  ｜  敌方 加权 ${pct(avgEw)} · 均场 ${num(avgEb)}`,
+      `我方上等马：${list(allyUnicum)}。我方下等马：${list(allyApe)}。我方隐藏马：${list(allyHidden)}。`,
+      `敌方上等马：${list(enemyUnicum)}。敌方下等马：${list(enemyApe)}。敌方隐藏马：${list(enemyHidden)}。`,
+      '数据来源：WG Public API · 仅供参考',
+    ].join('\n');
+
+    document.getElementById('outputText').innerHTML = [line1, line2, line3, line4].join('\n');
+    document.getElementById('charCount').textContent = `${plain.length} 字`;
+    document.getElementById('app').dataset.output = plain;
+    return plain;
+  }
+
+  function renderThemeIcon() {
+    const light = document.documentElement.dataset.theme === 'light';
+    document.getElementById('themeIcon').innerHTML = light
+      ? '<circle cx="8" cy="8" r="3.1"/><path d="M8 1.4v1.8M8 12.8v1.8M1.4 8h1.8M12.8 8h1.8M3.3 3.3l1.3 1.3M11.4 11.4l1.3 1.3M12.7 3.3l-1.3 1.3M4.6 11.4l-1.3 1.3"/>'
+      : '<path d="M13.6 10.3A6.1 6.1 0 0 1 5.7 2.4a6.1 6.1 0 1 0 7.9 7.9z"/>';
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('neoradar-theme', theme); } catch (e) {}
+    renderThemeIcon();
+    drawChart();
+  }
+
+  function initTheme() {
+    const params = new URLSearchParams(location.search);
+    const forced = params.get('theme');
+    let theme = forced;
+    if (!theme) {
+      try { theme = localStorage.getItem('neoradar-theme'); } catch (e) {}
+    }
+    if (theme !== 'light' && theme !== 'dark') theme = 'dark';
+    document.documentElement.dataset.theme = theme;
+    if (params.get('static') === '1') document.documentElement.classList.add('no-anim');
+    renderThemeIcon();
+  }
+
+  // ---------- detail popover ----------
+  const detail = document.getElementById('detail');
+
+  function detailHtml(p) {
+    if (p.hidden) {
+      return `
+        <div class="detail-head"><span class="detail-name">[${p.clan}] ${p.name}</span><span class="detail-ship">${p.ship} · ${p.tier}</span></div>
+        <div class="detail-hidden">该玩家隐藏了战绩，账号与单船数据不可用。</div>`;
+    }
+    const line = (label, value) => `<div class="detail-row"><span>${label}</span><b>${value}</b></div>`;
+    return `
+      <div class="detail-head"><span class="detail-name">[${p.clan}] ${p.name}</span><span class="detail-ship">${p.ship} · ${p.tier}</span></div>
+      <div class="detail-grid">
+        <div class="detail-col">
+          <span class="detail-col-title">账号</span>
+          ${line('场次', num(p.battles))}
+          ${line('胜率', pct(p.wr))}
+          ${line('加权', pct(p.weighted))}
+          ${line('场均经验', num(p.avgExp))}
+        </div>
+        <div class="detail-divider"></div>
+        <div class="detail-col">
+          <span class="detail-col-title">单船</span>
+          ${line('场次', num(p.shipBattles))}
+          ${line('胜率', pct(p.shipwr))}
+          ${line('场均伤害', num(p.shipDmg))}
+        </div>
+      </div>
+      <div class="detail-sub">
+        <span>单人 <b>${pct(p.solo)}</b></span>
+        <span>双排 <b>${pct(p.div2)}</b></span>
+        <span>三排 <b>${pct(p.div3)}</b></span>
+      </div>`;
+  }
+
+  function showDetail(row) {
+    const team = row.dataset.team;
+    const id = Number(row.dataset.id);
+    const p = (team === 'ally' ? allies : enemies).find(x => x.id === id);
+    if (!p) return;
+    detail.innerHTML = detailHtml(p);
+    const r = row.getBoundingClientRect();
+    const width = 326;
+    const gap = 10;
+    let left = team === 'ally' ? r.right + gap : r.left - width - gap;
+    left = Math.max(16, Math.min(window.innerWidth - width - 16, left));
+    const top = Math.max(16, Math.min(window.innerHeight - 190, r.top - 6));
+    detail.style.left = left + 'px';
+    detail.style.top = top + 'px';
+    detail.classList.add('show');
+  }
+
+  function hideDetail() {
+    detail.classList.remove('show');
+  }
+
+  function bindRows() {
+    document.querySelectorAll('.row[data-id]').forEach(row => {
+      row.addEventListener('mouseenter', () => showDetail(row));
+      row.addEventListener('mouseleave', hideDetail);
+    });
+  }
+
+  // ---------- toast / copy ----------
+  let toastTimer = null;
+  function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  async function copyOutput() {
+    const text = document.getElementById('app').dataset.output || '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      ta.remove();
+    }
+    showToast();
+  }
+
+  function bindChrome() {
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    });
+    document.getElementById('btnCopy').addEventListener('click', copyOutput);
+    document.getElementById('btnRefresh').addEventListener('click', showToast);
+    document.getElementById('btnOpen').addEventListener('click', showToast);
+    document.getElementById('btnShot').addEventListener('click', showToast);
+    document.getElementById('btnSettings').addEventListener('click', showToast);
+  }
+
+  initTheme();
+  renderTeams();
+  renderHeadline();
+  renderWatch();
+  renderOutput();
+  drawChart();
+  bindRows();
+  bindChrome();
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('hover') === '1') {
+    const row = document.querySelector('.row[data-team="ally"][data-id="1"]');
+    if (row) showDetail(row);
+  }
+
+  // expose a tiny hook for screenshots / inspection
+  window.__neo = { allies, enemies, setTheme, drawChart, renderOutput };
+</script>
+</body>
+</html>
