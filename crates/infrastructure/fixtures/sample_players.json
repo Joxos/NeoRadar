@@ -1,0 +1,145 @@
+{
+  "players": {
+    "深海": {
+      "accountId": 100001, "clan": "APES", "watch": "positive",
+      "account": { "battles": 12480, "winrate": 0.584, "avgExp": 1780, "avgDmg": 118420 },
+      "ship": { "battles": 312, "winrate": 0.612, "avgDmg": 112540 },
+      "solo": 0.571, "div2": 0.564, "div3": 0.558, "weighted": 0.589
+    },
+    "冰河": {
+      "accountId": 100002, "clan": "KAMI",
+      "account": { "battles": 9820, "winrate": 0.561, "avgExp": 1620, "avgDmg": 96400 },
+      "ship": { "battles": 418, "winrate": 0.578, "avgDmg": 92110 },
+      "solo": 0.552, "div2": 0.549, "div3": 0.541, "weighted": 0.568
+    },
+    "风铃": {
+      "accountId": 100003, "clan": "APES", "watch": "negative",
+      "account": { "battles": 15320, "winrate": 0.472, "avgExp": 1310, "avgDmg": 58200 },
+      "ship": { "battles": 1064, "winrate": 0.441, "avgDmg": 54120 },
+      "solo": 0.468, "div2": 0.479, "div3": 0.482, "weighted": 0.474
+    },
+    "白鲸": {
+      "accountId": 100004, "clan": "SEA",
+      "account": { "battles": 7640, "winrate": 0.526, "avgExp": 1400, "avgDmg": 61400 },
+      "ship": { "battles": 236, "winrate": 0.540, "avgDmg": 62800 },
+      "solo": 0.521, "div2": 0.528, "div3": 0.533, "weighted": 0.536
+    },
+    "北风": {
+      "accountId": 100005, "clan": "KAMI",
+      "account": { "battles": 11200, "winrate": 0.548, "avgExp": 1480, "avgDmg": 66800 },
+      "ship": { "battles": 522, "winrate": 0.556, "avgDmg": 68100 },
+      "solo": 0.540, "div2": 0.537, "div3": 0.544, "weighted": 0.551
+    },
+    "孤狼": {
+      "accountId": 100006, "clan": "APES",
+      "account": { "battles": 22100, "winrate": 0.498, "avgExp": 1690, "avgDmg": 104800 },
+      "ship": { "battles": 1840, "winrate": 0.482, "avgDmg": 96300 },
+      "solo": 0.491, "div2": 0.504, "div3": 0.510, "weighted": 0.512
+    },
+    "苍蓝": {
+      "accountId": 100007, "clan": "SEA",
+      "account": { "battles": 8930, "winrate": 0.553, "avgExp": 1710, "avgDmg": 102300 },
+      "ship": { "battles": 604, "winrate": 0.564, "avgDmg": 108900 },
+      "solo": 0.547, "div2": 0.551, "div3": 0.559, "weighted": 0.567
+    },
+    "铁锚": {
+      "accountId": 100008, "clan": "APES",
+      "account": { "battles": 13450, "winrate": 0.514, "avgExp": 1740, "avgDmg": 109600 },
+      "ship": { "battles": 782, "winrate": 0.509, "avgDmg": 105400 },
+      "solo": 0.508, "div2": 0.516, "div3": 0.522, "weighted": 0.529
+    },
+    "夜航": {
+      "accountId": 100009, "clan": "SEA",
+      "account": { "battles": 6780, "winrate": 0.537, "avgExp": 1650, "avgDmg": 98600 },
+      "ship": { "battles": 391, "winrate": 0.548, "avgDmg": 94200 },
+      "solo": 0.532, "div2": 0.536, "div3": 0.541, "weighted": 0.540
+    },
+    "雾岛": {
+      "accountId": 100010, "clan": "KAMI",
+      "account": { "battles": 10560, "winrate": 0.579, "avgExp": 1820, "avgDmg": 121300 },
+      "ship": { "battles": 908, "winrate": 0.581, "avgDmg": 126800 },
+      "solo": 0.568, "div2": 0.574, "div3": 0.562, "weighted": 0.582
+    },
+    "雷电": {
+      "accountId": 100011, "clan": "SEA",
+      "account": { "battles": 18770, "winrate": 0.486, "avgExp": 1520, "avgDmg": 87400 },
+      "ship": { "battles": 1326, "winrate": 0.475, "avgDmg": 81200 },
+      "solo": 0.480, "div2": 0.492, "div3": 0.487, "weighted": 0.503
+    },
+    "隐者": {
+      "accountId": 100012, "clan": "SEA", "hidden": true
+    },
+    "寒鸦": {
+      "accountId": 200001, "clan": "WOLF",
+      "account": { "battles": 19870, "winrate": 0.502, "avgExp": 1650, "avgDmg": 101200 },
+      "ship": { "battles": 2010, "winrate": 0.511, "avgDmg": 99400 },
+      "solo": 0.494, "div2": 0.501, "div3": 0.497, "weighted": 0.498
+    },
+    "赤城": {
+      "accountId": 200002, "clan": "WOLF",
+      "account": { "battles": 6120, "winrate": 0.551, "avgExp": 1880, "avgDmg": 131800 },
+      "ship": { "battles": 274, "winrate": 0.568, "avgDmg": 142600 },
+      "solo": 0.542, "div2": 0.531, "div3": 0.528, "weighted": 0.538
+    },
+    "猫耳": {
+      "accountId": 200003, "clan": "NEKO", "watch": "negative",
+      "account": { "battles": 24310, "winrate": 0.468, "avgExp": 1280, "avgDmg": 54800 },
+      "ship": { "battles": 3140, "winrate": 0.432, "avgDmg": 51200 },
+      "solo": 0.461, "div2": 0.454, "div3": 0.460, "weighted": 0.459
+    },
+    "月影": {
+      "accountId": 200004, "clan": "NEKO",
+      "account": { "battles": 8760, "winrate": 0.534, "avgExp": 1580, "avgDmg": 92800 },
+      "ship": { "battles": 386, "winrate": 0.529, "avgDmg": 88400 },
+      "solo": 0.528, "div2": 0.534, "div3": 0.530, "weighted": 0.532
+    },
+    "灰烬": {
+      "accountId": 200005, "clan": "WOLF",
+      "account": { "battles": 16780, "winrate": 0.489, "avgExp": 1660, "avgDmg": 103100 },
+      "ship": { "battles": 1240, "winrate": 0.478, "avgDmg": 98200 },
+      "solo": 0.482, "div2": 0.491, "div3": 0.484, "weighted": 0.496
+    },
+    "银翼": {
+      "accountId": 200006, "clan": "NEKO",
+      "account": { "battles": 9940, "winrate": 0.517, "avgExp": 1430, "avgDmg": 63200 },
+      "ship": { "battles": 468, "winrate": 0.522, "avgDmg": 64800 },
+      "solo": 0.510, "div2": 0.514, "div3": 0.521, "weighted": 0.518
+    },
+    "猎手": {
+      "accountId": 200007, "clan": "WOLF",
+      "account": { "battles": 13220, "winrate": 0.495, "avgExp": 1370, "avgDmg": 59600 },
+      "ship": { "battles": 792, "winrate": 0.504, "avgDmg": 57400 },
+      "solo": 0.489, "div2": 0.496, "div3": 0.492, "weighted": 0.488
+    },
+    "赤瞳": {
+      "accountId": 200008, "clan": "NEKO",
+      "account": { "battles": 7210, "winrate": 0.542, "avgExp": 1670, "avgDmg": 100400 },
+      "ship": { "battles": 512, "winrate": 0.553, "avgDmg": 106800 },
+      "solo": 0.536, "div2": 0.540, "div3": 0.538, "weighted": 0.542
+    },
+    "霜刃": {
+      "accountId": 200009, "clan": "WOLF",
+      "account": { "battles": 11080, "winrate": 0.528, "avgExp": 1740, "avgDmg": 114800 },
+      "ship": { "battles": 846, "winrate": 0.517, "avgDmg": 118200 },
+      "solo": 0.521, "div2": 0.526, "div3": 0.532, "weighted": 0.529
+    },
+    "夜莺": {
+      "accountId": 200010, "clan": "NEKO", "watch": "cheater",
+      "account": { "battles": 20140, "winrate": 0.479, "avgExp": 1540, "avgDmg": 91200 },
+      "ship": { "battles": 2680, "winrate": 0.466, "avgDmg": 88400 },
+      "solo": 0.472, "div2": 0.468, "div3": 0.475, "weighted": 0.471
+    },
+    "雷霆": {
+      "accountId": 200011, "clan": "WOLF",
+      "account": { "battles": 15360, "winrate": 0.563, "avgExp": 1790, "avgDmg": 116200 },
+      "ship": { "battles": 1142, "winrate": 0.574, "avgDmg": 119600 },
+      "solo": 0.559, "div2": 0.564, "div3": 0.558, "weighted": 0.571
+    },
+    "白鸦": {
+      "accountId": 200012, "clan": "NEKO",
+      "account": { "battles": 5340, "winrate": 0.506, "avgExp": 1260, "avgDmg": 47800 },
+      "ship": { "battles": 214, "winrate": 0.491, "avgDmg": 45200 },
+      "solo": 0.500, "div2": 0.504, "div3": 0.512, "weighted": 0.506
+    }
+  }
+}

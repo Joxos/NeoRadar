@@ -1,0 +1,32 @@
+{
+  "matchGroup": "RandomBattle",
+  "mapName": "断层线",
+  "dateTime": "15.11.2026 00:59:00",
+  "playerName": "深海",
+  "vehicles": [
+    { "id": 1001, "name": "深海", "relation": "0", "shipId": "3540001" },
+    { "id": 1002, "name": "冰河", "relation": "1", "shipId": "3540002" },
+    { "id": 1003, "name": "风铃", "relation": "1", "shipId": "3540003" },
+    { "id": 1004, "name": "白鲸", "relation": "1", "shipId": "3540004" },
+    { "id": 1005, "name": "北风", "relation": "1", "shipId": "3540005" },
+    { "id": 1006, "name": "孤狼", "relation": "1", "shipId": "3540006" },
+    { "id": 1007, "name": "苍蓝", "relation": "1", "shipId": "3540007" },
+    { "id": 1008, "name": "铁锚", "relation": "1", "shipId": "3540008" },
+    { "id": 1009, "name": "夜航", "relation": "1", "shipId": "3540009" },
+    { "id": 1010, "name": "雾岛", "relation": "1", "shipId": "3540010" },
+    { "id": 1011, "name": "雷电", "relation": "1", "shipId": 3540011 },
+    { "id": 1012, "name": "隐者", "relation": "1", "shipId": "3540013" },
+    { "id": 2001, "name": "寒鸦", "relation": "2", "shipId": "3540006" },
+    { "id": 2002, "name": "赤城", "relation": "2", "shipId": "3540012" },
+    { "id": 2003, "name": "猫耳", "relation": "2", "shipId": "3540003" },
+    { "id": 2004, "name": "月影", "relation": "2", "shipId": "3540002" },
+    { "id": 2005, "name": "灰烬", "relation": "2", "shipId": "3540008" },
+    { "id": 2006, "name": "银翼", "relation": "2", "shipId": "3540005" },
+    { "id": 2007, "name": "猎手", "relation": "2", "shipId": "3540004" },
+    { "id": 2008, "name": "赤瞳", "relation": "2", "shipId": "3540007" },
+    { "id": 2009, "name": "霜刃", "relation": "2", "shipId": "3540010" },
+    { "id": 2010, "name": "夜莺", "relation": "2", "shipId": "3540009" },
+    { "id": 2011, "name": "雷霆", "relation": "2", "shipId": "3540001" },
+    { "id": 2012, "name": "白鸦", "relation": "2", "shipId": "3540013" }
+  ]
+}

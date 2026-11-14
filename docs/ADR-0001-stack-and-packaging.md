@@ -22,7 +22,7 @@ ApeRadar 是一个 World of Warships 的 Windows 桌面伴侣：监听游戏写�
 
 ### 1. 技术栈
 
-- **UI**：Tauri 2.12 + Svelte 5（runes）+ TypeScript + Vite。
+- **UI**：Tauri 2.12 + Svelte 5（runes）+ TypeScript + Vite。（实际解析到 Tauri core 2.11.6、CLI 2.11.5、`@tauri-apps/api` 2.11.1；CLI 与 core 已对齐，避免 2.12 API / 2.11 core 的混用。）
 - **核心**：Rust（edition 2024，MSRV 跟随当前 stable），Cargo workspace。
 - **图表**：自绘 SVG/Canvas（KDE 曲线、点分布、构成条），不引入 ECharts 等重型图表库。
 - **样式**：CSS 自定义属性（design tokens）+ Svelte scoped CSS；不引入 Tailwind / UI kit。
@@ -163,8 +163,28 @@ pnpm tauri build --no-bundle
 - 负面：Rust + TS 双栈；WebView2 依赖；MSIX 签名与更新链路比 NSIS 复杂；自签证书需要一次信任操作；MSIX 的 AppData 虚拟化与 Store 政策需要持续注意。
 - 风险缓解：开发期以 `tauri dev` 为主；MSIX 只在发布前验证；先把 domain / application 做成可独立测试的 crate，UI 可替换。
 
-## 未决
+## 已确认（2026-11-15）
 
-1. **更新通道**：侧载 + App Installer（推荐，个人自用）／仅手动重装／上架 Store。
-2. **视觉方向**：Quiet Bridge（见 `docs/design-direction.md` 与 `design/mock.html`）是否作为最终方向，或需要更冷/更暖/更克制的变体。
-3. **v1 范围**：先做核心闭环（自动检测 → 面板 → 输出 → 复制），还是首版就补齐关注名单、截图、双语、自更新等全部旧功能。
+- **交付通道**：MSIX 侧载 + App Installer；Store 作为未来可选，不作为首版目标。
+- **视觉方向**：Quiet Bridge（深/浅色、镜像队伍、KDE 对比、底部输出）。
+- **v1 范围**：核心闭环优先（检测 → 取数 → 面板/图表 → 输出/复制 + 托盘 + MSIX）。
+
+## 骨架落地状态（2026-11-15）
+
+已实现：
+
+- Cargo workspace：`domain` / `application` / `infrastructure` / `desktop`，依赖方向符合上面的约束。
+- `tempArenaInfo.json` 与 `.wowsreplay` 读取；Windows 文件共享；二进制头 / 长度上限 / 截断保护；fixture 测试。
+- `StatValue`、加权胜率、球队排序与聚合、输出模板渲染；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
+- Tauri 命令 `load_sample_battle` / `load_battle` / `app_info`；显式 DTO 映射；窗口能力。
+- Svelte 5 Quiet Bridge UI：镜像队伍、SVG KDE 图、关注命中、悬停详情卡、复制输出、深浅色、无边框标题栏。
+- MSIX 模板通过 `makeappx` 校验；`pack-msix.ps1` 与 App Installer 模板就绪；release exe 已打包出未签名 MSIX（约 2.7MB）。
+
+尚未实现 / 下一阶段：
+
+- WG Public / Vortex Provider（限流、重试、隐藏战绩处理、CN/RU 回退）。
+- `FileSystemWatcher` + 防抖、打开/拖放 replay、服务器自动判定。
+- 设置、关注名单持久化、托盘/热键、截图、真实输出模板配置。
+- `ts-rs` 类型生成与 `insta` 快照：当前用显式 DTO + 手写 TS 类型 + 断言测试；契约稳定后接入。
+- MSIX 签名 / 安装 / 升级验收；真实 replay 与真实网络 fixture。
+
