@@ -4,7 +4,7 @@ pub mod output;
 pub mod stats;
 pub mod watch;
 
-pub use battle::{Battle, Participant, Relation, Server, ShipClass, ShipInfo};
+pub use battle::{Battle, Participant, Relation, Server, ShipClass, ShipInfo, ShipNameLanguage};
 pub use battlefield::{Battlefield, TeamAggregate};
 pub use output::{DEFAULT_TEMPLATE, Thresholds, render_output};
 pub use stats::{

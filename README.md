@@ -1,70 +1,105 @@
 # NeoApeRadar
 
-World of Warships 对局伴侣的 Windows 重写版：监听 `tempArenaInfo.json` / `.wowsreplay`，取回公开战绩，渲染双方战力，并生成可粘贴到游戏聊天的输出文本。
+World of Warships 对局伴侣的 Windows 重写版：自动发现对局、取回公开战绩、计算双方战力，并生成可粘贴到游戏聊天的输出文本。
 
 - 技术栈：Tauri 2（core 2.11.6 / CLI 2.11.5）+ Svelte 5 + TypeScript + Rust
-- 平台：Windows 11（x64），MSIX 侧载 + App Installer
-- 使用场景：个人自用；不迁移旧版 ApeRadar 数据
-- 状态：**walking skeleton 已跑通**（领域模型 / replay 解析 / 内置样例 / Quiet Bridge UI / MSIX 打包脚本）；真实 WG Public 数据源、文件监听与设置页是下一阶段
+- 平台：Windows 11 22H2+（x64），MSIX 侧载
+- 状态：**可日常使用的版本**（真实数据源、自动监听、设置、关注名单、托盘、MSIX）
+- 数据：不迁移旧版 ApeRadar；不读写游戏进程
 
 ## 快速开始
 
+### 从源码运行
+
 ```powershell
-# 1. 前端依赖
 pnpm --dir apps/desktop install
 
-# 2. 开发模式（Vite + Tauri；需要 MSVC 工具链）
 & 'C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\Launch-VsDevShell.ps1' -Arch amd64 -HostArch amd64
 pnpm --dir apps/desktop tauri dev
+```
 
-# 3. 核心测试
-cargo test -p neoradar-domain -p neoradar-application -p neoradar-infrastructure
+### 首次使用
 
-# 4. 前端类型检查与构建
+1. 点右上角齿轮，选择 **游戏根目录**（包含 `replays` 与 `profile/clientrunner.log` 的 World of Warships 目录）。
+2. 服务器保持 `自动识别`；如果自动识别失败，手动选择 ASIA / EU / NA / RU / CN。
+3. 数据源保持 `自动`：普通服务器走 WG Public，失败回退 Vortex；RU/CN 直接走 Vortex。需要代理时填写 HTTP 代理。
+4. 保存后，程序每 1.5 秒检查 `replays` 下的 `tempArenaInfo.json`；开战自动加载。也可以点刷新或“打开回放”。
+5. 右键任意玩家行可标记 **正向 / 负向 / 作弊嫌疑 / 清除关注**；关注会持久化并按服务器区分。
+6. 底部输出文本会自动复制（可在设置关闭），也可以点“复制”。
+
+### 构建 MSIX
+
+见 [packaging/README.md](packaging/README.md)。本机已生成并签名：
+
+```text
+packaging/msix-output/NeoApeRadar_0.1.0.0_x64.msix
+```
+
+使用自签证书 `CN=NeoApeRadar Dev`；首次安装前需要把该证书放入本机受信任根（详见打包文档）。
+
+## 功能
+
+- **真实战绩**：WG Public（批量 account list/info/clans + 每名玩家的 ship stats），Vortex（search/account/ship）；限流（默认 100ms 间隔）、重试、超时、HTTP 代理、隐藏战绩、军团标签。
+- **船只目录**：内置 1026 艘船的 2026 版百科数据（中/英名称、舰种、等级），可在设置里切换船只名语言。
+- **自动加载**：轮询 `replays` 目录、300ms 防抖、启动时只自动加载 10 分钟内写过的对局；支持手动刷新、打开 `.wowsreplay` / `tempArenaInfo.json`。
+- **服务器**：读取 `profile/clientrunner.log` 的 `Selected realm:`；支持手动指定、副服务器（跨服对局）。
+- **战力**：`StatValue`（Known/Hidden/Unavailable）、solo/div2/div3 + 单船加权（5/2/1，20%@60 场）、BB→CA→DD→CV→SS 排序、队伍聚合、KDE 对比图。
+- **输出**：模板化；每 140 字符分段；自动复制通过 Rust 剪贴板写入（不依赖页面焦点）。
+- **设置**：`%LOCALAPPDATA%\NeoApeRadar\settings.json`，原子写入；关注名单 `watchlist.json`。
+- **桌面集成**：托盘（显示/隐藏/退出）、窗口位置/大小恢复、无边框标题栏、深/浅色主题。
+- **MSIX**：`runFullTrust` + 关闭 AppData/注册表写入虚拟化，侧载后仍使用真实的 `%LOCALAPPDATA%\NeoApeRadar`。
+
+## 常用命令
+
+```powershell
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
 pnpm --dir apps/desktop check
 pnpm --dir apps/desktop build
 ```
 
-启动后右上角显示 `ASIA` 与 `战斗中`，中间是双方队伍、加权胜率分布和关注命中，底部是可复制的输出文本。
+真实网络/文件链路探测：
+
+```powershell
+cargo run -p neoradar-providers --example live_probe
+cargo run -p neoradar --example live_file_probe
+```
+
+## 工程结构
+
+```text
+crates/
+  domain/            Battle / Participant / PlayerStats / 加权胜率 / 排序 / 输出模板
+  application/       BattleIntake、BattleSource / StatsProvider / WatchList 端口、分段
+  infrastructure/    replay 读取、船只目录、服务器判定、设置、关注名单
+  providers/         WG Public、Vortex、HTTP 限流/重试、fallback
+apps/desktop/
+  src/               Svelte 5 Quiet Bridge UI
+  src-tauri/         Tauri shell、命令/事件、watcher、托盘、MSIX 资源
+packaging/           AppxManifest、MSIX 打包脚本、App Installer 模板
+design/              可交互设计稿与走查截图
+docs/                ADR 与设计规范
+```
+
+## 已知限制
+
+- **CN / RU 的 Vortex 真实链路**未在本机验证（仅 fixture 覆盖）；本机验证的是 WG Public ASIA 与 Vortex search/account/ship 结构。
+- 截图按钮目前只提示“下一阶段接入”；截图尚未实现。
+- App Installer 自动更新需要自己托管 `.msix` + `.appinstaller`；当前是手动安装/升级。
+- 旧版 ApeRadar 的 user.config / WatchList 不迁移；不读取 `%LOCALAPPDATA%\ApeRadar`。
+- 船只目录是内置版本，尚未做自动更新；新船会显示 `#id`。
+- 没有结构化文件日志；错误显示在 UI 中。
+- Store 分发暂不支持：侧载 manifest 用了 `unvirtualizedResources` 受限能力。
 
 ## 文档
 
 - [ADR-0001：技术栈、架构与 MSIX 交付](docs/ADR-0001-stack-and-packaging.md)
 - [设计方向：Quiet Bridge](docs/design-direction.md)
-- [设计稿](design/mock.html) ｜ 截图：[深色](design/shots/quiet-bridge-dark.png) · [浅色](design/shots/quiet-bridge-light.png) · [详情卡](design/shots/quiet-bridge-detail.png)
-- [运行截图（Svelte 真实渲染）](design/shots/app-svelte-dark.png)
 - [MSIX 打包与侧载](packaging/README.md)
-
-## 当前结构
-
-```text
-crates/
-  domain/            Battle / Participant / PlayerStats / 加权胜率 / 排序 / 输出模板
-  application/       BattleIntake 用例、BattleSource / StatsProvider 端口
-  infrastructure/    arena/replay 读取、样例数据、fixture provider
-apps/desktop/
-  src/               Svelte 5 + TS（Quiet Bridge UI、设计令牌、SVG 图表）
-  src-tauri/         Tauri shell、commands、DTO 映射、窗口能力
-packaging/           AppxManifest、MSIX 打包脚本、App Installer 模板
-design/              可交互设计稿与走查截图
-```
-
-## 已实现
-
-- `tempArenaInfo.json` 与 `.wowsreplay`（`0x12321134` + u32 长度 + JSON）解析；文件共享打开；非法头 / 截断 / 超限保护。
-- 领域模型：`StatValue`（Known / Hidden / Unavailable）、加权胜率（5/2/1、20%@60 场）、队伍聚合、BB→CA→DD→CV→SS 排序、输出模板渲染与阈值列表。
-- 内置 24 人样例走完 `BattleSource → StatsProvider → Battlefield → OutputText → DTO → UI` 全链路。
-- Quiet Bridge 深/浅色 UI：镜像队伍、KDE 对比、关注命中、悬停详情卡、复制输出、无边框标题栏。
-- MSIX manifest、`makeappx` + `signtool` 脚本、App Installer 模板；release exe 已打包出未签名 MSIX（约 2.7MB，尚未签名/安装验收）。
-
-## 下一步
-
-1. WG Public / Vortex Provider（限流、重试、隐藏战绩、CN/RU 回退）。
-2. `FileSystemWatcher` + 防抖 + 服务器判定；打开/拖放 replay。
-3. 设置、关注名单持久化、托盘/热键、截图。
-4. MSIX 安装/升级验收；真实 replay 与真实网络 fixture。
+- 设计稿：[交互原型](design/mock.html) ｜ 截图：[深色](design/shots/quiet-bridge-dark.png) · [浅色](design/shots/quiet-bridge-light.png) · [详情卡](design/shots/quiet-bridge-detail.png)
+- 实现截图：[主界面](design/shots/app-svelte-dark.png) · [设置](design/shots/app-settings.png) · [首次运行](design/shots/app-onboarding.png)
 
 ## License
 
 MIT。领域行为与图标参考自 [ApeRadar](https://github.com/iwvw-per/ApeRadar)（MIT）；NeoApeRadar 的重写代码与设计归本项目贡献者。
-

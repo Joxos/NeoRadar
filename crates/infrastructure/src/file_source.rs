@@ -1,18 +1,26 @@
 use std::path::Path;
+use std::sync::Arc;
 
 use async_trait::async_trait;
 use neoradar_application::{AppError, BattleSource};
-use neoradar_domain::{Battle, Server};
+use neoradar_domain::{Battle, Server, ShipNameLanguage};
 
 use crate::arena::{ArenaError, battle_from_arena, read_arena_info};
+use crate::ship_catalog::ShipCatalog;
 
 pub struct FileBattleSource {
     pub server: Server,
+    catalog: Arc<ShipCatalog>,
+    language: ShipNameLanguage,
 }
 
 impl FileBattleSource {
-    pub fn new(server: Server) -> Self {
-        Self { server }
+    pub fn new(server: Server, catalog: Arc<ShipCatalog>, language: ShipNameLanguage) -> Self {
+        Self {
+            server,
+            catalog,
+            language,
+        }
     }
 }
 
@@ -20,7 +28,13 @@ impl FileBattleSource {
 impl BattleSource for FileBattleSource {
     async fn read(&self, path: &Path) -> Result<Battle, AppError> {
         let arena = read_arena_info(path).map_err(to_app_error)?;
-        Ok(battle_from_arena(arena, self.server))
+        let mut battle = battle_from_arena(arena, self.server);
+        for participant in &mut battle.participants {
+            if let Some(ship) = self.catalog.lookup(participant.ship.id, self.language) {
+                participant.ship = ship;
+            }
+        }
+        Ok(battle)
     }
 }
 

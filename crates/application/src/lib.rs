@@ -24,6 +24,37 @@ pub trait StatsProvider: Send + Sync {
     async fn enrich(&self, battle: Battle) -> Result<Battle, AppError>;
 }
 
+#[async_trait]
+impl<T: StatsProvider + ?Sized> StatsProvider for Box<T> {
+    async fn enrich(&self, battle: Battle) -> Result<Battle, AppError> {
+        self.as_ref().enrich(battle).await
+    }
+}
+
+/// Applies watch-list state before the battlefield aggregate is built.
+pub trait WatchList: Send + Sync {
+    fn apply(&self, battle: &mut Battle);
+}
+
+/// In-game chat splits: insert a blank line every `max_chars` characters.
+pub fn chunk_text(text: &str, max_chars: usize) -> String {
+    if max_chars == 0 {
+        return text.to_string();
+    }
+    let characters: Vec<char> = text.chars().collect();
+    if characters.len() <= max_chars {
+        return text.to_string();
+    }
+    let mut output = String::with_capacity(text.len() + characters.len() / max_chars * 2);
+    for (index, character) in characters.into_iter().enumerate() {
+        if index > 0 && index % max_chars == 0 {
+            output.push_str("\n\n");
+        }
+        output.push(character);
+    }
+    output
+}
+
 #[derive(Debug)]
 pub struct LoadedBattle {
     pub battlefield: Battlefield,
@@ -35,9 +66,11 @@ pub struct LoadedBattle {
 pub struct BattleIntake {
     source: Box<dyn BattleSource>,
     stats: Box<dyn StatsProvider>,
+    watchlist: Option<Box<dyn WatchList>>,
     template: String,
     data_source: String,
     thresholds: Thresholds,
+    chunk_output: bool,
 }
 
 impl BattleIntake {
@@ -49,9 +82,11 @@ impl BattleIntake {
         Self {
             source: Box::new(source),
             stats: Box::new(stats),
+            watchlist: None,
             template: DEFAULT_TEMPLATE.to_string(),
             data_source: data_source.into(),
             thresholds: Thresholds::default(),
+            chunk_output: false,
         }
     }
 
@@ -65,16 +100,32 @@ impl BattleIntake {
         self
     }
 
+    pub fn with_watchlist(mut self, watchlist: impl WatchList + 'static) -> Self {
+        self.watchlist = Some(Box::new(watchlist));
+        self
+    }
+
+    pub fn with_chunking(mut self, chunk_output: bool) -> Self {
+        self.chunk_output = chunk_output;
+        self
+    }
+
     pub async fn load(&self, path: &Path) -> Result<LoadedBattle, AppError> {
-        let battle = self.source.read(path).await?;
-        let battle = self.stats.enrich(battle).await?;
+        let mut battle = self.source.read(path).await?;
+        battle = self.stats.enrich(battle).await?;
+        if let Some(watchlist) = &self.watchlist {
+            watchlist.apply(&mut battle);
+        }
         let battlefield = Battlefield::from_battle(battle);
-        let output_text = render_output(
+        let mut output_text = render_output(
             &battlefield,
             &self.template,
             &self.data_source,
             &self.thresholds,
         );
+        if self.chunk_output {
+            output_text = chunk_text(&output_text, 140);
+        }
 
         Ok(LoadedBattle {
             battlefield,

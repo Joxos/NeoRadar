@@ -1,16 +1,39 @@
 mod commands;
 mod contracts;
+mod orchestrator;
+mod state;
+mod tray;
+mod watcher;
 
-pub use contracts::{AppInfoDto, BattlefieldDto};
+use std::sync::Arc;
+
+use tauri::Manager;
+
+pub use contracts::BattlefieldDto;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
-            commands::load_sample_battle,
+            commands::get_settings,
+            commands::save_settings,
+            commands::get_current_battle,
+            commands::refresh_battle,
             commands::load_battle,
+            commands::load_sample_battle,
+            commands::set_watch_status,
+            commands::copy_text,
             commands::app_info
         ])
+        .setup(|app| {
+            let state = Arc::new(state::AppState::new().map_err(std::io::Error::other)?);
+            app.manage(state.clone());
+            tauri::async_runtime::spawn(watcher::run(app.handle().clone(), state));
+            tray::setup(app)?;
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running NeoApeRadar");
 }

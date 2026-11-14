@@ -1,7 +1,7 @@
 {
   "battleType": "RandomBattle",
   "mapName": "断层线",
-  "startedAt": "2026-11-15T01:21:28",
+  "startedAt": "2026-11-15T02:06:03",
   "server": "ASIA",
   "allies": [
     {
@@ -9,6 +9,7 @@
       "name": "深海",
       "clanTag": "APES",
       "relation": "self",
+      "server": "ASIA",
       "ship": {
         "id": 3540001,
         "name": "Yamato",
@@ -74,6 +75,7 @@
       "name": "铁锚",
       "clanTag": "APES",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540008,
         "name": "Kremlin",
@@ -139,6 +141,7 @@
       "name": "孤狼",
       "clanTag": "APES",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540006,
         "name": "Montana",
@@ -204,6 +207,7 @@
       "name": "雾岛",
       "clanTag": "KAMI",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540010,
         "name": "Venezia",
@@ -269,6 +273,7 @@
       "name": "冰河",
       "clanTag": "KAMI",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540002,
         "name": "Petropavlovsk",
@@ -334,6 +339,7 @@
       "name": "苍蓝",
       "clanTag": "SEA",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540007,
         "name": "Des Moines",
@@ -399,6 +405,7 @@
       "name": "夜航",
       "clanTag": "SEA",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540009,
         "name": "Worcester",
@@ -464,6 +471,7 @@
       "name": "雷电",
       "clanTag": "SEA",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540011,
         "name": "Alaska",
@@ -529,6 +537,7 @@
       "name": "北风",
       "clanTag": "KAMI",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540005,
         "name": "Halland",
@@ -594,6 +603,7 @@
       "name": "白鲸",
       "clanTag": "SEA",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540004,
         "name": "Gearing",
@@ -659,6 +669,7 @@
       "name": "风铃",
       "clanTag": "APES",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540003,
         "name": "Shimakaze",
@@ -724,6 +735,7 @@
       "name": "隐者",
       "clanTag": "SEA",
       "relation": "ally",
+      "server": "ASIA",
       "ship": {
         "id": 3540013,
         "name": "U-2501",
@@ -791,6 +803,7 @@
       "name": "雷霆",
       "clanTag": "WOLF",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540001,
         "name": "Yamato",
@@ -856,6 +869,7 @@
       "name": "寒鸦",
       "clanTag": "WOLF",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540006,
         "name": "Montana",
@@ -921,6 +935,7 @@
       "name": "灰烬",
       "clanTag": "WOLF",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540008,
         "name": "Kremlin",
@@ -986,6 +1001,7 @@
       "name": "赤瞳",
       "clanTag": "NEKO",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540007,
         "name": "Des Moines",
@@ -1051,6 +1067,7 @@
       "name": "月影",
       "clanTag": "NEKO",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540002,
         "name": "Petropavlovsk",
@@ -1116,6 +1133,7 @@
       "name": "霜刃",
       "clanTag": "WOLF",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540010,
         "name": "Venezia",
@@ -1181,6 +1199,7 @@
       "name": "夜莺",
       "clanTag": "NEKO",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540009,
         "name": "Worcester",
@@ -1246,6 +1265,7 @@
       "name": "银翼",
       "clanTag": "NEKO",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540005,
         "name": "Halland",
@@ -1311,6 +1331,7 @@
       "name": "猎手",
       "clanTag": "WOLF",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540004,
         "name": "Gearing",
@@ -1376,6 +1397,7 @@
       "name": "猫耳",
       "clanTag": "NEKO",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540003,
         "name": "Shimakaze",
@@ -1441,6 +1463,7 @@
       "name": "赤城",
       "clanTag": "WOLF",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540012,
         "name": "Hakuryu",
@@ -1506,6 +1529,7 @@
       "name": "白鸦",
       "clanTag": "NEKO",
       "relation": "enemy",
+      "server": "ASIA",
       "ship": {
         "id": 3540013,
         "name": "U-2501",

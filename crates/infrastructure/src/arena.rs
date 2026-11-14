@@ -128,6 +128,42 @@ fn open_shared(path: &Path) -> std::io::Result<std::fs::File> {
     options.open(path)
 }
 
+/// Find the newest `tempArenaInfo.json` below the replay directory.
+pub fn latest_arena_file(replay_dir: &Path) -> Option<(std::path::PathBuf, std::time::SystemTime)> {
+    let mut best = None;
+    visit_replay_dir(replay_dir, &mut best);
+    best
+}
+
+fn visit_replay_dir(
+    directory: &Path,
+    best: &mut Option<(std::path::PathBuf, std::time::SystemTime)>,
+) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            visit_replay_dir(&path, best);
+            continue;
+        }
+        let is_arena_info = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.eq_ignore_ascii_case("tempArenaInfo.json"));
+        if !is_arena_info {
+            continue;
+        }
+        let Ok(modified) = entry.metadata().and_then(|metadata| metadata.modified()) else {
+            continue;
+        };
+        if best.as_ref().is_none_or(|(_, current)| modified > *current) {
+            *best = Some((path, modified));
+        }
+    }
+}
+
 pub fn battle_from_arena(arena: ArenaInfo, server: Server) -> Battle {
     let started_at = arena
         .date_time
@@ -225,5 +261,23 @@ mod tests {
         assert_eq!(battle.participants.len(), 1);
         assert_eq!(battle.participants[0].ship.id, 42);
         assert_eq!(battle.participants[0].relation, Relation::Ally);
+    }
+
+    #[test]
+    fn finds_the_newest_nested_arena_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let older_dir = directory.path().join("replays").join("older");
+        let newer_dir = directory.path().join("replays").join("newer");
+        std::fs::create_dir_all(&older_dir).unwrap();
+        std::fs::create_dir_all(&newer_dir).unwrap();
+        let older = older_dir.join("tempArenaInfo.json");
+        let newer = newer_dir.join("tempArenaInfo.json");
+        std::fs::write(&older, SAMPLE).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(30));
+        std::fs::write(&newer, SAMPLE).unwrap();
+        std::fs::write(newer_dir.join("ignore.txt"), "not a replay").unwrap();
+
+        let (found, _) = latest_arena_file(&directory.path().join("replays")).unwrap();
+        assert_eq!(found, newer);
     }
 }

@@ -111,7 +111,36 @@ Get-AppxPackage -Name Joxos.NeoApeRadar | Remove-AppxPackage
 - 由 Store 签名与更新，不再使用 `.appinstaller`；
 - 重新验证启动任务（`windows.startupTask`）。
 
-## 6. 当前已知限制
+## 6. 当前已生成的签名包（2026-11-15）
+
+- 文件：`packaging/msix-output/NeoApeRadar_0.1.0.0_x64.msix`
+- 证书：`Cert:\CurrentUser\My` 中的自签证书，Subject `CN=NeoApeRadar Dev`，EKU Code Signing；`signtool` SHA256 签名（无时间戳）。
+- 证书 Subject 与 `AppxManifest.xml` 的 `Publisher` 一致。
+
+### 信任证书（管理员一次）
+
+```powershell
+$cert = Get-ChildItem Cert:\CurrentUser\My |
+    Where-Object { $_.Subject -eq 'CN=NeoApeRadar Dev' } |
+    Select-Object -First 1
+New-Item -ItemType Directory -Force .\packaging\certs | Out-Null
+Export-Certificate -Cert $cert -FilePath .\packaging\certs\NeoApeRadar-Dev.cer
+Import-Certificate -FilePath .\packaging\certs\NeoApeRadar-Dev.cer `
+    -CertStoreLocation Cert:\LocalMachine\Root
+```
+
+没有管理员权限时，可以把证书放到 `Cert:\CurrentUser\Root`；部分 Windows 版本只接受机器级信任，安装会报证书链错误。
+
+### 安装 / 卸载
+
+```powershell
+Add-AppxPackage .\packaging\msix-output\NeoApeRadar_0.1.0.0_x64.msix
+Get-AppxPackage -Name Joxos.NeoApeRadar | Remove-AppxPackage
+```
+
+也可以直接运行 `target\release\neoradar.exe`，不依赖 MSIX；两者都会使用 `%LOCALAPPDATA%\NeoApeRadar`。
+
+## 7. 当前已知限制
 
 - 自签证书未受信任时，双击 MSIX 会报“证书链不受信任”；按第 1 步信任。
 - 未签名 MSIX 无法安装（Windows 会拒绝包含 exe 的未签名包），必须先签名（或让 Store 签）。

@@ -5,7 +5,7 @@ use neoradar_domain::{
     AccountStats, Battlefield, Participant, PlayerStats, ShipStats, StatValue, TeamAggregate,
 };
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattlefieldDto {
     pub battle_type: String,
@@ -55,7 +55,7 @@ impl BattlefieldDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AggregateDto {
     pub players: usize,
@@ -77,13 +77,14 @@ impl AggregateDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerDto {
     pub account_id: Option<i64>,
     pub name: String,
     pub clan_tag: Option<String>,
     pub relation: String,
+    pub server: String,
     pub ship: ShipDto,
     pub stats: PlayerStatsDto,
     pub watch_status: String,
@@ -97,6 +98,7 @@ impl PlayerDto {
             name: participant.name.clone(),
             clan_tag: participant.clan_tag.clone(),
             relation: participant.relation.code().to_string(),
+            server: participant.server.code().to_string(),
             ship: ShipDto {
                 id: participant.ship.id,
                 name: participant.ship.name.clone(),
@@ -111,7 +113,7 @@ impl PlayerDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShipDto {
     pub id: i64,
@@ -121,7 +123,7 @@ pub struct ShipDto {
     pub tier: u8,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerStatsDto {
     pub account: AccountDto,
@@ -145,7 +147,7 @@ impl PlayerStatsDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountDto {
     pub battles: StatDto,
@@ -165,7 +167,7 @@ impl AccountDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShipStatsDto {
     pub battles: StatDto,
@@ -183,7 +185,7 @@ impl ShipStatsDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatDto {
     pub state: String,
@@ -209,7 +211,7 @@ impl StatDto {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppInfoDto {
     pub version: String,

@@ -143,6 +143,25 @@ impl ShipClass {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ShipNameLanguage {
+    Auto,
+    ZhCn,
+    EnUs,
+}
+
+impl ShipNameLanguage {
+    pub fn from_code(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "" | "auto" => Some(Self::Auto),
+            "zh-cn" | "zh" => Some(Self::ZhCn),
+            "en-us" | "en" => Some(Self::EnUs),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShipInfo {
     pub id: i64,

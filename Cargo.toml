@@ -4,6 +4,7 @@ members = [
   "crates/domain",
   "crates/application",
   "crates/infrastructure",
+  "crates/providers",
   "apps/desktop/src-tauri",
 ]
 

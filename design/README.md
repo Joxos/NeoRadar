@@ -34,6 +34,12 @@ $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
 `shots/app-svelte-dark.png` 是 Svelte 实现的实际渲染（浏览器预览，1544×944）；数据来自 Rust 领域层生成的 `apps/desktop/public/sample-battle.json`，与 Tauri 命令返回的 DTO 同形。
 
+实现截图：
+
+- `shots/app-svelte-dark.png`：主界面（镜像队伍、KDE、关注命中、输出）
+- `shots/app-settings.png`：设置对话框（游戏路径、服务器、数据源、模板、阈值/权重）
+- `shots/app-onboarding.png`：首次运行（先设置游戏路径）
+
 ## 已知取舍
 
 - 数据为虚构样例；舰种颜色、阈值与文案只用于走查。

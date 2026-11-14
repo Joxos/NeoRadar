@@ -17,12 +17,14 @@
     side,
     aggregate,
     onhover,
+    onmenu,
     onleave
   }: {
     players: PlayerDto[];
     side: Side;
     aggregate: AggregateDto;
     onhover: (player: PlayerDto, side: Side, rect: DOMRect) => void;
+    onmenu: (player: PlayerDto, event: MouseEvent) => void;
     onleave: () => void;
   } = $props();
 
@@ -77,6 +79,10 @@
         onmouseenter={(event: MouseEvent) =>
           onhover(player, side, (event.currentTarget as HTMLElement).getBoundingClientRect())}
         onmouseleave={onleave}
+        oncontextmenu={(event: MouseEvent) => {
+          event.preventDefault();
+          onmenu(player, event);
+        }}
       >
         <span class="stripe"></span>
         <span class="ship-badge" style="--type:{shipClassColor(player.ship.class)}">

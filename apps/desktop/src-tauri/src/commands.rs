@@ -1,15 +1,68 @@
-use std::path::Path;
+use std::sync::Arc;
 
-use neoradar_application::BattleIntake;
-use neoradar_domain::Server;
-use neoradar_infrastructure::{
-    FileBattleSource, SampleBattleSource, SampleStatsProvider, UnavailableStatsProvider,
-};
+use neoradar_domain::{Server, WatchStatus};
+use neoradar_infrastructure::Settings;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::contracts::{AppInfoDto, BattlefieldDto};
+use crate::orchestrator;
+use crate::state::AppState;
+
+#[tauri::command]
+pub fn get_settings(state: State<'_, Arc<AppState>>) -> Settings {
+    state.settings()
+}
+
+#[tauri::command]
+pub fn save_settings(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    settings: Settings,
+) -> Result<Settings, String> {
+    settings.validate()?;
+    state
+        .settings_store
+        .save(&settings)
+        .map_err(|error| format!("保存设置失败：{error}"))?;
+    state.replace_settings(settings.clone());
+    let _ = app.emit(
+        "toast",
+        serde_json::json!({ "level": "info", "message": "设置已保存" }),
+    );
+    Ok(settings)
+}
+
+#[tauri::command]
+pub fn get_current_battle(state: State<'_, Arc<AppState>>) -> Option<BattlefieldDto> {
+    state.current()
+}
+
+#[tauri::command]
+pub async fn refresh_battle(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+) -> Result<BattlefieldDto, String> {
+    let state = state.inner().clone();
+    orchestrator::load_latest(&app, &state).await
+}
+
+#[tauri::command]
+pub async fn load_battle(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> Result<BattlefieldDto, String> {
+    let state = state.inner().clone();
+    orchestrator::load_path(&app, &state, path.into()).await
+}
 
 #[tauri::command]
 pub async fn load_sample_battle() -> Result<BattlefieldDto, String> {
+    use std::path::Path;
+
+    use neoradar_application::BattleIntake;
+    use neoradar_infrastructure::{SampleBattleSource, SampleStatsProvider};
+
     let stats = SampleStatsProvider::new().map_err(|error| error.to_string())?;
     let intake = BattleIntake::new(SampleBattleSource, stats, "Fixture");
     let loaded = intake
@@ -20,18 +73,52 @@ pub async fn load_sample_battle() -> Result<BattlefieldDto, String> {
 }
 
 #[tauri::command]
-pub async fn load_battle(path: String) -> Result<BattlefieldDto, String> {
-    // Server resolution from ClientRunner.log / settings is the next slice.
-    let intake = BattleIntake::new(
-        FileBattleSource::new(Server::Asia),
-        UnavailableStatsProvider,
-        "Unavailable",
+pub fn set_watch_status(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    account_id: Option<i64>,
+    server: String,
+    status: String,
+) -> Result<BattlefieldDto, String> {
+    let account_id = account_id.ok_or_else(|| "该玩家没有账号 ID（可能是机器人）".to_string())?;
+    let server = Server::from_realm(&server).ok_or_else(|| "未知服务器".to_string())?;
+    let status = WatchStatus::from_code(&status).ok_or_else(|| "未知关注状态".to_string())?;
+
+    state
+        .watchlist
+        .set(server, account_id, status)
+        .map_err(|error| format!("保存关注名单失败：{error}"))?;
+
+    let mut current = state
+        .current
+        .write()
+        .unwrap_or_else(|error| error.into_inner());
+    let Some(dto) = current.as_mut() else {
+        return Err("当前没有已加载的对局".into());
+    };
+
+    for player in dto.allies.iter_mut().chain(dto.enemies.iter_mut()) {
+        if player.account_id == Some(account_id) && player.server == server.code() {
+            player.watch_status = status.code().to_string();
+        }
+    }
+    let updated = dto.clone();
+    drop(current);
+
+    let _ = app.emit(
+        "toast",
+        serde_json::json!({ "level": "info", "message": format!("已标记为{}", status.label_zh()) }),
     );
-    let loaded = intake
-        .load(Path::new(&path))
-        .await
-        .map_err(|error| error.to_string())?;
-    Ok(BattlefieldDto::from_loaded(&loaded, "Unavailable"))
+    Ok(updated)
+}
+
+#[tauri::command]
+pub fn copy_text(text: String) -> Result<(), String> {
+    let mut clipboard =
+        arboard::Clipboard::new().map_err(|error| format!("剪贴板不可用：{error}"))?;
+    clipboard
+        .set_text(text)
+        .map_err(|error| format!("复制失败：{error}"))
 }
 
 #[tauri::command]

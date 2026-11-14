@@ -1,7 +1,15 @@
 import { invoke } from '@tauri-apps/api/core';
+import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { open } from '@tauri-apps/plugin-dialog';
 
-import type { AppInfoDto, BattlefieldDto } from './types';
+import { DEFAULT_SETTINGS } from './settings';
+import type {
+  BattleStateEvent,
+  BattlefieldDto,
+  SettingsDto,
+  ToastEvent
+} from './types';
 
 export const isTauri =
   typeof window !== 'undefined' &&
@@ -29,15 +37,48 @@ export async function loadBattle(path: string): Promise<BattlefieldDto> {
   return invoke<BattlefieldDto>('load_battle', { path });
 }
 
-export async function appInfo(): Promise<AppInfoDto> {
+export async function getSettings(): Promise<SettingsDto> {
+  if (!isTauri) {
+    return structuredClone(DEFAULT_SETTINGS);
+  }
+  return invoke<SettingsDto>('get_settings');
+}
+
+export async function saveSettings(settings: SettingsDto): Promise<SettingsDto> {
   requireTauri();
-  return invoke<AppInfoDto>('app_info');
+  return invoke<SettingsDto>('save_settings', { settings });
+}
+
+export async function getCurrentBattle(): Promise<BattlefieldDto | null> {
+  if (!isTauri) return null;
+  return invoke<BattlefieldDto | null>('get_current_battle');
+}
+
+export async function refreshBattle(): Promise<BattlefieldDto> {
+  requireTauri();
+  return invoke<BattlefieldDto>('refresh_battle');
+}
+
+export async function setWatchStatus(
+  accountId: number,
+  server: string,
+  status: string
+): Promise<BattlefieldDto> {
+  requireTauri();
+  return invoke<BattlefieldDto>('set_watch_status', {
+    accountId,
+    server,
+    status
+  });
 }
 
 export async function copyText(text: string): Promise<void> {
+  if (isTauri) {
+    await invoke('copy_text', { text });
+    return;
+  }
   try {
     await navigator.clipboard.writeText(text);
-    return;
   } catch {
     const textarea = document.createElement('textarea');
     textarea.value = text;
@@ -51,6 +92,50 @@ export async function copyText(text: string): Promise<void> {
       textarea.remove();
     }
   }
+}
+
+export async function pickDirectory(): Promise<string | null> {
+  if (!isTauri) return null;
+  const selected = await open({
+    directory: true,
+    multiple: false,
+    title: '选择 World of Warships 根目录'
+  });
+  return typeof selected === 'string' ? selected : null;
+}
+
+export async function pickReplay(): Promise<string | null> {
+  if (!isTauri) return null;
+  const selected = await open({
+    directory: false,
+    multiple: false,
+    title: '打开回放或 tempArenaInfo.json',
+    filters: [
+      { name: 'Replay / tempArenaInfo', extensions: ['json', 'wowsreplay'] }
+    ]
+  });
+  return typeof selected === 'string' ? selected : null;
+}
+
+export async function onBattleState(
+  handler: (payload: BattleStateEvent) => void
+): Promise<UnlistenFn> {
+  if (!isTauri) return () => {};
+  return listen<BattleStateEvent>('battle:state', (event) => handler(event.payload));
+}
+
+export async function onBattleReady(
+  handler: (payload: BattlefieldDto) => void
+): Promise<UnlistenFn> {
+  if (!isTauri) return () => {};
+  return listen<BattlefieldDto>('battle:ready', (event) => handler(event.payload));
+}
+
+export async function onToast(
+  handler: (payload: ToastEvent) => void
+): Promise<UnlistenFn> {
+  if (!isTauri) return () => {};
+  return listen<ToastEvent>('toast', (event) => handler(event.payload));
 }
 
 export type WindowAction = 'minimize' | 'toggleMaximize' | 'close';

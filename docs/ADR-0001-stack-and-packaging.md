@@ -151,10 +151,10 @@ pnpm tauri build --no-bundle
 
 ### 9. 质量门禁
 
-- Rust：`cargo fmt --check`、`cargo clippy -- -D warnings`、`cargo test`。
-- 前端：`svelte-check`、`vitest`（纯格式化函数与关键组件）、`vite build`。
-- 契约：真实 `tempArenaInfo.json` / `.wowsreplay` fixture；三家 API 的固定响应 fixture；输出文本 `insta` 快照。
-- 性能预算：冷启动到可交互 < 800ms；空闲内存 < 180MB；空闲 CPU < 0.5%；开战加载在 2.5s 内进入 `Ready`（网络正常时）。
+- Rust：`cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`。
+- 前端：`svelte-check`、`vite build`；`vitest` 组件测试待接入。
+- 契约：真实 `tempArenaInfo.json` / `.wowsreplay` fixture；WG Public 的固定响应 fixture；Vortex 的固定响应 fixture；输出文本断言测试（`insta` 快照待接入）。
+- 性能预算（待测量）：冷启动到可交互 < 800ms；空闲内存 < 180MB；空闲 CPU < 0.5%；开战加载在 2.5s 内进入 `Ready`（网络正常时）。
 - 手工验收：Windows 11 25H2、MSIX 安装/升级/卸载、无网络、损坏 replay、隐藏战绩、双服务器、深/浅色、125%/150% DPI。
 
 ## 后果
@@ -169,22 +169,28 @@ pnpm tauri build --no-bundle
 - **视觉方向**：Quiet Bridge（深/浅色、镜像队伍、KDE 对比、底部输出）。
 - **v1 范围**：核心闭环优先（检测 → 取数 → 面板/图表 → 输出/复制 + 托盘 + MSIX）。
 
-## 骨架落地状态（2026-11-15）
+## 当前落地状态（2026-11-15）
 
 已实现：
 
-- Cargo workspace：`domain` / `application` / `infrastructure` / `desktop`，依赖方向符合上面的约束。
+- Cargo workspace：`domain` / `application` / `infrastructure` / `providers` / `desktop`，依赖方向符合上面的约束。
 - `tempArenaInfo.json` 与 `.wowsreplay` 读取；Windows 文件共享；二进制头 / 长度上限 / 截断保护；fixture 测试。
-- `StatValue`、加权胜率、球队排序与聚合、输出模板渲染；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
-- Tauri 命令 `load_sample_battle` / `load_battle` / `app_info`；显式 DTO 映射；窗口能力。
-- Svelte 5 Quiet Bridge UI：镜像队伍、SVG KDE 图、关注命中、悬停详情卡、复制输出、深浅色、无边框标题栏。
-- MSIX 模板通过 `makeappx` 校验；`pack-msix.ps1` 与 App Installer 模板就绪；release exe 已打包出未签名 MSIX（约 2.7MB）。
+- `StatValue`、加权胜率、球队排序与聚合、输出模板渲染与 140 字符分段；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
+- 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级），文件来源的 `shipId` 会解析成真实舰船。
+- WG Public / Vortex Provider：批量 account list/info/clans、每名玩家 ship stats；Vortex search/account/ship；transport 限流（100ms）、重试、超时、HTTP 代理；隐藏战绩、军团标签、fallback。
+- 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。
+- 服务器自动判定（`profile/clientrunner.log` 的 `Selected realm:`）、手动服务器、副服务器。
+- replay 目录 1.5s 轮询 + 300ms 防抖；启动时只自动加载 10 分钟内写过的对局；手动刷新/打开回放。
+- 设置 JSON（原子写）+ 设置界面；关注名单 JSON + 右键玩家菜单；自动复制（arboard）；140 字符分段开关。
+- Tauri 命令/事件、托盘（显示/隐藏/退出）、窗口状态恢复、原生文件对话框。
+- Quiet Bridge UI：镜像队伍、SVG KDE 图、关注命中、悬停详情卡、深浅色、无边框标题栏；带 onboarding/settings 截图。
+- MSIX manifest 通过 `makeappx`；release exe 已构建；已用自签证书签名（安装前需信任证书）。
 
-尚未实现 / 下一阶段：
+尚未实现 / 可选：
 
-- WG Public / Vortex Provider（限流、重试、隐藏战绩处理、CN/RU 回退）。
-- `FileSystemWatcher` + 防抖、打开/拖放 replay、服务器自动判定。
-- 设置、关注名单持久化、托盘/热键、截图、真实输出模板配置。
-- `ts-rs` 类型生成与 `insta` 快照：当前用显式 DTO + 手写 TS 类型 + 断言测试；契约稳定后接入。
-- MSIX 签名 / 安装 / 升级验收；真实 replay 与真实网络 fixture。
+- CN/RU 的 Vortex 真实链路未在本机验证（仅 fixture）；Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
+- 截图捕获、单玩家输出文本；App Installer 托管/自动更新、Store 分发。
+- 船只目录自动更新；旧版数据迁移（按决策不做）。
+- `ts-rs` 类型生成、`vitest` 组件测试、`insta` 快照、结构化文件日志：当前用显式 DTO + 手写 TS 类型 + 断言测试。
+- MSIX 在干净机器上的安装/升级/卸载验收。
 

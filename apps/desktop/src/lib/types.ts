@@ -40,6 +40,7 @@ export interface PlayerDto {
   name: string;
   clanTag: string | null;
   relation: string;
+  server: string;
   ship: ShipDto;
   stats: PlayerStatsDto;
   watchStatus: string;
@@ -70,6 +71,44 @@ export interface BattlefieldDto {
 export interface AppInfoDto {
   version: string;
   productName: string;
+}
+
+export interface SettingsDto {
+  version: number;
+  gamePath: string;
+  server: string;
+  secondaryServerEnabled: boolean;
+  secondaryServer: string;
+  apiType: string;
+  proxyUrl: string;
+  maxAttempts: number;
+  requestDelayMs: number;
+  shipNameLanguage: string;
+  outputTemplate: string;
+  outputAutoCopy: boolean;
+  outputChunk: boolean;
+  apeWinrateThreshold: number;
+  apeBattleThreshold: number;
+  unicumWinrateThreshold: number;
+  unicumBattleThreshold: number;
+  weightSolo: number;
+  weightDiv2: number;
+  weightDiv3: number;
+  shipMaxWeight: number;
+  shipBattlesAtMaxWeight: number;
+  theme: string;
+}
+
+export type BattlePhase = 'idle' | 'loading' | 'ready' | 'error';
+
+export interface BattleStateEvent {
+  phase: string;
+  message: string | null;
+}
+
+export interface ToastEvent {
+  level: string;
+  message: string;
 }
 
 export type Side = 'ally' | 'enemy';

@@ -1,17 +1,19 @@
 <script lang="ts">
   import { battleTypeLabel } from '../format';
   import { windowAction } from '../ipc';
-  import type { BattlefieldDto } from '../types';
+  import type { BattlePhase, BattlefieldDto } from '../types';
 
   let {
     theme,
     battle,
+    phase,
     elapsed,
     onToggleTheme,
     onAction
   }: {
     theme: 'dark' | 'light';
     battle: BattlefieldDto | null;
+    phase: BattlePhase;
     elapsed: string;
     onToggleTheme: () => void;
     onAction: (action: string) => void;
@@ -19,6 +21,15 @@
 
   const playerCount = $derived(
     battle ? `${battle.allies.length}v${battle.enemies.length}` : ''
+  );
+  const statusLabel = $derived(
+    phase === 'loading'
+      ? '加载中'
+      : phase === 'error'
+        ? '读取失败'
+        : battle
+          ? '战斗中'
+          : '等待战斗'
   );
 </script>
 
@@ -43,8 +54,13 @@
   </div>
 
   <div class="battle-status" data-tauri-drag-region>
-    <span class="status-dot" class:waiting={!battle}></span>
-    <span class="status-main">{battle ? '战斗中' : '等待战斗'}</span>
+    <span
+      class="status-dot"
+      class:waiting={phase === 'idle' && !battle}
+      class:loading={phase === 'loading'}
+      class:error={phase === 'error'}
+    ></span>
+    <span class="status-main">{statusLabel}</span>
     {#if battle}
       <span class="status-sep">·</span>
       <span>{battleTypeLabel(battle.battleType)} {playerCount}</span>

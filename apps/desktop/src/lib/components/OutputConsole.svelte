@@ -1,5 +1,16 @@
 <script lang="ts">
-  let { text, oncopy }: { text: string; oncopy: () => void } = $props();
+  let {
+    text,
+    autoCopy,
+    chunked,
+    oncopy
+  }: {
+    text: string;
+    autoCopy: boolean;
+    chunked: boolean;
+    oncopy: () => void;
+  } = $props();
+
   const count = $derived(text.length);
 </script>
 
@@ -8,8 +19,8 @@
     <span class="console-title">输出文本</span>
     <span class="micro">OUTPUT</span>
     <div class="console-meta">
-      <span class="chip-soft">自动复制 关</span>
-      <span class="chip-soft">分段 · 下一阶段</span>
+      <span class="chip-soft" class:accent={autoCopy}>自动复制 {autoCopy ? '开' : '关'}</span>
+      <span class="chip-soft">{chunked ? '140 字符分段' : '不分段'}</span>
       <span class="mono char-count">{count} 字</span>
       <button class="copy-btn" onclick={oncopy}>
         <svg viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="7.6" height="7.6" rx="1.3" /><path d="M3.2 10V4.9A1.7 1.7 0 0 1 4.9 3.2H10" /></svg>

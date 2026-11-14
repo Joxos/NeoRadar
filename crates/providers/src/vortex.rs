@@ -1,0 +1,299 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+
+use neoradar_application::{AppError, StatsProvider};
+use neoradar_domain::{Battle, Participant, PlayerStats, Server, StatValue, WeightingConfig};
+
+use crate::common::{
+    ProviderError, SplitData, average, group_participants, known, parse_value, segment_url,
+    weighted_value, winrate,
+};
+use crate::http::HttpTransport;
+
+#[derive(Clone, Debug)]
+pub struct VortexOptions {
+    pub secondary_server: Option<Server>,
+    pub weighting: WeightingConfig,
+}
+
+pub struct VortexProvider {
+    transport: Arc<dyn HttpTransport>,
+    options: VortexOptions,
+}
+
+impl VortexProvider {
+    pub fn new(transport: Arc<dyn HttpTransport>, options: VortexOptions) -> Self {
+        Self { transport, options }
+    }
+
+    async fn enrich_inner(&self, mut battle: Battle) -> Result<Battle, ProviderError> {
+        let primary = battle.server;
+        let mut participants = std::mem::take(&mut battle.participants);
+        let groups = group_participants(&participants, primary, self.options.secondary_server);
+        for (server, indices) in groups {
+            self.fetch_group(&mut participants, &indices, server)
+                .await?;
+        }
+        Ok(Battle {
+            participants,
+            ..battle
+        })
+    }
+
+    async fn fetch_group(
+        &self,
+        participants: &mut [Participant],
+        indices: &[usize],
+        server: Server,
+    ) -> Result<(), ProviderError> {
+        for index in indices {
+            participants[*index].server = server;
+        }
+
+        let base = format!("https://vortex.{}", server.api_host());
+
+        for index in indices {
+            let participant = &mut participants[*index];
+            if participant.name.trim().is_empty() || participant.name.starts_with(':') {
+                continue;
+            }
+
+            if participant.account_id.is_none() {
+                let search_url =
+                    segment_url(&base, &["api", "accounts", "search", &participant.name])?;
+                let value = self.transport.get_json(&search_url).await?;
+                let results = envelope::<Vec<SearchItem>>(value)?.unwrap_or_default();
+                if let Some(item) = results
+                    .iter()
+                    .find(|item| item.name == participant.name)
+                    .or_else(|| {
+                        results
+                            .iter()
+                            .find(|item| item.name.eq_ignore_ascii_case(&participant.name))
+                    })
+                {
+                    participant.account_id = Some(item.spa_id);
+                }
+            }
+
+            let Some(account_id) = participant.account_id else {
+                continue;
+            };
+
+            let account_url = segment_url(&base, &["api", "accounts", &account_id.to_string()])?;
+            let account_value = self.transport.get_json(&account_url).await?;
+            let accounts =
+                envelope::<HashMap<String, Option<Account>>>(account_value)?.unwrap_or_default();
+            let Some(Some(account)) = accounts.get(&account_id.to_string()) else {
+                continue;
+            };
+
+            if account.hidden.unwrap_or(false) {
+                participant.is_hidden = true;
+                participant.stats = PlayerStats::hidden();
+                continue;
+            }
+
+            let Some(split) = account
+                .statistics
+                .as_ref()
+                .and_then(|statistics| apply_account_stats(participant, statistics))
+            else {
+                continue;
+            };
+
+            let ship_id = participant.ship.id;
+            let entry = if ship_id > 0 {
+                let ship_url = segment_url(
+                    &base,
+                    &[
+                        "api",
+                        "accounts",
+                        &account_id.to_string(),
+                        "ships",
+                        &ship_id.to_string(),
+                        "pvp",
+                    ],
+                )?;
+                match self.transport.get_json(&ship_url).await {
+                    Ok(value) => envelope::<HashMap<String, Option<ShipData>>>(value)
+                        .ok()
+                        .flatten()
+                        .and_then(|data| {
+                            data.get(&account_id.to_string())
+                                .and_then(|entry| entry.as_ref())
+                                .and_then(|ship| ship.statistics.as_ref())
+                                .and_then(|statistics| statistics.get(&ship_id.to_string()))
+                                .and_then(|statistics| statistics.pvp.as_ref())
+                                .cloned()
+                        }),
+                    Err(_) => None,
+                }
+            } else {
+                None
+            };
+
+            apply_ship_stats(participant, entry.as_ref(), split, &self.options.weighting);
+        }
+
+        Ok(())
+    }
+}
+
+fn apply_account_stats(
+    participant: &mut Participant,
+    statistics: &Statistics,
+) -> Option<SplitData> {
+    let pvp = statistics.pvp.as_ref();
+
+    participant.stats.account.battles = known(pvp.and_then(|stats| stats.battles_count));
+    participant.stats.account.winrate = winrate(
+        pvp.and_then(|stats| stats.wins),
+        pvp.and_then(|stats| stats.battles_count),
+    );
+    participant.stats.account.avg_exp = average(
+        pvp.and_then(|stats| stats.original_exp),
+        pvp.and_then(|stats| stats.battles_count),
+    );
+    participant.stats.account.avg_dmg = average(
+        pvp.and_then(|stats| stats.damage_dealt),
+        pvp.and_then(|stats| stats.battles_count),
+    );
+    participant.stats.solo_winrate = winrate(
+        statistics.pvp_solo.as_ref().and_then(|stats| stats.wins),
+        statistics
+            .pvp_solo
+            .as_ref()
+            .and_then(|stats| stats.battles_count),
+    );
+    participant.stats.div2_winrate = winrate(
+        statistics.pvp_div2.as_ref().and_then(|stats| stats.wins),
+        statistics
+            .pvp_div2
+            .as_ref()
+            .and_then(|stats| stats.battles_count),
+    );
+    participant.stats.div3_winrate = winrate(
+        statistics.pvp_div3.as_ref().and_then(|stats| stats.wins),
+        statistics
+            .pvp_div3
+            .as_ref()
+            .and_then(|stats| stats.battles_count),
+    );
+
+    Some(SplitData {
+        solo_wr: participant.stats.solo_winrate.known().unwrap_or(0.0),
+        solo_battles: statistics
+            .pvp_solo
+            .as_ref()
+            .and_then(|stats| stats.battles_count)
+            .unwrap_or(0.0),
+        div2_wr: participant.stats.div2_winrate.known().unwrap_or(0.0),
+        div2_battles: statistics
+            .pvp_div2
+            .as_ref()
+            .and_then(|stats| stats.battles_count)
+            .unwrap_or(0.0),
+        div3_wr: participant.stats.div3_winrate.known().unwrap_or(0.0),
+        div3_battles: statistics
+            .pvp_div3
+            .as_ref()
+            .and_then(|stats| stats.battles_count)
+            .unwrap_or(0.0),
+        account_winrate: participant.stats.account.winrate.known(),
+    })
+}
+
+fn apply_ship_stats(
+    participant: &mut Participant,
+    entry: Option<&Stats>,
+    split: SplitData,
+    config: &WeightingConfig,
+) {
+    let battles = entry.and_then(|stats| stats.battles_count).unwrap_or(0.0);
+    let wins = entry.and_then(|stats| stats.wins).unwrap_or(0.0);
+    let winrate_value = if battles > 0.0 { wins / battles } else { 0.0 };
+    let damage = entry.and_then(|stats| stats.damage_dealt).unwrap_or(0.0);
+
+    participant.stats.ship.battles = StatValue::Known(battles);
+    participant.stats.ship.winrate = StatValue::Known(winrate_value);
+    participant.stats.ship.avg_dmg =
+        StatValue::Known(if battles > 0.0 { damage / battles } else { 0.0 });
+    participant.stats.weighted_winrate = weighted_value(config, split, winrate_value, battles);
+}
+
+fn envelope<T: DeserializeOwned>(value: Value) -> Result<Option<T>, ProviderError> {
+    let envelope: VortexEnvelope<T> = parse_value(value)?;
+    if envelope.status != "ok" {
+        return Err(ProviderError::Api("Vortex API returned an error".into()));
+    }
+    Ok(envelope.data)
+}
+
+#[derive(Debug, Deserialize)]
+struct VortexEnvelope<T> {
+    status: String,
+    data: Option<T>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SearchItem {
+    spa_id: i64,
+    name: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct Account {
+    #[serde(default)]
+    hidden: Option<bool>,
+    #[serde(default)]
+    statistics: Option<Statistics>,
+}
+
+#[derive(Debug, Deserialize, Clone, Default)]
+struct Statistics {
+    #[serde(default)]
+    pvp: Option<Stats>,
+    #[serde(default)]
+    pvp_solo: Option<Stats>,
+    #[serde(default)]
+    pvp_div2: Option<Stats>,
+    #[serde(default)]
+    pvp_div3: Option<Stats>,
+}
+
+#[derive(Debug, Deserialize, Clone, Default)]
+struct Stats {
+    #[serde(default)]
+    battles_count: Option<f64>,
+    #[serde(default)]
+    wins: Option<f64>,
+    #[serde(default)]
+    damage_dealt: Option<f64>,
+    #[serde(default)]
+    original_exp: Option<f64>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ShipData {
+    #[serde(default)]
+    statistics: Option<HashMap<String, ShipStatistics>>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ShipStatistics {
+    #[serde(default)]
+    pvp: Option<Stats>,
+}
+
+#[async_trait]
+impl StatsProvider for VortexProvider {
+    async fn enrich(&self, battle: Battle) -> Result<Battle, AppError> {
+        self.enrich_inner(battle).await.map_err(AppError::from)
+    }
+}
