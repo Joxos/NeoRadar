@@ -114,18 +114,21 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 
 ### 7. 打包与更新（MSIX）
 
-Tauri 官方不产出 MSIX，采用后置打包：
+Tauri 官方不产出 MSIX，采用后置打包（首选 Windows SDK 自带工具，避免新增依赖）：
 
 ```text
 pnpm tauri build --no-bundle
-  → 暂存 dist/（exe + WebView2 资源 + assets）
-  → winapp pack dist --cert devcert.pfx        # 或 makeappx pack + signtool sign
-  → NeoApeRadar_<version>_x64.msix
+  → 暂存 dist/（exe + 必要资源）
+  → makeappx pack /d dist /p NeoApeRadar_<version>_x64.msix
+  → signtool sign /fd SHA256 /f devcert.pfx /td SHA256 /tr <timestamp-url> <msix>
 ```
+
+`winapp` CLI（微软官方 Tauri 指南）可作为可选封装；本机已有 Windows SDK 10.0.28000 的 `makeappx` / `signtool`，不依赖新工具也能跑通。
 
 关键约束与决策：
 
 - **包标识**：`Identity Name`、`Publisher` 与签名证书 Subject 必须完全一致；自签证书安装到本机 `Trusted People` / `Trusted Root` 一次。
+- **清单能力**：`runFullTrust`（桌面全信任）+ `unvirtualizedResources`（关闭 AppData/HKCU 写入虚拟化）；后者是受限能力，侧载可用，上架 Store 需说明或改为 package-local AppData。
 - **只读安装目录**：MSIX 安装后应用目录不可写；用户数据统一放 `%LOCALAPPDATA%\NeoApeRadar`。
 - **AppData 虚拟化**：manifest 设置 `desktop6:FileSystemWriteVirtualization="disabled"` 与 `desktop6:RegistryWriteVirtualization="disabled"`，并声明 `unvirtualizedResources` 受限能力，确保日志 / 截图 / 设置在真实路径。仅侧载使用；若上架 Store，这条需改为 package-local AppData。
 - **更新**：不使用 Tauri 内置 updater（它会替换安装目录）。侧载用 `.appinstaller`（`OnLaunch` 检查、`HoursBetweenUpdateChecks`），托管在 HTTPS 静态地址；上架 Store 则由 Store 更新。版本号必须递增。
