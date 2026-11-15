@@ -119,7 +119,23 @@ export interface BattleResultPlayerDto {
   damage: number;
   kills: number;
   exp: number;
+  rawExp: number;
   isAlive: boolean;
+  maxHealth: number;
+  remainedHp: number;
+  lifeTimeSec: number;
+  distance: number;
+  capturePoints: number;
+  droppedCapturePoints: number;
+  scoutingDamage: number;
+}
+
+export interface BattleEconomyDto {
+  credits: number;
+  creditsPenalty: number;
+  expPenalty: number;
+  exp: number;
+  creditsCompensation: number;
 }
 
 export interface BattleResultsDto {
@@ -127,7 +143,10 @@ export interface BattleResultsDto {
   durationSec: number | null;
   won: boolean | null;
   selfTeamId: number | null;
+  mapName: string | null;
+  battleType: string | null;
   players: BattleResultPlayerDto[];
+  economy: BattleEconomyDto | null;
 }
 
 export interface ToastEvent {

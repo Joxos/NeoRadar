@@ -5,32 +5,15 @@
 
   let failed = $state(false);
 
-  const NATIONS: Record<string, string> = {
-    uk: 'united_kingdom',
-    ussr: 'russia',
-    usa: 'usa',
-    japan: 'japan',
-    germany: 'germany',
-    france: 'france',
-    italy: 'italy',
-    pan_asia: 'pan_asia',
-    europe: 'europe',
-    commonwealth: 'commonwealth',
-    netherlands: 'netherlands',
-    spain: 'spain',
-    pan_america: 'pan_america'
-  };
   const CLASSES: Record<string, string> = {
-    BB: 'battleship',
-    CA: 'cruiser',
-    DD: 'destroyer',
-    CV: 'aircarrier',
-    SS: 'submarine'
+    BB: 'bb',
+    CA: 'ca',
+    DD: 'dd',
+    CV: 'cv',
+    SS: 'ss'
   };
-
-  const nation = $derived(NATIONS[ship.nation] ?? 'usa');
-  const shipClass = $derived(CLASSES[ship.class] ?? 'cruiser');
-  const source = $derived(`/icons/classes/${nation}_${shipClass}.png`);
+  const code = $derived(CLASSES[ship.class] ?? 'ca');
+  const source = $derived(`/icons/types/${code}.svg`);
 </script>
 
 {#if !failed}

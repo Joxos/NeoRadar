@@ -13,7 +13,14 @@ const PUBLIC_CLAN_TAG: usize = 3;
 const PUBLIC_TEAM_ID: usize = 6;
 const PUBLIC_SHIP_ID: usize = 7;
 const PUBLIC_IS_ALIVE: usize = 21;
+const PUBLIC_LIFE_TIME_SEC: usize = 22;
 const PUBLIC_KILLS: usize = 32;
+const PUBLIC_MAX_HEALTH: usize = 15;
+const PUBLIC_REMAINED_HP: usize = 20;
+const PUBLIC_DISTANCE: usize = 23;
+const PUBLIC_CAPTURE_POINTS: usize = 24;
+const PUBLIC_DROPPED_CAPTURE_POINTS: usize = 25;
+const PUBLIC_SCOUTING_DAMAGE: usize = 424;
 const PUBLIC_RAW_EXP: usize = 415;
 const PUBLIC_EXP: usize = 416;
 const PUBLIC_DAMAGE: usize = 438;
@@ -22,12 +29,27 @@ const PUBLIC_DAMAGE: usize = 438;
 const COMMON_WINNER_TEAM_ID: usize = 3;
 const COMMON_DURATION_SEC: usize = 8;
 
+/// `privateDataList[7]` is the base economics array:
+/// credits, credits penalty, exp penalty, exp, credits compensation.
+const PRIVATE_INIT_ECONOMICS: usize = 7;
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleResults {
     pub winner_team_id: Option<u32>,
     pub duration_sec: Option<u32>,
     pub players: Vec<BattleResultPlayer>,
+    pub economy: Option<BattleEconomy>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleEconomy {
+    pub credits: f64,
+    pub credits_penalty: f64,
+    pub exp_penalty: f64,
+    pub exp: f64,
+    pub credits_compensation: f64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -43,6 +65,13 @@ pub struct BattleResultPlayer {
     pub exp: f64,
     pub raw_exp: f64,
     pub is_alive: bool,
+    pub max_health: f64,
+    pub remained_hp: f64,
+    pub life_time_sec: f64,
+    pub distance: f64,
+    pub capture_points: f64,
+    pub dropped_capture_points: f64,
+    pub scouting_damage: f64,
 }
 
 #[derive(Debug, Error)]
@@ -191,8 +220,31 @@ fn map_results(value: &Value) -> Result<BattleResults, ReplayResultsError> {
                 .get(PUBLIC_IS_ALIVE)
                 .and_then(Value::as_bool)
                 .unwrap_or_default(),
+            max_health: number(&array, PUBLIC_MAX_HEALTH),
+            remained_hp: number(&array, PUBLIC_REMAINED_HP),
+            life_time_sec: number(&array, PUBLIC_LIFE_TIME_SEC),
+            distance: number(&array, PUBLIC_DISTANCE),
+            capture_points: number(&array, PUBLIC_CAPTURE_POINTS),
+            dropped_capture_points: number(&array, PUBLIC_DROPPED_CAPTURE_POINTS),
+            scouting_damage: number(&array, PUBLIC_SCOUTING_DAMAGE),
         });
     }
+
+    let economy = value
+        .get("privateDataList")
+        .and_then(Value::as_array)
+        .and_then(|list| list.get(PRIVATE_INIT_ECONOMICS))
+        .and_then(Value::as_array)
+        .map(|economics| BattleEconomy {
+            credits: economics
+                .first()
+                .and_then(Value::as_f64)
+                .unwrap_or_default(),
+            credits_penalty: economics.get(1).and_then(Value::as_f64).unwrap_or_default(),
+            exp_penalty: economics.get(2).and_then(Value::as_f64).unwrap_or_default(),
+            exp: economics.get(3).and_then(Value::as_f64).unwrap_or_default(),
+            credits_compensation: economics.get(4).and_then(Value::as_f64).unwrap_or_default(),
+        });
 
     mapped.sort_by(|left, right| {
         left.team_id
@@ -210,6 +262,7 @@ fn map_results(value: &Value) -> Result<BattleResults, ReplayResultsError> {
             .and_then(Value::as_u64)
             .map(|value| value as u32),
         players: mapped,
+        economy,
     })
 }
 

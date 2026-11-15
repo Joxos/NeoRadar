@@ -3,6 +3,8 @@
   "durationSec": 795,
   "won": true,
   "selfTeamId": 0,
+  "mapName": "断层线",
+  "battleType": "RandomBattle",
   "players": [
     {
       "accountId": 7052038356,
@@ -22,7 +24,15 @@
       "damage": 203067.0,
       "kills": 2.0,
       "exp": 2449.0,
-      "isAlive": true
+      "rawExp": 1633.0,
+      "isAlive": true,
+      "maxHealth": 85500.0,
+      "remainedHp": 8808.0,
+      "lifeTimeSec": 795.0,
+      "distance": 48.94194874674009,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 5855.0
     },
     {
       "accountId": 7067213829,
@@ -42,7 +52,15 @@
       "damage": 150593.0,
       "kills": 0.0,
       "exp": 1879.0,
-      "isAlive": true
+      "rawExp": 1253.0,
+      "isAlive": true,
+      "maxHealth": 94400.0,
+      "remainedHp": 57676.0,
+      "lifeTimeSec": 795.0,
+      "distance": 46.91592053464144,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 12386.0
     },
     {
       "accountId": 7064438076,
@@ -62,7 +80,15 @@
       "damage": 135288.0,
       "kills": 2.0,
       "exp": 1830.0,
-      "isAlive": true
+      "rawExp": 1220.0,
+      "isAlive": true,
+      "maxHealth": 82900.0,
+      "remainedHp": 76313.0,
+      "lifeTimeSec": 795.0,
+      "distance": 42.12060592869528,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 85011.0
     },
     {
       "accountId": 7062106781,
@@ -82,7 +108,15 @@
       "damage": 120712.0,
       "kills": 2.0,
       "exp": 1830.0,
-      "isAlive": true
+      "rawExp": 1220.0,
+      "isAlive": true,
+      "maxHealth": 101150.0,
+      "remainedHp": 29633.0,
+      "lifeTimeSec": 795.0,
+      "distance": 36.814639379689474,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 54517.0
     },
     {
       "accountId": 7052495138,
@@ -102,7 +136,15 @@
       "damage": 93539.0,
       "kills": 0.0,
       "exp": 1573.0,
-      "isAlive": true
+      "rawExp": 1049.0,
+      "isAlive": true,
+      "maxHealth": 66300.0,
+      "remainedHp": 41738.0,
+      "lifeTimeSec": 795.0,
+      "distance": 38.60445752175234,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 36660.0
     },
     {
       "accountId": 7050061613,
@@ -122,7 +164,15 @@
       "damage": 88573.0,
       "kills": 2.0,
       "exp": 2442.0,
-      "isAlive": true
+      "rawExp": 1628.0,
+      "isAlive": true,
+      "maxHealth": 19950.0,
+      "remainedHp": 14987.0,
+      "lifeTimeSec": 795.0,
+      "distance": 66.07119434449821,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 122294.0
     },
     {
       "accountId": 7049407090,
@@ -142,7 +192,15 @@
       "damage": 76252.0,
       "kills": 2.0,
       "exp": 1985.0,
-      "isAlive": false
+      "rawExp": 1323.0,
+      "isAlive": false,
+      "maxHealth": 47800.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 570.0,
+      "distance": 28.053143787391424,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 0.0
     },
     {
       "accountId": 7060501694,
@@ -162,7 +220,15 @@
       "damage": 66531.0,
       "kills": 1.0,
       "exp": 1426.0,
-      "isAlive": true
+      "rawExp": 951.0,
+      "isAlive": true,
+      "maxHealth": 72450.0,
+      "remainedHp": 25346.0,
+      "lifeTimeSec": 795.0,
+      "distance": 53.75424442479851,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 54989.0
     },
     {
       "accountId": 7052657777,
@@ -182,7 +248,15 @@
       "damage": 49128.0,
       "kills": 0.0,
       "exp": 1401.0,
-      "isAlive": false
+      "rawExp": 934.0,
+      "isAlive": false,
+      "maxHealth": 85200.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 505.0,
+      "distance": 22.762646993083187,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 39940.0
     },
     {
       "accountId": 7047892805,
@@ -202,7 +276,15 @@
       "damage": 48149.0,
       "kills": 1.0,
       "exp": 1407.0,
-      "isAlive": true
+      "rawExp": 938.0,
+      "isAlive": true,
+      "maxHealth": 59250.0,
+      "remainedHp": 22754.0,
+      "lifeTimeSec": 795.0,
+      "distance": 56.79860028005207,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 20441.0
     },
     {
       "accountId": 7051557374,
@@ -222,7 +304,15 @@
       "damage": 43520.0,
       "kills": 0.0,
       "exp": 1530.0,
-      "isAlive": true
+      "rawExp": 1020.0,
+      "isAlive": true,
+      "maxHealth": 14100.0,
+      "remainedHp": 13595.0,
+      "lifeTimeSec": 795.0,
+      "distance": 36.35211291112647,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 88037.0
     },
     {
       "accountId": 7048338122,
@@ -242,7 +332,15 @@
       "damage": 19983.0,
       "kills": 0.0,
       "exp": 1181.0,
-      "isAlive": false
+      "rawExp": 787.0,
+      "isAlive": false,
+      "maxHealth": 105800.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 413.0,
+      "distance": 15.960909312833095,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 38409.0
     },
     {
       "accountId": 7048289231,
@@ -262,7 +360,15 @@
       "damage": 142582.0,
       "kills": 0.0,
       "exp": 911.0,
-      "isAlive": false
+      "rawExp": 911.0,
+      "isAlive": false,
+      "maxHealth": 79100.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 794.0,
+      "distance": 41.237422648762006,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 18050.0
     },
     {
       "accountId": 7068073828,
@@ -282,7 +388,15 @@
       "damage": 134509.0,
       "kills": 0.0,
       "exp": 1181.0,
-      "isAlive": false
+      "rawExp": 1181.0,
+      "isAlive": false,
+      "maxHealth": 101150.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 587.0,
+      "distance": 34.743840886596594,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 88851.0
     },
     {
       "accountId": 7048292975,
@@ -302,7 +416,15 @@
       "damage": 115330.0,
       "kills": 1.0,
       "exp": 1239.0,
-      "isAlive": false
+      "rawExp": 1239.0,
+      "isAlive": false,
+      "maxHealth": 59250.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 696.0,
+      "distance": 34.70399536668091,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 45527.0
     },
     {
       "accountId": 7048549835,
@@ -322,7 +444,15 @@
       "damage": 101414.0,
       "kills": 0.0,
       "exp": 952.0,
-      "isAlive": false
+      "rawExp": 952.0,
+      "isAlive": false,
+      "maxHealth": 89900.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 506.0,
+      "distance": 16.766960346114367,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 69325.0
     },
     {
       "accountId": 7054844783,
@@ -342,7 +472,15 @@
       "damage": 95996.0,
       "kills": 0.0,
       "exp": 861.0,
-      "isAlive": false
+      "rawExp": 861.0,
+      "isAlive": false,
+      "maxHealth": 101150.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 730.0,
+      "distance": 38.02989991488867,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 11439.0
     },
     {
       "accountId": 7049660387,
@@ -362,7 +500,15 @@
       "damage": 89820.0,
       "kills": 1.0,
       "exp": 803.0,
-      "isAlive": false
+      "rawExp": 803.0,
+      "isAlive": false,
+      "maxHealth": 79400.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 675.0,
+      "distance": 44.316958630979066,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 35958.0
     },
     {
       "accountId": 7048808461,
@@ -382,7 +528,15 @@
       "damage": 71040.0,
       "kills": 1.0,
       "exp": 861.0,
-      "isAlive": false
+      "rawExp": 861.0,
+      "isAlive": false,
+      "maxHealth": 59200.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 442.0,
+      "distance": 26.257131109039783,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 17973.0
     },
     {
       "accountId": 7064654693,
@@ -402,7 +556,15 @@
       "damage": 47456.0,
       "kills": 0.0,
       "exp": 706.0,
-      "isAlive": false
+      "rawExp": 706.0,
+      "isAlive": false,
+      "maxHealth": 63350.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 440.0,
+      "distance": 15.558107313095238,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 1271.0
     },
     {
       "accountId": 7051062238,
@@ -422,7 +584,15 @@
       "damage": 41877.0,
       "kills": 0.0,
       "exp": 725.0,
-      "isAlive": false
+      "rawExp": 725.0,
+      "isAlive": false,
+      "maxHealth": 51900.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 411.0,
+      "distance": 29.780012328475703,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 0.0
     },
     {
       "accountId": 7062534224,
@@ -442,7 +612,15 @@
       "damage": 38358.0,
       "kills": 0.0,
       "exp": 668.0,
-      "isAlive": false
+      "rawExp": 668.0,
+      "isAlive": false,
+      "maxHealth": 96300.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 220.0,
+      "distance": 14.285396263003346,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 0.0
     },
     {
       "accountId": 7048279898,
@@ -462,7 +640,15 @@
       "damage": 17253.0,
       "kills": 0.0,
       "exp": 879.0,
-      "isAlive": false
+      "rawExp": 879.0,
+      "isAlive": false,
+      "maxHealth": 14850.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 259.0,
+      "distance": 14.82555713186972,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 48890.0
     },
     {
       "accountId": 7058290489,
@@ -482,7 +668,22 @@
       "damage": 0.0,
       "kills": 0.0,
       "exp": 875.0,
-      "isAlive": false
+      "rawExp": 875.0,
+      "isAlive": false,
+      "maxHealth": 17250.0,
+      "remainedHp": 0.0,
+      "lifeTimeSec": 510.0,
+      "distance": 32.269044407308115,
+      "capturePoints": 0.0,
+      "droppedCapturePoints": 0.0,
+      "scoutingDamage": 94373.0
     }
-  ]
+  ],
+  "economy": {
+    "credits": 204037.0,
+    "creditsPenalty": 0.0,
+    "expPenalty": 0.0,
+    "exp": 1830.0,
+    "creditsCompensation": 0.0
+  }
 }

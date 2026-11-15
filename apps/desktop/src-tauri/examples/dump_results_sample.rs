@@ -13,6 +13,8 @@ fn main() {
     let mut dto = BattleResultsDto::from_results(results, None, &catalog, ShipNameLanguage::ZhCn);
     dto.won = Some(true);
     dto.self_team_id = Some(0);
+    dto.map_name = Some("断层线".into());
+    dto.battle_type = Some("RandomBattle".into());
     if let Some(player) = dto.players.iter_mut().find(|player| player.team_id == 0) {
         player.self_player = true;
     }

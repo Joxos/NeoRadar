@@ -36,11 +36,11 @@ $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
 实现截图：
 
-- `shots/app-svelte-dark.png`：主界面（账号/单船主列、游戏舰种图标、`ColorStyle=2` 胜率颜色、自己标记、阵容构成、输出）
+- `shots/app-svelte-dark.png`：主界面（纵列账号/单船、游戏切角舰种图标、海猴雷达方形成分标签、自己标记、KDE）
 - `shots/app-settings.png`：设置对话框（游戏路径、服务器、数据源、输出模板）
 - `shots/app-onboarding.png`：首次运行（先设置游戏路径）
 - `shots/app-menu.png`：右键玩家菜单（关注切换、取消关注、复制战绩）
-- `shots/app-results.png`：战斗结算（胜负/时长、双方伤害/击杀/经验、自己高亮）
+- `shots/app-results-overview.png` / `app-results-team.png` / `app-results-personal.png` / `app-results-economy.png`：全屏结算四页
 
 ## 已知取舍
 

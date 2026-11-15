@@ -120,7 +120,20 @@ pub struct BattleResultsDto {
     pub duration_sec: Option<u32>,
     pub won: Option<bool>,
     pub self_team_id: Option<u32>,
+    pub map_name: Option<String>,
+    pub battle_type: Option<String>,
     pub players: Vec<BattleResultPlayerDto>,
+    pub economy: Option<BattleEconomyDto>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleEconomyDto {
+    pub credits: f64,
+    pub credits_penalty: f64,
+    pub exp_penalty: f64,
+    pub exp: f64,
+    pub credits_compensation: f64,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -136,7 +149,15 @@ pub struct BattleResultPlayerDto {
     pub damage: f64,
     pub kills: f64,
     pub exp: f64,
+    pub raw_exp: f64,
     pub is_alive: bool,
+    pub max_health: f64,
+    pub remained_hp: f64,
+    pub life_time_sec: f64,
+    pub distance: f64,
+    pub capture_points: f64,
+    pub dropped_capture_points: f64,
+    pub scouting_damage: f64,
 }
 
 impl BattleResultsDto {
@@ -165,6 +186,8 @@ impl BattleResultsDto {
             (Some(winner), Some(team)) => Some(winner == team),
             _ => None,
         };
+        let map_name = current.and_then(|battlefield| battlefield.map_name.clone());
+        let battle_type = current.map(|battlefield| battlefield.battle_type.clone());
 
         let players = results
             .players
@@ -187,7 +210,15 @@ impl BattleResultsDto {
                     damage: player.damage,
                     kills: player.kills,
                     exp: player.exp,
+                    raw_exp: player.raw_exp,
                     is_alive: player.is_alive,
+                    max_health: player.max_health,
+                    remained_hp: player.remained_hp,
+                    life_time_sec: player.life_time_sec,
+                    distance: player.distance,
+                    capture_points: player.capture_points,
+                    dropped_capture_points: player.dropped_capture_points,
+                    scouting_damage: player.scouting_damage,
                 }
             })
             .collect();
@@ -197,7 +228,16 @@ impl BattleResultsDto {
             duration_sec: results.duration_sec,
             won,
             self_team_id,
+            map_name,
+            battle_type,
             players,
+            economy: results.economy.map(|economy| BattleEconomyDto {
+                credits: economy.credits,
+                credits_penalty: economy.credits_penalty,
+                exp_penalty: economy.exp_penalty,
+                exp: economy.exp,
+                credits_compensation: economy.credits_compensation,
+            }),
         }
     }
 }
@@ -326,7 +366,7 @@ mod tests {
     use neoradar_domain::{
         Battle, Battlefield, Participant, Relation, Server, ShipClass, ShipInfo, ShipNameLanguage,
     };
-    use neoradar_infrastructure::{BattleResultPlayer, BattleResults, ShipCatalog};
+    use neoradar_infrastructure::{BattleEconomy, BattleResultPlayer, BattleResults, ShipCatalog};
 
     use super::*;
 
@@ -376,6 +416,13 @@ mod tests {
                     exp: 2_000.0,
                     raw_exp: 1_500.0,
                     is_alive: true,
+                    max_health: 50_000.0,
+                    remained_hp: 25_000.0,
+                    life_time_sec: 700.0,
+                    distance: 80_000.0,
+                    capture_points: 2.0,
+                    dropped_capture_points: 0.0,
+                    scouting_damage: 10_000.0,
                 },
                 BattleResultPlayer {
                     account_id: 43,
@@ -388,8 +435,22 @@ mod tests {
                     exp: 1_000.0,
                     raw_exp: 800.0,
                     is_alive: false,
+                    max_health: 40_000.0,
+                    remained_hp: 0.0,
+                    life_time_sec: 500.0,
+                    distance: 60_000.0,
+                    capture_points: 0.0,
+                    dropped_capture_points: 0.0,
+                    scouting_damage: 5_000.0,
                 },
             ],
+            economy: Some(BattleEconomy {
+                credits: 200_000.0,
+                credits_penalty: 0.0,
+                exp_penalty: 0.0,
+                exp: 1_800.0,
+                credits_compensation: 0.0,
+            }),
         };
         let dto = BattleResultsDto::from_results(
             results,
@@ -405,5 +466,13 @@ mod tests {
         assert_eq!(dto.players[0].ship.name, "斯塔滕兰");
         assert!(!dto.players[1].ally);
         assert!(!dto.players[1].is_alive);
+        assert_eq!(dto.players[0].max_health, 50_000.0);
+        assert_eq!(dto.players[0].scouting_damage, 10_000.0);
+        assert_eq!(
+            dto.economy.as_ref().map(|economy| economy.credits),
+            Some(200_000.0)
+        );
+        assert_eq!(dto.map_name, None);
+        assert_eq!(dto.battle_type.as_deref(), Some("RandomBattle"));
     }
 }

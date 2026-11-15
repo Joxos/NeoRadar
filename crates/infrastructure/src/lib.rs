@@ -18,7 +18,7 @@ pub use paths::{
     ensure_user_data_dir, screenshot_dir, settings_file, user_data_dir, watchlist_file,
 };
 pub use replay_results::{
-    BattleResultPlayer, BattleResults, ReplayResultsError, read_battle_results,
+    BattleEconomy, BattleResultPlayer, BattleResults, ReplayResultsError, read_battle_results,
 };
 pub use sample::{SampleBattleSource, SampleStatsProvider};
 pub use server_resolver::{ServerResolveError, resolve_server};

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { buildBalanceChart } from '../chart';
-  import { battleTypeLabel, deltaLabel, known, num, pct, shipClassColor } from '../format';
+  import { battleTypeLabel, deltaLabel, known, num, pct } from '../format';
   import type { AggregateDto, PlayerDto } from '../types';
 
   let {
@@ -40,22 +40,6 @@
       : null
   );
   const chart = $derived(buildBalanceChart(allyValues, enemyValues));
-
-  const CLASS_ROWS = [
-    { code: 'BB', label: '战列舰' },
-    { code: 'CA', label: '巡洋舰' },
-    { code: 'DD', label: '驱逐舰' },
-    { code: 'CV', label: '航空母舰' },
-    { code: 'SS', label: '潜艇' }
-  ];
-  const composition = $derived(
-    CLASS_ROWS.map((row) => ({
-      ...row,
-      color: shipClassColor(row.code),
-      ally: allies.filter((player) => player.ship.class === row.code).length,
-      enemy: enemies.filter((player) => player.ship.class === row.code).length
-    }))
-  );
 </script>
 
 <section class="panel balance">
@@ -123,21 +107,6 @@
 
       <text class="chart-axis-label" x="180" y="326" text-anchor="middle">账号胜率</text>
     </svg>
-  </div>
-
-  <div class="composition">
-    <div class="composition-head">
-      <span>阵容构成</span>
-      <span class="micro">COMPOSITION</span>
-    </div>
-    {#each composition as row (row.code)}
-      <div class="composition-row">
-        <span class="class-dot" style="--c:{row.color}"></span>
-        <span class="class-name">{row.label}</span>
-        <span class="comp-count ally">{row.ally}</span>
-        <span class="comp-count enemy">{row.enemy}</span>
-      </div>
-    {/each}
   </div>
 
   <div class="chart-legend">

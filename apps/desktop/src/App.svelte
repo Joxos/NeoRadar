@@ -48,6 +48,7 @@
   let settingsOpen = $state(false);
   let results = $state<BattleResultsDto | null>(null);
   let resultsOpen = $state(false);
+  let resultTab = $state<'overview' | 'team' | 'personal' | 'economy'>('overview');
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   let unlisten: Array<() => void> = [];
@@ -71,6 +72,10 @@
       theme = stored;
     }
     const params = new URLSearchParams(location.search);
+    const previewTab = params.get('restab');
+    if (previewTab === 'team' || previewTab === 'personal' || previewTab === 'economy') {
+      resultTab = previewTab;
+    }
     if (params.get('settings') === '1') {
       settingsOpen = true;
     }
@@ -481,7 +486,11 @@
 {/if}
 
 {#if resultsOpen && results}
-  <ResultsPanel results={results} onclose={() => (resultsOpen = false)} />
+  <ResultsPanel
+    results={results}
+    initialTab={resultTab}
+    onclose={() => (resultsOpen = false)}
+  />
 {/if}
 
 {#if toast}
