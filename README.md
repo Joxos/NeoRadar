@@ -68,7 +68,9 @@ pnpm --dir apps/desktop build
 
 ```powershell
 cargo run -p neoradar-providers --example live_probe
+cargo run -p neoradar-providers --example live_vortex_probe
 cargo run -p neoradar --example live_file_probe
+cargo run -p neoradar-infrastructure --example replay_results -- <path-to-wowsreplay>
 ```
 
 ## 工程结构
@@ -89,7 +91,7 @@ docs/                ADR 与设计规范
 
 ## 已知限制
 
-- **CN / RU 的 Vortex 真实链路**未在本机验证（仅 fixture 覆盖）；本机验证的是 WG Public ASIA 与 Vortex search/account/ship 结构。
+- **CN / RU 的 Vortex 真实链路**：CN 已用真实玩家验证；RU 仍未在本机验证（仅 fixture 覆盖）。本机验证的是 WG Public ASIA、CN Vortex 与 Vortex search/account/ship 结构。
 - 结算字段索引集中在 `crates/infrastructure/src/replay_results.rs`，按当前 15.10 客户端常量维护；游戏大版本更新后可能需要校准。`wows_replays` 解析器也不保证支持未来 replay 容器格式。
 - 截图按钮目前只提示“下一阶段接入”；截图尚未实现。
 - App Installer 自动更新需要自己托管 `.msix` + `.appinstaller`；当前是手动安装/升级。

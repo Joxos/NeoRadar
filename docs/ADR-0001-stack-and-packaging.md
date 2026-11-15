@@ -178,7 +178,8 @@ pnpm tauri build --no-bundle
 - `StatValue`、账号/单船统计、球队聚合、输出模板渲染与 140 字符分段；保留 `tempArenaInfo` 的游戏内队伍顺序；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
 - 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级、国家）；舰种图标从游戏 `gui` 包提取的 `by_nation_class` 资源（70 张 PNG，按国家 × 舰种），文件来源的 `shipId` 会解析成真实舰船。
 - WG Public / Vortex Provider：批量 account list/info/clans、每名玩家 ship stats；Vortex search/account/ship；transport 限流（100ms）、重试、超时、HTTP 代理；隐藏战绩、军团标签、fallback。
-- 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。
+- 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。CN Vortex 已用真实玩家 `用户_43255140057` 验证：1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742。
+- **CN 结算验证**：用真实 CN replay 解析出 24 人、胜负、时长、伤害/击杀/经验；结算面板与结束检测已接入。
 - 服务器自动判定（`profile/clientrunner.log` 的 `Selected realm:`）、手动服务器、副服务器。
 - replay 目录 1.5s 轮询 + 300ms 防抖；启动时只自动加载 10 分钟内写过的对局；手动刷新/打开回放。
 - 设置 JSON（原子写）+ 设置界面；关注名单 JSON + 右键玩家菜单（三种状态切换、点当前状态取消、独立取消关注、复制玩家战绩）；140 字符分段开关。自动复制、上等马/下等马/隐藏马阈值与名单已按反馈移除。
@@ -190,7 +191,7 @@ pnpm tauri build --no-bundle
 尚未实现 / 可选：
 
 - 结算字段常量随客户端版本变化；`wows_replays` 也不保证支持未来 replay 容器格式。
-- CN/RU 的 Vortex 真实链路未在本机验证（仅 fixture）；Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
+- CN Vortex 已用真实玩家验证（1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742）；RU 真机链路未验证，仅 fixture。Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
 - 截图捕获；App Installer 托管/自动更新、Store 分发。
 - 船只目录自动更新；旧版数据迁移（按决策不做）。
 - `ts-rs` 类型生成、`vitest` 组件测试、`insta` 快照、结构化文件日志：当前用显式 DTO + 手写 TS 类型 + 断言测试。
