@@ -43,6 +43,7 @@ fn battle() -> Battle {
             name: "Test Ship".into(),
             class: neoradar_domain::ShipClass::Unknown,
             tier: 10,
+            nation: "japan".into(),
         },
         Server::Asia,
     );

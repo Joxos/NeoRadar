@@ -168,6 +168,8 @@ pub struct ShipInfo {
     pub name: String,
     pub class: ShipClass,
     pub tier: u8,
+    /// Wargaming nation code (`japan`, `usa`, `ussr`, `uk`, ...).
+    pub nation: String,
 }
 
 impl ShipInfo {
@@ -177,6 +179,7 @@ impl ShipInfo {
             name: format!("#{id}"),
             class: ShipClass::Unknown,
             tier: 0,
+            nation: String::new(),
         }
     }
 }

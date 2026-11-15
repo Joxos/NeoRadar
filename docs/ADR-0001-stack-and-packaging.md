@@ -175,21 +175,23 @@ pnpm tauri build --no-bundle
 
 - Cargo workspace：`domain` / `application` / `infrastructure` / `providers` / `desktop`，依赖方向符合上面的约束。
 - `tempArenaInfo.json` 与 `.wowsreplay` 读取；Windows 文件共享；二进制头 / 长度上限 / 截断保护；fixture 测试。
-- `StatValue`、加权胜率、球队排序与聚合、输出模板渲染与 140 字符分段；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
-- 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级），文件来源的 `shipId` 会解析成真实舰船。
+- `StatValue`、账号/单船统计、球队聚合、输出模板渲染与 140 字符分段；保留 `tempArenaInfo` 的游戏内队伍顺序；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
+- 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级、国家）；舰种图标从游戏 `gui` 包提取的 `by_nation_class` 资源（70 张 PNG，按国家 × 舰种），文件来源的 `shipId` 会解析成真实舰船。
 - WG Public / Vortex Provider：批量 account list/info/clans、每名玩家 ship stats；Vortex search/account/ship；transport 限流（100ms）、重试、超时、HTTP 代理；隐藏战绩、军团标签、fallback。
 - 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。
 - 服务器自动判定（`profile/clientrunner.log` 的 `Selected realm:`）、手动服务器、副服务器。
 - replay 目录 1.5s 轮询 + 300ms 防抖；启动时只自动加载 10 分钟内写过的对局；手动刷新/打开回放。
-- 设置 JSON（原子写）+ 设置界面；关注名单 JSON + 右键玩家菜单；自动复制（arboard）；140 字符分段开关。
+- 设置 JSON（原子写）+ 设置界面；关注名单 JSON + 右键玩家菜单（三种状态切换、点当前状态取消、独立取消关注、复制玩家战绩）；140 字符分段开关。自动复制、上等马/下等马/隐藏马阈值与名单已按反馈移除。
 - Tauri 命令/事件、托盘（显示/隐藏/退出）、窗口状态恢复、原生文件对话框。
-- Quiet Bridge UI：镜像队伍、SVG KDE 图、关注命中、悬停详情卡、深浅色、无边框标题栏；带 onboarding/settings 截图。
+- Quiet Bridge UI：镜像队伍、账号/单船主列、`ColorStyle=2` 胜率底色、自己“你”标记、游戏内顺序、SVG KDE 图、阵容构成、悬停详情卡、深浅色、无边框标题栏；带 onboarding/settings/menu 截图。
+- 战斗结束检测与结算：新的已完成 `.wowsreplay` 出现时发 `battle:ended`；用 `wows_replays` 解密 replay，提取其中的 `commonList` / `playersPublicInfo`，按当前客户端常量映射成胜负、时长、伤害、击杀、经验，并弹出双队结算面板；也可从输出栏重新打开。字段索引集中在 `replay_results.rs`，大版本更新需校准。
 - MSIX manifest 通过 `makeappx`；release exe 已构建；已用自签证书签名（安装前需信任证书）。
 
 尚未实现 / 可选：
 
+- 结算字段常量随客户端版本变化；`wows_replays` 也不保证支持未来 replay 容器格式。
 - CN/RU 的 Vortex 真实链路未在本机验证（仅 fixture）；Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
-- 截图捕获、单玩家输出文本；App Installer 托管/自动更新、Store 分发。
+- 截图捕获；App Installer 托管/自动更新、Store 分发。
 - 船只目录自动更新；旧版数据迁移（按决策不做）。
 - `ts-rs` 类型生成、`vitest` 组件测试、`insta` 快照、结构化文件日志：当前用显式 DTO + 手写 TS 类型 + 断言测试。
 - MSIX 在干净机器上的安装/升级/卸载验收。

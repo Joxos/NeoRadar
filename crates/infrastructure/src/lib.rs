@@ -1,6 +1,7 @@
 pub mod arena;
 pub mod file_source;
 pub mod paths;
+pub mod replay_results;
 pub mod sample;
 pub mod server_resolver;
 pub mod settings;
@@ -9,11 +10,15 @@ pub mod unavailable;
 pub mod watchlist;
 
 pub use arena::{
-    ArenaError, ArenaInfo, battle_from_arena, latest_arena_file, parse_arena_info, read_arena_info,
+    ArenaError, ArenaInfo, battle_from_arena, latest_arena_file, latest_completed_replay,
+    parse_arena_info, read_arena_info,
 };
 pub use file_source::FileBattleSource;
 pub use paths::{
     ensure_user_data_dir, screenshot_dir, settings_file, user_data_dir, watchlist_file,
+};
+pub use replay_results::{
+    BattleResultPlayer, BattleResults, ReplayResultsError, read_battle_results,
 };
 pub use sample::{SampleBattleSource, SampleStatsProvider};
 pub use server_resolver::{ServerResolveError, resolve_server};

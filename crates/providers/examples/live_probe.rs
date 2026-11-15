@@ -35,6 +35,7 @@ fn main() {
                 name: "live probe".into(),
                 class: ShipClass::Unknown,
                 tier: 10,
+                nation: "japan".into(),
             },
             Server::Asia,
         );

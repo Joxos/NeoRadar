@@ -2,8 +2,10 @@ use serde::Serialize;
 
 use neoradar_application::LoadedBattle;
 use neoradar_domain::{
-    AccountStats, Battlefield, Participant, PlayerStats, ShipStats, StatValue, TeamAggregate,
+    AccountStats, Battlefield, Participant, PlayerStats, ShipInfo, ShipStats, StatValue,
+    TeamAggregate,
 };
+use neoradar_infrastructure::BattleResults;
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -63,6 +65,8 @@ pub struct AggregateDto {
     pub avg_account_winrate: Option<f64>,
     pub avg_weighted_winrate: Option<f64>,
     pub avg_battles: Option<f64>,
+    pub avg_ship_winrate: Option<f64>,
+    pub avg_ship_dmg: Option<f64>,
 }
 
 impl AggregateDto {
@@ -73,6 +77,8 @@ impl AggregateDto {
             avg_account_winrate: aggregate.avg_account_winrate,
             avg_weighted_winrate: aggregate.avg_weighted_winrate,
             avg_battles: aggregate.avg_battles,
+            avg_ship_winrate: aggregate.avg_ship_winrate,
+            avg_ship_dmg: aggregate.avg_ship_dmg,
         }
     }
 }
@@ -99,16 +105,112 @@ impl PlayerDto {
             clan_tag: participant.clan_tag.clone(),
             relation: participant.relation.code().to_string(),
             server: participant.server.code().to_string(),
-            ship: ShipDto {
-                id: participant.ship.id,
-                name: participant.ship.name.clone(),
-                class: participant.ship.class.code().to_string(),
-                class_label: participant.ship.class.label_zh().to_string(),
-                tier: participant.ship.tier,
-            },
+            ship: ShipDto::from_ship(&participant.ship),
             stats: PlayerStatsDto::from_stats(&participant.stats),
             watch_status: participant.watch_status.code().to_string(),
             hidden: participant.is_hidden,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleResultsDto {
+    pub winner_team_id: Option<u32>,
+    pub duration_sec: Option<u32>,
+    pub won: Option<bool>,
+    pub self_team_id: Option<u32>,
+    pub players: Vec<BattleResultPlayerDto>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BattleResultPlayerDto {
+    pub account_id: i64,
+    pub name: String,
+    pub clan_tag: Option<String>,
+    pub team_id: u32,
+    pub ally: bool,
+    pub self_player: bool,
+    pub ship: ShipDto,
+    pub damage: f64,
+    pub kills: f64,
+    pub exp: f64,
+    pub is_alive: bool,
+}
+
+impl BattleResultsDto {
+    pub fn from_results(
+        results: BattleResults,
+        current: Option<&BattlefieldDto>,
+        catalog: &neoradar_infrastructure::ShipCatalog,
+        language: neoradar_domain::ShipNameLanguage,
+    ) -> Self {
+        let self_account = current.and_then(|battlefield| {
+            battlefield
+                .allies
+                .iter()
+                .chain(battlefield.enemies.iter())
+                .find(|player| player.relation == "self")
+                .and_then(|player| player.account_id)
+        });
+        let self_team_id = self_account.and_then(|account_id| {
+            results
+                .players
+                .iter()
+                .find(|player| player.account_id == account_id)
+                .map(|player| player.team_id)
+        });
+        let won = match (results.winner_team_id, self_team_id) {
+            (Some(winner), Some(team)) => Some(winner == team),
+            _ => None,
+        };
+
+        let players = results
+            .players
+            .into_iter()
+            .map(|player| {
+                let ship = catalog
+                    .lookup(player.ship_id, language)
+                    .unwrap_or_else(|| ShipInfo::unknown(player.ship_id));
+                let ally = self_team_id
+                    .map(|team| player.team_id == team)
+                    .unwrap_or(player.team_id == 0);
+                BattleResultPlayerDto {
+                    account_id: player.account_id,
+                    name: player.name,
+                    clan_tag: player.clan_tag,
+                    team_id: player.team_id,
+                    ally,
+                    self_player: Some(player.account_id) == self_account,
+                    ship: ShipDto::from_ship(&ship),
+                    damage: player.damage,
+                    kills: player.kills,
+                    exp: player.exp,
+                    is_alive: player.is_alive,
+                }
+            })
+            .collect();
+
+        Self {
+            winner_team_id: results.winner_team_id,
+            duration_sec: results.duration_sec,
+            won,
+            self_team_id,
+            players,
+        }
+    }
+}
+
+impl ShipDto {
+    fn from_ship(ship: &ShipInfo) -> Self {
+        Self {
+            id: ship.id,
+            name: ship.name.clone(),
+            class: ship.class.code().to_string(),
+            class_label: ship.class.label_zh().to_string(),
+            tier: ship.tier,
+            nation: ship.nation.clone(),
         }
     }
 }
@@ -121,6 +223,7 @@ pub struct ShipDto {
     pub class: String,
     pub class_label: String,
     pub tier: u8,
+    pub nation: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -216,4 +319,91 @@ impl StatDto {
 pub struct AppInfoDto {
     pub version: String,
     pub product_name: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use neoradar_domain::{
+        Battle, Battlefield, Participant, Relation, Server, ShipClass, ShipInfo, ShipNameLanguage,
+    };
+    use neoradar_infrastructure::{BattleResultPlayer, BattleResults, ShipCatalog};
+
+    use super::*;
+
+    #[test]
+    fn maps_results_to_self_team_win_and_catalog_ship() {
+        let catalog = ShipCatalog::bundled().expect("catalog");
+        let self_ship = ShipInfo {
+            id: 3_248_404_240,
+            name: "Statenland".into(),
+            class: ShipClass::Cruiser,
+            tier: 8,
+            nation: "netherlands".into(),
+        };
+        let enemy_ship = ShipInfo {
+            id: 3_248_404_240,
+            name: "Statenland".into(),
+            class: ShipClass::Cruiser,
+            tier: 8,
+            nation: "netherlands".into(),
+        };
+        let mut self_player =
+            Participant::new("self", Relation::SelfPlayer, self_ship, Server::Asia);
+        self_player.account_id = Some(42);
+        let mut enemy = Participant::new("enemy", Relation::Enemy, enemy_ship, Server::Asia);
+        enemy.account_id = Some(43);
+        let battlefield = Battlefield::from_battle(Battle {
+            battle_type: "RandomBattle".into(),
+            map_name: None,
+            started_at: None,
+            server: Server::Asia,
+            participants: vec![self_player, enemy],
+        });
+        let current = BattlefieldDto::from_battlefield(&battlefield, "", "Fixture");
+
+        let results = BattleResults {
+            winner_team_id: Some(0),
+            duration_sec: Some(700),
+            players: vec![
+                BattleResultPlayer {
+                    account_id: 42,
+                    name: "self".into(),
+                    clan_tag: None,
+                    team_id: 0,
+                    ship_id: 3_248_404_240,
+                    damage: 100_000.0,
+                    kills: 2.0,
+                    exp: 2_000.0,
+                    raw_exp: 1_500.0,
+                    is_alive: true,
+                },
+                BattleResultPlayer {
+                    account_id: 43,
+                    name: "enemy".into(),
+                    clan_tag: None,
+                    team_id: 1,
+                    ship_id: 3_248_404_240,
+                    damage: 50_000.0,
+                    kills: 0.0,
+                    exp: 1_000.0,
+                    raw_exp: 800.0,
+                    is_alive: false,
+                },
+            ],
+        };
+        let dto = BattleResultsDto::from_results(
+            results,
+            Some(&current),
+            &catalog,
+            ShipNameLanguage::ZhCn,
+        );
+
+        assert_eq!(dto.won, Some(true));
+        assert_eq!(dto.self_team_id, Some(0));
+        assert!(dto.players[0].ally);
+        assert!(dto.players[0].self_player);
+        assert_eq!(dto.players[0].ship.name, "斯塔滕兰");
+        assert!(!dto.players[1].ally);
+        assert!(!dto.players[1].is_alive);
+    }
 }

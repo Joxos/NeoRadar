@@ -60,7 +60,6 @@ fn main() {
     );
     let intake = BattleIntake::new(source, provider, "WG Public")
         .with_template(settings.output_template.clone())
-        .with_thresholds(settings.thresholds())
         .with_chunking(settings.output_chunk);
 
     let loaded = runtime

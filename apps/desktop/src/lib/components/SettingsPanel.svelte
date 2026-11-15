@@ -140,17 +140,9 @@
       <div class="settings-grid">
         <label class="field full">
           <span>模板</span>
-          <textarea bind:value={draft.outputTemplate} spellcheck="false" rows="7"></textarea>
-          <small>可用标签：{'{AllyAvgWeightedWinrate}'}、{'{AllyUnicumList}'}、{'{EnemyApeList}'}、{'{DataSource}'} 等。</small>
+          <textarea bind:value={draft.outputTemplate} spellcheck="false" rows="5"></textarea>
+          <small>可用标签：{'{AllyAvgAccountWinrate}'}、{'{AllyAvgShipWinrate}'}、{'{AllyAvgBattles}'}、{'{AllyAvgShipDmg}'}、{'{DataSource}'} 等；玩家战绩在右键菜单复制。</small>
         </label>
-
-        <div class="field checkbox-field">
-          <span>自动复制</span>
-          <label class="checkbox-row">
-            <input type="checkbox" bind:checked={draft.outputAutoCopy} />
-            <span>对局加载完成后自动复制</span>
-          </label>
-        </div>
 
         <div class="field checkbox-field">
           <span>分段</span>
@@ -159,48 +151,6 @@
             <span>每 140 字符插入空行</span>
           </label>
         </div>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h3>阈值与权重</h3>
-      <div class="settings-grid">
-        <label class="field">
-          <span>下等马胜率阈值（%）</span>
-          <input type="number" min="0" max="100" step="0.1" bind:value={draft.apeWinrateThreshold} />
-        </label>
-        <label class="field">
-          <span>下等马最少场次</span>
-          <input type="number" min="0" step="1" bind:value={draft.apeBattleThreshold} />
-        </label>
-        <label class="field">
-          <span>上等马胜率阈值（%）</span>
-          <input type="number" min="0" max="100" step="0.1" bind:value={draft.unicumWinrateThreshold} />
-        </label>
-        <label class="field">
-          <span>上等马最少场次</span>
-          <input type="number" min="0" step="1" bind:value={draft.unicumBattleThreshold} />
-        </label>
-        <label class="field">
-          <span>账号单人权重</span>
-          <input type="number" min="0" step="0.1" bind:value={draft.weightSolo} />
-        </label>
-        <label class="field">
-          <span>账号双排权重</span>
-          <input type="number" min="0" step="0.1" bind:value={draft.weightDiv2} />
-        </label>
-        <label class="field">
-          <span>账号三排权重</span>
-          <input type="number" min="0" step="0.1" bind:value={draft.weightDiv3} />
-        </label>
-        <label class="field">
-          <span>单船最大权重（%）</span>
-          <input type="number" min="0" step="0.1" bind:value={draft.shipMaxWeight} />
-        </label>
-        <label class="field">
-          <span>单船权重封顶场次</span>
-          <input type="number" min="0" step="1" bind:value={draft.shipBattlesAtMaxWeight} />
-        </label>
       </div>
     </section>
   </div>

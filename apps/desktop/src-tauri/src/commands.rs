@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use neoradar_domain::{Server, WatchStatus};
-use neoradar_infrastructure::Settings;
+use neoradar_infrastructure::{Settings, read_battle_results};
 use tauri::{AppHandle, Emitter, State};
 
-use crate::contracts::{AppInfoDto, BattlefieldDto};
+use crate::contracts::{AppInfoDto, BattleResultsDto, BattlefieldDto};
 use crate::orchestrator;
 use crate::state::AppState;
 
@@ -110,6 +110,28 @@ pub fn set_watch_status(
         serde_json::json!({ "level": "info", "message": format!("已标记为{}", status.label_zh()) }),
     );
     Ok(updated)
+}
+
+#[tauri::command]
+pub async fn load_battle_results(
+    state: State<'_, Arc<AppState>>,
+    replay_path: String,
+) -> Result<BattleResultsDto, String> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let results = read_battle_results(std::path::Path::new(&replay_path))
+            .map_err(|error| error.to_string())?;
+        let current = state.current();
+        let language = state.settings().ship_language();
+        Ok(BattleResultsDto::from_results(
+            results,
+            current.as_ref(),
+            &state.catalog,
+            language,
+        ))
+    })
+    .await
+    .map_err(|error| format!("结算解析任务失败：{error}"))?
 }
 
 #[tauri::command]

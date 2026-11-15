@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use async_trait::async_trait;
-use neoradar_domain::{Battle, Battlefield, DEFAULT_TEMPLATE, Thresholds, render_output};
+use neoradar_domain::{Battle, Battlefield, DEFAULT_TEMPLATE, render_output};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -69,7 +69,6 @@ pub struct BattleIntake {
     watchlist: Option<Box<dyn WatchList>>,
     template: String,
     data_source: String,
-    thresholds: Thresholds,
     chunk_output: bool,
 }
 
@@ -85,14 +84,8 @@ impl BattleIntake {
             watchlist: None,
             template: DEFAULT_TEMPLATE.to_string(),
             data_source: data_source.into(),
-            thresholds: Thresholds::default(),
             chunk_output: false,
         }
-    }
-
-    pub fn with_thresholds(mut self, thresholds: Thresholds) -> Self {
-        self.thresholds = thresholds;
-        self
     }
 
     pub fn with_template(mut self, template: impl Into<String>) -> Self {
@@ -117,12 +110,7 @@ impl BattleIntake {
             watchlist.apply(&mut battle);
         }
         let battlefield = Battlefield::from_battle(battle);
-        let mut output_text = render_output(
-            &battlefield,
-            &self.template,
-            &self.data_source,
-            &self.thresholds,
-        );
+        let mut output_text = render_output(&battlefield, &self.template, &self.data_source);
         if self.chunk_output {
             output_text = chunk_text(&output_text, 140);
         }
@@ -181,6 +169,7 @@ mod tests {
             name: "Yamato".into(),
             class: ShipClass::Battleship,
             tier: 10,
+            nation: "japan".into(),
         };
         Battle {
             battle_type: "RandomBattle".into(),

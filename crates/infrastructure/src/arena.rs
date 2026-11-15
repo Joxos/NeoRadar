@@ -135,6 +135,47 @@ pub fn latest_arena_file(replay_dir: &Path) -> Option<(std::path::PathBuf, std::
     best
 }
 
+/// Find the newest completed `.wowsreplay` below the replay directory.
+/// `temp.wowsreplay` is deliberately ignored: the game uses it while a battle
+/// is still being recorded.
+pub fn latest_completed_replay(
+    replay_dir: &Path,
+) -> Option<(std::path::PathBuf, std::time::SystemTime)> {
+    let mut best = None;
+    visit_completed_replays(replay_dir, &mut best);
+    best
+}
+
+fn visit_completed_replays(
+    directory: &Path,
+    best: &mut Option<(std::path::PathBuf, std::time::SystemTime)>,
+) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            visit_completed_replays(&path, best);
+            continue;
+        }
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+            continue;
+        };
+        if !name.to_ascii_lowercase().ends_with(".wowsreplay")
+            || name.eq_ignore_ascii_case("temp.wowsreplay")
+        {
+            continue;
+        }
+        let Ok(modified) = entry.metadata().and_then(|metadata| metadata.modified()) else {
+            continue;
+        };
+        if best.as_ref().is_none_or(|(_, current)| modified > *current) {
+            *best = Some((path, modified));
+        }
+    }
+}
+
 fn visit_replay_dir(
     directory: &Path,
     best: &mut Option<(std::path::PathBuf, std::time::SystemTime)>,
@@ -261,6 +302,20 @@ mod tests {
         assert_eq!(battle.participants.len(), 1);
         assert_eq!(battle.participants[0].ship.id, 42);
         assert_eq!(battle.participants[0].relation, Relation::Ally);
+    }
+
+    #[test]
+    fn finds_the_newest_completed_replay_and_ignores_temp() {
+        let directory = tempfile::tempdir().unwrap();
+        let replay_dir = directory.path().join("replays");
+        std::fs::create_dir_all(&replay_dir).unwrap();
+        std::fs::write(replay_dir.join("20260101_120000_A.wowsreplay"), b"old").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(30));
+        std::fs::write(replay_dir.join("20260101_130000_B.wowsreplay"), b"new").unwrap();
+        std::fs::write(replay_dir.join("temp.wowsreplay"), b"in progress").unwrap();
+
+        let (path, _) = latest_completed_replay(&replay_dir).expect("completed replay");
+        assert!(path.ends_with("20260101_130000_B.wowsreplay"));
     }
 
     #[test]

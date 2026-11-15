@@ -1,17 +1,17 @@
 {
   "ships": {
-    "3540001": { "name": "Yamato", "class": "BB", "tier": 10 },
-    "3540002": { "name": "Petropavlovsk", "class": "CA", "tier": 10 },
-    "3540003": { "name": "Shimakaze", "class": "DD", "tier": 10 },
-    "3540004": { "name": "Gearing", "class": "DD", "tier": 10 },
-    "3540005": { "name": "Halland", "class": "DD", "tier": 10 },
-    "3540006": { "name": "Montana", "class": "BB", "tier": 10 },
-    "3540007": { "name": "Des Moines", "class": "CA", "tier": 10 },
-    "3540008": { "name": "Kremlin", "class": "BB", "tier": 10 },
-    "3540009": { "name": "Worcester", "class": "CA", "tier": 10 },
-    "3540010": { "name": "Venezia", "class": "CA", "tier": 10 },
-    "3540011": { "name": "Alaska", "class": "CA", "tier": 9 },
-    "3540012": { "name": "Hakuryu", "class": "CV", "tier": 10 },
-    "3540013": { "name": "U-2501", "class": "SS", "tier": 10 }
+    "3540001": { "name": "Yamato", "class": "BB", "tier": 10, "nation": "japan" },
+    "3540002": { "name": "Petropavlovsk", "class": "CA", "tier": 10, "nation": "ussr" },
+    "3540003": { "name": "Shimakaze", "class": "DD", "tier": 10, "nation": "japan" },
+    "3540004": { "name": "Gearing", "class": "DD", "tier": 10, "nation": "usa" },
+    "3540005": { "name": "Halland", "class": "DD", "tier": 10, "nation": "europe" },
+    "3540006": { "name": "Montana", "class": "BB", "tier": 10, "nation": "usa" },
+    "3540007": { "name": "Des Moines", "class": "CA", "tier": 10, "nation": "usa" },
+    "3540008": { "name": "Kremlin", "class": "BB", "tier": 10, "nation": "ussr" },
+    "3540009": { "name": "Worcester", "class": "CA", "tier": 10, "nation": "usa" },
+    "3540010": { "name": "Venezia", "class": "CA", "tier": 10, "nation": "italy" },
+    "3540011": { "name": "Alaska", "class": "CA", "tier": 9, "nation": "usa" },
+    "3540012": { "name": "Hakuryu", "class": "CV", "tier": 10, "nation": "japan" },
+    "3540013": { "name": "U-2501", "class": "SS", "tier": 10, "nation": "germany" }
   }
 }

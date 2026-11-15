@@ -1,74 +1,28 @@
 use std::collections::BTreeMap;
 
-use crate::battle::Participant;
 use crate::battlefield::Battlefield;
 
-/// Defaults mirror the old ApeRadar settings (47% ape, 58% unicum).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Thresholds {
-    pub ape_winrate_percent: f64,
-    pub ape_battles: f64,
-    pub unicum_winrate_percent: f64,
-    pub unicum_battles: f64,
-}
-
-impl Default for Thresholds {
-    fn default() -> Self {
-        Self {
-            ape_winrate_percent: 47.0,
-            ape_battles: 0.0,
-            unicum_winrate_percent: 58.0,
-            unicum_battles: 500.0,
-        }
-    }
-}
-
+/// The general battle summary. Per-player detail is copied from the roster
+/// context menu, so the battle-wide output deliberately stays short.
 pub const DEFAULT_TEMPLATE: &str = concat!(
-    "我方 加权 {AllyAvgWeightedWinrate} · 均场 {AllyAvgBattles}",
+    "我方 账号 {AllyAvgAccountWinrate} · 单船 {AllyAvgShipWinrate}",
     "  ｜  ",
-    "敌方 加权 {EnemyAvgWeightedWinrate} · 均场 {EnemyAvgBattles}\n",
-    "我方上等马：{AllyUnicumList}。我方下等马：{AllyApeList}。我方隐藏马：{AllyHiddenList}。\n",
-    "敌方上等马：{EnemyUnicumList}。敌方下等马：{EnemyApeList}。敌方隐藏马：{EnemyHiddenList}。\n",
+    "敌方 账号 {EnemyAvgAccountWinrate} · 单船 {EnemyAvgShipWinrate}\n",
+    "账号场均 {AllyAvgBattles} / {EnemyAvgBattles}",
+    "  ｜  单船场均伤害 {AllyAvgShipDmg} / {EnemyAvgShipDmg}\n",
     "数据来源：{DataSource} · 仅供参考",
 );
 
-pub fn render_output(
-    battlefield: &Battlefield,
-    template: &str,
-    data_source: &str,
-    thresholds: &Thresholds,
-) -> String {
-    let ally_counts = ship_counts(&battlefield.allies);
-    let enemy_counts = ship_counts(&battlefield.enemies);
-
-    let unicum = |participant: &Participant| {
-        participant
-            .stats
-            .weighted_winrate
-            .known()
-            .is_some_and(|winrate| winrate * 100.0 > thresholds.unicum_winrate_percent)
-            && participant
-                .stats
-                .account
-                .battles
-                .known()
-                .is_some_and(|battles| battles >= thresholds.unicum_battles)
-    };
-    let ape = |participant: &Participant| {
-        participant
-            .stats
-            .weighted_winrate
-            .known()
-            .is_some_and(|winrate| winrate * 100.0 <= thresholds.ape_winrate_percent)
-            && participant
-                .stats
-                .account
-                .battles
-                .known()
-                .is_some_and(|battles| battles >= thresholds.ape_battles)
-    };
-
+pub fn render_output(battlefield: &Battlefield, template: &str, data_source: &str) -> String {
     let mut context = BTreeMap::new();
+    context.insert(
+        "AllyAvgAccountWinrate".into(),
+        percent(battlefield.ally_aggregate.avg_account_winrate),
+    );
+    context.insert(
+        "EnemyAvgAccountWinrate".into(),
+        percent(battlefield.enemy_aggregate.avg_account_winrate),
+    );
     context.insert(
         "AllyAvgWeightedWinrate".into(),
         percent(battlefield.ally_aggregate.avg_weighted_winrate),
@@ -78,6 +32,22 @@ pub fn render_output(
         percent(battlefield.enemy_aggregate.avg_weighted_winrate),
     );
     context.insert(
+        "AllyAvgShipWinrate".into(),
+        percent(battlefield.ally_aggregate.avg_ship_winrate),
+    );
+    context.insert(
+        "EnemyAvgShipWinrate".into(),
+        percent(battlefield.enemy_aggregate.avg_ship_winrate),
+    );
+    context.insert(
+        "AllyAvgShipDmg".into(),
+        damage(battlefield.ally_aggregate.avg_ship_dmg),
+    );
+    context.insert(
+        "EnemyAvgShipDmg".into(),
+        damage(battlefield.enemy_aggregate.avg_ship_dmg),
+    );
+    context.insert(
         "AllyAvgBattles".into(),
         battles(battlefield.ally_aggregate.avg_battles),
     );
@@ -85,73 +55,9 @@ pub fn render_output(
         "EnemyAvgBattles".into(),
         battles(battlefield.enemy_aggregate.avg_battles),
     );
-    context.insert(
-        "AllyUnicumList".into(),
-        list(&battlefield.allies, &ally_counts, unicum),
-    );
-    context.insert(
-        "AllyApeList".into(),
-        list(&battlefield.allies, &ally_counts, ape),
-    );
-    context.insert(
-        "AllyHiddenList".into(),
-        list(&battlefield.allies, &ally_counts, |participant| {
-            participant.is_hidden
-        }),
-    );
-    context.insert(
-        "EnemyUnicumList".into(),
-        list(&battlefield.enemies, &enemy_counts, unicum),
-    );
-    context.insert(
-        "EnemyApeList".into(),
-        list(&battlefield.enemies, &enemy_counts, ape),
-    );
-    context.insert(
-        "EnemyHiddenList".into(),
-        list(&battlefield.enemies, &enemy_counts, |participant| {
-            participant.is_hidden
-        }),
-    );
     context.insert("DataSource".into(), data_source.into());
 
     render(template, &context)
-}
-
-fn ship_counts(team: &[Participant]) -> BTreeMap<&str, usize> {
-    let mut counts = BTreeMap::new();
-    for participant in team {
-        *counts.entry(participant.ship.name.as_str()).or_insert(0) += 1;
-    }
-    counts
-}
-
-fn list(
-    team: &[Participant],
-    counts: &BTreeMap<&str, usize>,
-    predicate: impl Fn(&Participant) -> bool,
-) -> String {
-    let items: Vec<String> = team
-        .iter()
-        .filter(|participant| predicate(participant))
-        .map(|participant| {
-            let count = counts
-                .get(participant.ship.name.as_str())
-                .copied()
-                .unwrap_or(0);
-            if count <= 1 {
-                participant.ship.name.clone()
-            } else {
-                format!("{}({})", participant.ship.name, participant.name)
-            }
-        })
-        .collect();
-
-    if items.is_empty() {
-        "无".to_string()
-    } else {
-        items.join("、")
-    }
 }
 
 fn percent(value: Option<f64>) -> String {
@@ -161,6 +67,12 @@ fn percent(value: Option<f64>) -> String {
 }
 
 fn battles(value: Option<f64>) -> String {
+    value
+        .map(|value| group_thousands(value.max(0.0).round() as u64))
+        .unwrap_or_else(|| "—".to_string())
+}
+
+fn damage(value: Option<f64>) -> String {
     value
         .map(|value| group_thousands(value.max(0.0).round() as u64))
         .unwrap_or_else(|| "—".to_string())
@@ -209,14 +121,14 @@ fn render(template: &str, context: &BTreeMap<String, String>) -> String {
 mod tests {
     use super::*;
     use crate::battle::{Battle, Relation, Server, ShipClass, ShipInfo};
-    use crate::stats::{AccountStats, PlayerStats, StatValue};
+    use crate::stats::{AccountStats, PlayerStats, ShipStats, StatValue};
 
     fn participant(
         name: &str,
         relation: Relation,
         ship: &str,
         class: ShipClass,
-        weighted: Option<f64>,
+        winrate: Option<f64>,
         battles: f64,
         hidden: bool,
     ) -> Participant {
@@ -228,6 +140,7 @@ mod tests {
                 name: ship.into(),
                 class,
                 tier: 10,
+                nation: "japan".into(),
             },
             Server::Asia,
         );
@@ -238,15 +151,22 @@ mod tests {
             PlayerStats {
                 account: AccountStats {
                     battles: StatValue::Known(battles),
-                    winrate: weighted.map_or(StatValue::Unavailable, StatValue::Known),
+                    winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
                     ..AccountStats::default()
                 },
-                weighted_winrate: weighted.map_or(StatValue::Unavailable, StatValue::Known),
+                ship: ShipStats {
+                    battles: StatValue::Known(100.0),
+                    winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
+                    avg_dmg: StatValue::Known(60_000.0),
+                },
+                weighted_winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
                 ..PlayerStats::default()
             }
         };
         participant
     }
+
+    use crate::battle::Participant;
 
     fn sample_battlefield() -> Battlefield {
         Battlefield::from_battle(Battle {
@@ -271,15 +191,6 @@ mod tests {
                     ShipClass::Cruiser,
                     Some(0.568),
                     9820.0,
-                    false,
-                ),
-                participant(
-                    "风铃",
-                    Relation::Ally,
-                    "Shimakaze",
-                    ShipClass::Destroyer,
-                    Some(0.474),
-                    15320.0,
                     false,
                 ),
                 participant(
@@ -314,50 +225,17 @@ mod tests {
     }
 
     #[test]
-    fn renders_team_averages_and_threshold_lists() {
+    fn renders_account_and_ship_averages_without_tag_lists() {
         let battlefield = sample_battlefield();
-        let output = render_output(
-            &battlefield,
-            DEFAULT_TEMPLATE,
-            "WG Public",
-            &Thresholds::default(),
-        );
+        let output = render_output(&battlefield, DEFAULT_TEMPLATE, "WG Public");
 
-        assert!(output.contains("我方 加权 54.4% · 均场 12,540"));
-        assert!(output.contains("敌方 加权 51.5% · 均场 19,835"));
-        assert!(output.contains("我方上等马：Yamato"));
-        assert!(output.contains("我方下等马：无"));
-        assert!(output.contains("我方隐藏马：U-2501"));
-        assert!(output.contains("敌方上等马：无"));
-        assert!(output.contains("敌方下等马：Shimakaze"));
-        assert!(output.contains("敌方隐藏马：无"));
+        assert!(output.contains("我方 账号 57.9% · 单船 57.9%"));
+        assert!(output.contains("敌方 账号 51.5% · 单船 51.5%"));
+        assert!(output.contains("单船场均伤害 60,000 / 60,000"));
         assert!(output.contains("数据来源：WG Public"));
-    }
-
-    #[test]
-    fn duplicate_ship_names_include_the_player_name() {
-        let counts = BTreeMap::from([("Shimakaze", 2usize)]);
-        let team = vec![
-            participant(
-                "a",
-                Relation::Ally,
-                "Shimakaze",
-                ShipClass::Destroyer,
-                Some(0.50),
-                1000.0,
-                false,
-            ),
-            participant(
-                "b",
-                Relation::Ally,
-                "Shimakaze",
-                ShipClass::Destroyer,
-                Some(0.50),
-                1000.0,
-                false,
-            ),
-        ];
-        assert_eq!(list(&team, &counts, |_| true), "Shimakaze(a)、Shimakaze(b)");
+        assert!(!output.contains("上等马"));
+        assert!(!output.contains("下等马"));
+        assert!(!output.contains("隐藏马"));
     }
 
     #[test]

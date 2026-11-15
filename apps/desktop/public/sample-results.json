@@ -1,0 +1,488 @@
+{
+  "winnerTeamId": 0,
+  "durationSec": 795,
+  "won": true,
+  "selfTeamId": 0,
+  "players": [
+    {
+      "accountId": 7052038356,
+      "name": "沉醉残酒",
+      "clanTag": "PMV8G",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": true,
+      "ship": {
+        "id": 4284429648,
+        "name": "自由",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "pan_america"
+      },
+      "damage": 203067.0,
+      "kills": 2.0,
+      "exp": 2449.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7067213829,
+      "name": "WIT灬蒙哥灬Naithg",
+      "clanTag": null,
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179572464,
+        "name": "克里斯托弗·哥伦布",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "italy"
+      },
+      "damage": 150593.0,
+      "kills": 0.0,
+      "exp": 1879.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7064438076,
+      "name": "用户_43255140057",
+      "clanTag": "626",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179572688,
+        "name": "征服者",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "uk"
+      },
+      "damage": 135288.0,
+      "kills": 2.0,
+      "exp": 1830.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7062106781,
+      "name": "锡兰红茶.",
+      "clanTag": "YGJD",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4277090288,
+        "name": "蒙大拿",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "usa"
+      },
+      "damage": 120712.0,
+      "kills": 2.0,
+      "exp": 1830.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7052495138,
+      "name": "Doki  Doki",
+      "clanTag": "AXN",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3749623504,
+        "name": "狤",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "japan"
+      },
+      "damage": 93539.0,
+      "kills": 0.0,
+      "exp": 1573.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7050061613,
+      "name": "菇凉别说话",
+      "clanTag": "DMHJ2",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179015120,
+        "name": "K-1",
+        "class": "SS",
+        "classLabel": "潜艇",
+        "tier": 10,
+        "nation": "ussr"
+      },
+      "damage": 88573.0,
+      "kills": 2.0,
+      "exp": 2442.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7049407090,
+      "name": "一发HE掀翻对面脑阔",
+      "clanTag": "VVOVV",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179539920,
+        "name": "米诺陶",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "uk"
+      },
+      "damage": 76252.0,
+      "kills": 2.0,
+      "exp": 1985.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7060501694,
+      "name": "Earendil_",
+      "clanTag": "ZFQ-A",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3760109008,
+        "name": "斯大林格勒",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "ussr"
+      },
+      "damage": 66531.0,
+      "kills": 1.0,
+      "exp": 1426.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7052657777,
+      "name": "去加勒比海打海盗",
+      "clanTag": "MONEY",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3309254640,
+        "name": "威斯康星 (金)",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "usa"
+      },
+      "damage": 49128.0,
+      "kills": 0.0,
+      "exp": 1401.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7047892805,
+      "name": "宝贝制造者",
+      "clanTag": "HHJD",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179539728,
+        "name": "金狮",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "netherlands"
+      },
+      "damage": 48149.0,
+      "kills": 1.0,
+      "exp": 1407.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7051557374,
+      "name": "TONY079",
+      "clanTag": "JEEP",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3759585072,
+        "name": "U-4501",
+        "class": "SS",
+        "classLabel": "潜艇",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "damage": 43520.0,
+      "kills": 0.0,
+      "exp": 1530.0,
+      "isAlive": true
+    },
+    {
+      "accountId": 7048338122,
+      "name": "湛蓝荣光",
+      "clanTag": "AS-1D",
+      "teamId": 0,
+      "ally": true,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3969857328,
+        "name": "普鲁士",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "damage": 19983.0,
+      "kills": 0.0,
+      "exp": 1181.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7048289231,
+      "name": "谁要摸我，我就逮着谁铲到捞船",
+      "clanTag": "DDLL",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3550426896,
+        "name": "威廉一世",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "netherlands"
+      },
+      "damage": 142582.0,
+      "kills": 0.0,
+      "exp": 911.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7068073828,
+      "name": "三支波纹鲤K",
+      "clanTag": "-ZOR-",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4277090288,
+        "name": "蒙大拿",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "usa"
+      },
+      "damage": 134509.0,
+      "kills": 0.0,
+      "exp": 1181.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7048292975,
+      "name": "耗子的尾巴尖",
+      "clanTag": null,
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3550394128,
+        "name": "奥兰治亲王",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "netherlands"
+      },
+      "damage": 115330.0,
+      "kills": 1.0,
+      "exp": 1239.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7048549835,
+      "name": "angelless2000",
+      "clanTag": "-MXJ-",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179572464,
+        "name": "克里斯托弗·哥伦布",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "italy"
+      },
+      "damage": 101414.0,
+      "kills": 0.0,
+      "exp": 952.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7054844783,
+      "name": "重樱～北方联合",
+      "clanTag": "ANH",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4277090288,
+        "name": "蒙大拿",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "usa"
+      },
+      "damage": 95996.0,
+      "kills": 0.0,
+      "exp": 861.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7049660387,
+      "name": "王中菜鸟",
+      "clanTag": "MIR3",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4074715088,
+        "name": "圣文森特",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "uk"
+      },
+      "damage": 89820.0,
+      "kills": 1.0,
+      "exp": 803.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7048808461,
+      "name": "异次元缝隙",
+      "clanTag": "JLB",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3760109296,
+        "name": "那不勒斯",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "italy"
+      },
+      "damage": 71040.0,
+      "kills": 1.0,
+      "exp": 861.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7064654693,
+      "name": "快给我神ID",
+      "clanTag": "O_-_O",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3969824208,
+        "name": "彼得罗巴甫洛夫斯克",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "ussr"
+      },
+      "damage": 47456.0,
+      "kills": 0.0,
+      "exp": 706.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7051062238,
+      "name": "苗疆王山寨特勤",
+      "clanTag": null,
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4179539760,
+        "name": "兴登堡",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "damage": 41877.0,
+      "kills": 0.0,
+      "exp": 725.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7062534224,
+      "name": "TY-吥忘初心",
+      "clanTag": "NO.1",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 4277090288,
+        "name": "蒙大拿",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "usa"
+      },
+      "damage": 38358.0,
+      "kills": 0.0,
+      "exp": 668.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7048279898,
+      "name": "我本是辅助",
+      "clanTag": "I_PAN",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3759585072,
+        "name": "U-4501",
+        "class": "SS",
+        "classLabel": "潜艇",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "damage": 17253.0,
+      "kills": 0.0,
+      "exp": 879.0,
+      "isAlive": false
+    },
+    {
+      "accountId": 7058290489,
+      "name": "三菱脚踏车",
+      "clanTag": "8f798",
+      "teamId": 1,
+      "ally": false,
+      "selfPlayer": false,
+      "ship": {
+        "id": 3549869360,
+        "name": "鹰",
+        "class": "SS",
+        "classLabel": "潜艇",
+        "tier": 10,
+        "nation": "europe"
+      },
+      "damage": 0.0,
+      "kills": 0.0,
+      "exp": 875.0,
+      "isAlive": false
+    }
+  ]
+}

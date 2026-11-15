@@ -25,7 +25,7 @@ pnpm --dir apps/desktop tauri dev
 3. 数据源保持 `自动`：普通服务器走 WG Public，失败回退 Vortex；RU/CN 直接走 Vortex。需要代理时填写 HTTP 代理。
 4. 保存后，程序每 1.5 秒检查 `replays` 下的 `tempArenaInfo.json`；开战自动加载。也可以点刷新或“打开回放”。
 5. 右键任意玩家行可标记 **正向 / 负向 / 作弊嫌疑 / 清除关注**；关注会持久化并按服务器区分。
-6. 底部输出文本会自动复制（可在设置关闭），也可以点“复制”。
+6. 底部输出文本可手动复制；右键任意玩家可复制其战绩。自动复制已移除。
 
 ### 构建 MSIX
 
@@ -40,12 +40,17 @@ packaging/msix-output/NeoApeRadar_0.1.0.0_x64.msix
 ## 功能
 
 - **真实战绩**：WG Public（批量 account list/info/clans + 每名玩家的 ship stats），Vortex（search/account/ship）；限流（默认 100ms 间隔）、重试、超时、HTTP 代理、隐藏战绩、军团标签。
-- **船只目录**：内置 1026 艘船的 2026 版百科数据（中/英名称、舰种、等级），可在设置里切换船只名语言。
+- **账号与单船数据**：主表突出账号场次/胜率、单船场次/胜率/场均伤害；胜率底色沿用旧版海猴雷达 `ColorStyle=2` 的 47/49/52/54/56/60/65% 分段颜色。
+- **船只目录与图标**：内置 1026 艘船的 2026 版百科数据（中/英名称、舰种、等级、国家）；舰种图标从游戏 `gui` 资源包提取（`by_nation_class`，按国家和舰种），不再使用文字方块。
+- **自己标记**：`tempArenaInfo` 的 relation=0 玩家会显示“你”标记和高亮行。
+- **游戏内顺序**：保留 `tempArenaInfo` 的原始队伍顺序（含分队），不再按舰种/战力二次排序。
 - **自动加载**：轮询 `replays` 目录、300ms 防抖、启动时只自动加载 10 分钟内写过的对局；支持手动刷新、打开 `.wowsreplay` / `tempArenaInfo.json`。
 - **服务器**：读取 `profile/clientrunner.log` 的 `Selected realm:`；支持手动指定、副服务器（跨服对局）。
-- **战力**：`StatValue`（Known/Hidden/Unavailable）、solo/div2/div3 + 单船加权（5/2/1，20%@60 场）、BB→CA→DD→CV→SS 排序、队伍聚合、KDE 对比图。
-- **输出**：模板化；每 140 字符分段；自动复制通过 Rust 剪贴板写入（不依赖页面焦点）。
-- **设置**：`%LOCALAPPDATA%\NeoApeRadar\settings.json`，原子写入；关注名单 `watchlist.json`。
+- **战力对比**：账号胜率 KDE；双方账号/单船平均胜率、单船场均伤害；阵容构成按舰种颜色统计。
+- **输出**：模板化；每 140 字符分段；手动复制。右键“复制战绩”使用旧版海猴雷达的单玩家格式（去掉推广语）。
+- **关注名单**：右键正向/负向/作弊切换；点击当前选中状态即取消；另有独立“取消关注”；不再有关注命中面板。
+- **设置**：`%LOCALAPPDATA%\NeoApeRadar\settings.json`，原子写入；关注名单 `watchlist.json`。已移除自动复制、上等马/下等马/隐藏马阈值与名单。
+- **战斗结束与结算**：检测到新的已完成 `.wowsreplay` 时标记“战斗结束”，解析 replay 内的 `playersPublicInfo`，自动弹出结算面板：胜负、时长、双方伤害/击杀/经验，以及自己的高亮行；关闭后可从输出栏“查看结算”重新打开。字段索引按当前客户端 build 的常量集中维护，大版本更新需校准。
 - **桌面集成**：托盘（显示/隐藏/退出）、窗口位置/大小恢复、无边框标题栏、深/浅色主题。
 - **MSIX**：`runFullTrust` + 关闭 AppData/注册表写入虚拟化，侧载后仍使用真实的 `%LOCALAPPDATA%\NeoApeRadar`。
 
@@ -70,7 +75,7 @@ cargo run -p neoradar --example live_file_probe
 
 ```text
 crates/
-  domain/            Battle / Participant / PlayerStats / 加权胜率 / 排序 / 输出模板
+  domain/            Battle / Participant / 账号与单船统计 / 聚合 / 输出模板
   application/       BattleIntake、BattleSource / StatsProvider / WatchList 端口、分段
   infrastructure/    replay 读取、船只目录、服务器判定、设置、关注名单
   providers/         WG Public、Vortex、HTTP 限流/重试、fallback
@@ -85,6 +90,7 @@ docs/                ADR 与设计规范
 ## 已知限制
 
 - **CN / RU 的 Vortex 真实链路**未在本机验证（仅 fixture 覆盖）；本机验证的是 WG Public ASIA 与 Vortex search/account/ship 结构。
+- 结算字段索引集中在 `crates/infrastructure/src/replay_results.rs`，按当前 15.10 客户端常量维护；游戏大版本更新后可能需要校准。`wows_replays` 解析器也不保证支持未来 replay 容器格式。
 - 截图按钮目前只提示“下一阶段接入”；截图尚未实现。
 - App Installer 自动更新需要自己托管 `.msix` + `.appinstaller`；当前是手动安装/升级。
 - 旧版 ApeRadar 的 user.config / WatchList 不迁移；不读取 `%LOCALAPPDATA%\ApeRadar`。
@@ -98,7 +104,7 @@ docs/                ADR 与设计规范
 - [设计方向：Quiet Bridge](docs/design-direction.md)
 - [MSIX 打包与侧载](packaging/README.md)
 - 设计稿：[交互原型](design/mock.html) ｜ 截图：[深色](design/shots/quiet-bridge-dark.png) · [浅色](design/shots/quiet-bridge-light.png) · [详情卡](design/shots/quiet-bridge-detail.png)
-- 实现截图：[主界面](design/shots/app-svelte-dark.png) · [设置](design/shots/app-settings.png) · [首次运行](design/shots/app-onboarding.png)
+- 实现截图：[主界面](design/shots/app-svelte-dark.png) · [设置](design/shots/app-settings.png) · [首次运行](design/shots/app-onboarding.png) · [右键菜单](design/shots/app-menu.png) · [战斗结算](design/shots/app-results.png)
 
 ## License
 

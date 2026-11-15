@@ -2,8 +2,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use neoradar_infrastructure::latest_arena_file;
-use tauri::AppHandle;
+use neoradar_infrastructure::{latest_arena_file, latest_completed_replay};
+use tauri::{AppHandle, Emitter};
 
 use crate::orchestrator;
 use crate::state::AppState;
@@ -16,6 +16,7 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
     let mut interval = tokio::time::interval(Duration::from_millis(1500));
     let mut last_directory: Option<std::path::PathBuf> = None;
     let mut last_modified: Option<SystemTime> = None;
+    let mut last_completed_replay: Option<SystemTime> = None;
 
     loop {
         interval.tick().await;
@@ -23,6 +24,7 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
         if settings.game_path.trim().is_empty() {
             last_directory = None;
             last_modified = None;
+            last_completed_replay = None;
             continue;
         }
 
@@ -30,6 +32,31 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
         if last_directory.as_deref() != Some(replay_directory.as_path()) {
             last_directory = Some(replay_directory.clone());
             last_modified = None;
+            last_completed_replay = None;
+        }
+
+        // A completed replay is written when the battle ends. Announce it once,
+        // but only when a battle is actually loaded; the first scan just seeds
+        // the baseline so old replays are not announced at startup.
+        if let Some((path, modified)) = latest_completed_replay(&replay_directory) {
+            match last_completed_replay {
+                None => last_completed_replay = Some(modified),
+                Some(previous) if modified > previous => {
+                    last_completed_replay = Some(modified);
+                    if state.current().is_some() {
+                        // Let the game finish closing the freshly written file
+                        // before the frontend asks for its settlement payload.
+                        tokio::time::sleep(Duration::from_millis(300)).await;
+                        let _ = app.emit(
+                            "battle:ended",
+                            serde_json::json!({
+                                "replayPath": path.to_string_lossy(),
+                            }),
+                        );
+                    }
+                }
+                _ => {}
+            }
         }
 
         let Some((file, modified)) = latest_arena_file(&replay_directory) else {

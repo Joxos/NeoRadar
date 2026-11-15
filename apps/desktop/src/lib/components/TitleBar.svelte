@@ -27,9 +27,11 @@
       ? '加载中'
       : phase === 'error'
         ? '读取失败'
-        : battle
-          ? '战斗中'
-          : '等待战斗'
+        : phase === 'ended'
+          ? '战斗结束'
+          : battle
+            ? '战斗中'
+            : '等待战斗'
   );
 </script>
 
@@ -59,6 +61,7 @@
       class:waiting={phase === 'idle' && !battle}
       class:loading={phase === 'loading'}
       class:error={phase === 'error'}
+      class:ended={phase === 'ended'}
     ></span>
     <span class="status-main">{statusLabel}</span>
     {#if battle}

@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use tauri::Manager;
 
-pub use contracts::BattlefieldDto;
+pub use contracts::{BattleResultsDto, BattlefieldDto};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -24,6 +24,7 @@ pub fn run() {
             commands::load_battle,
             commands::load_sample_battle,
             commands::set_watch_status,
+            commands::load_battle_results,
             commands::copy_text,
             commands::app_info
         ])

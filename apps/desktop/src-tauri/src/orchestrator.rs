@@ -118,7 +118,6 @@ async fn load_once(state: &Arc<AppState>, path: &Path) -> Result<BattlefieldDto,
     let source = FileBattleSource::new(server, state.catalog.clone(), settings.ship_language());
     let intake = BattleIntake::new(source, provider, label)
         .with_template(settings.output_template.clone())
-        .with_thresholds(settings.thresholds())
         .with_watchlist(state.watchlist.clone())
         .with_chunking(settings.output_chunk);
 

@@ -119,6 +119,7 @@ impl ShipCatalog {
             },
             class: entry.class,
             tier: entry.tier,
+            nation: entry.nation.clone(),
         })
     }
 }

@@ -8,9 +8,11 @@
     tierLabel,
     watchIcon,
     watchLabel,
-    wrClass
+    winrateColor,
+    winrateTextColor
   } from '../format';
   import type { AggregateDto, PlayerDto, Side } from '../types';
+  import ShipTypeIcon from './ShipTypeIcon.svelte';
 
   let {
     players,
@@ -31,6 +33,13 @@
   function typeTitle(player: PlayerDto): string {
     return `${player.ship.name} · ${player.ship.classLabel}`;
   }
+
+  function chipStyle(value: number | null): string {
+    const background = winrateColor(value);
+    return background
+      ? `background:${background};color:${winrateTextColor(background)}`
+      : '';
+  }
 </script>
 
 <section class="team {side}">
@@ -43,9 +52,9 @@
         <span class="team-count">{players.length}</span>
       </div>
       <div class="team-agg">
-        <div class="agg"><span>胜率</span><b>{pct(aggregate.avgAccountWinrate)}</b></div>
-        <div class="agg"><span>加权</span><b>{pct(aggregate.avgWeightedWinrate)}</b></div>
-        <div class="agg"><span>平均场次</span><b>{num(aggregate.avgBattles)}</b></div>
+        <div class="agg"><span>账号 WR</span><b>{pct(aggregate.avgAccountWinrate)}</b></div>
+        <div class="agg"><span>单船 WR</span><b>{pct(aggregate.avgShipWinrate)}</b></div>
+        <div class="agg"><span>场均伤害</span><b>{num(aggregate.avgShipDmg)}</b></div>
       </div>
     </div>
     <div class="comp">
@@ -55,14 +64,24 @@
     </div>
   </header>
 
+  <div class="col-groups">
+    <span class="stripe-spacer"></span>
+    <span class="ship-spacer"></span>
+    <span class="who"></span>
+    <span class="group account">账号</span>
+    <span class="group ship">单船</span>
+    <span class="badge-spacer"></span>
+  </div>
+
   <div class="col-head">
     <span class="stripe-spacer"></span>
     <span class="ship-spacer"></span>
     <span class="who">玩家 / 舰船</span>
     <span class="num battles">场次</span>
     <span class="num wr">胜率</span>
-    <span class="num weighted">加权</span>
-    <span class="num shipwr">单船</span>
+    <span class="num ship-battles">场次</span>
+    <span class="num ship-wr">胜率</span>
+    <span class="num dmg">场均伤害</span>
     <span class="badge-spacer"></span>
   </div>
 
@@ -72,6 +91,7 @@
         class="row"
         role="listitem"
         class:is-hidden={player.hidden}
+        class:is-self={player.relation === 'self'}
         class:watch-positive={player.watchStatus === 'positive'}
         class:watch-negative={player.watchStatus === 'negative'}
         class:watch-cheater={player.watchStatus === 'cheater'}
@@ -86,13 +106,14 @@
       >
         <span class="stripe"></span>
         <span class="ship-badge" style="--type:{shipClassColor(player.ship.class)}">
-          {player.ship.class}
+          <ShipTypeIcon ship={player.ship} />
           <span class="tier">{tierLabel(player.ship.tier)}</span>
         </span>
         <span class="who">
           <span class="line1">
             {#if player.clanTag}<span class="clan">[{player.clanTag}]</span>{/if}
             <span class="pname">{player.name}</span>
+            {#if player.relation === 'self'}<span class="self-chip">你</span>{/if}
             {#if player.hidden}<span class="hidden-chip">隐藏</span>{/if}
           </span>
           <span class="line2">
@@ -102,13 +123,26 @@
           </span>
         </span>
         <span class="num battles">{num(known(player.stats.account.battles))}</span>
-        <span class="num wr {wrClass(known(player.stats.account.winrate))}">
-          {pct(known(player.stats.account.winrate))}
+        <span class="num wr">
+          {#if known(player.stats.account.winrate) !== null}
+            <span class="wr-chip" style={chipStyle(known(player.stats.account.winrate))}>
+              {pct(known(player.stats.account.winrate))}
+            </span>
+          {:else}
+            <span class="wr-empty">—</span>
+          {/if}
         </span>
-        <span class="num weighted {wrClass(known(player.stats.weightedWinrate))}">
-          {pct(known(player.stats.weightedWinrate))}
+        <span class="num ship-battles">{num(known(player.stats.ship.battles))}</span>
+        <span class="num ship-wr">
+          {#if known(player.stats.ship.winrate) !== null}
+            <span class="wr-chip" style={chipStyle(known(player.stats.ship.winrate))}>
+              {pct(known(player.stats.ship.winrate))}
+            </span>
+          {:else}
+            <span class="wr-empty">—</span>
+          {/if}
         </span>
-        <span class="num shipwr">{pct(known(player.stats.ship.winrate))}</span>
+        <span class="num dmg">{num(known(player.stats.ship.avgDmg))}</span>
         {#if player.watchStatus !== 'none'}
           <span class="badge {player.watchStatus}" title={watchLabel(player.watchStatus)}>
             {@html watchIcon(player.watchStatus)}

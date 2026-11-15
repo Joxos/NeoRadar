@@ -9,6 +9,8 @@ pub struct TeamAggregate {
     pub avg_account_winrate: Option<f64>,
     pub avg_weighted_winrate: Option<f64>,
     pub avg_battles: Option<f64>,
+    pub avg_ship_winrate: Option<f64>,
+    pub avg_ship_dmg: Option<f64>,
 }
 
 #[derive(Clone, Debug)]
@@ -24,14 +26,14 @@ pub struct Battlefield {
 }
 
 impl Battlefield {
+    /// Keep the roster order exactly as it is in `tempArenaInfo.json`: that is
+    /// the order the game itself uses (divisions stay together and the teams
+    /// read left-to-right). Do not re-sort here.
     pub fn from_battle(battle: Battle) -> Self {
-        let (mut allies, mut enemies): (Vec<_>, Vec<_>) = battle
+        let (allies, enemies): (Vec<_>, Vec<_>) = battle
             .participants
             .into_iter()
             .partition(|participant| participant.relation.is_ally());
-
-        sort_team(&mut allies);
-        sort_team(&mut enemies);
 
         let ally_aggregate = aggregate(&allies);
         let enemy_aggregate = aggregate(&enemies);
@@ -49,30 +51,12 @@ impl Battlefield {
     }
 }
 
-fn weighted_rank(participant: &Participant) -> f64 {
-    participant
-        .stats
-        .weighted_winrate
-        .known()
-        .unwrap_or(f64::NEG_INFINITY)
-}
-
-fn sort_team(team: &mut [Participant]) {
-    team.sort_by(|left, right| {
-        left.ship
-            .class
-            .rank()
-            .cmp(&right.ship.class.rank())
-            .then_with(|| right.ship.tier.cmp(&left.ship.tier))
-            .then_with(|| weighted_rank(right).total_cmp(&weighted_rank(left)))
-            .then_with(|| left.name.cmp(&right.name))
-    });
-}
-
 fn aggregate(team: &[Participant]) -> TeamAggregate {
     let mut account_winrates = Vec::new();
     let mut weighted_winrates = Vec::new();
     let mut battles = Vec::new();
+    let mut ship_winrates = Vec::new();
+    let mut ship_damage = Vec::new();
 
     for participant in team {
         if let Some(value) = participant.stats.account.winrate.known() {
@@ -84,6 +68,12 @@ fn aggregate(team: &[Participant]) -> TeamAggregate {
         if let Some(value) = participant.stats.account.battles.known() {
             battles.push(value);
         }
+        if let Some(value) = participant.stats.ship.winrate.known() {
+            ship_winrates.push(value);
+        }
+        if let Some(value) = participant.stats.ship.avg_dmg.known() {
+            ship_damage.push(value);
+        }
     }
 
     TeamAggregate {
@@ -92,6 +82,8 @@ fn aggregate(team: &[Participant]) -> TeamAggregate {
         avg_account_winrate: average(&account_winrates),
         avg_weighted_winrate: average(&weighted_winrates),
         avg_battles: average(&battles),
+        avg_ship_winrate: average(&ship_winrates),
+        avg_ship_dmg: average(&ship_damage),
     }
 }
 
@@ -106,7 +98,7 @@ fn average(values: &[f64]) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use crate::battle::{Relation, ShipClass, ShipInfo};
-    use crate::stats::{AccountStats, PlayerStats, StatValue};
+    use crate::stats::{AccountStats, PlayerStats, ShipStats, StatValue};
 
     use super::*;
 
@@ -115,7 +107,7 @@ mod tests {
         relation: Relation,
         class: ShipClass,
         tier: u8,
-        weighted: Option<f64>,
+        winrate: Option<f64>,
     ) -> Participant {
         let mut participant = Participant::new(
             name,
@@ -125,43 +117,37 @@ mod tests {
                 name: format!("Ship{name}"),
                 class,
                 tier,
+                nation: "japan".into(),
             },
             Server::Asia,
         );
         participant.stats = PlayerStats {
             account: AccountStats {
-                battles: weighted.map_or(StatValue::Unavailable, StatValue::Known),
-                winrate: weighted.map_or(StatValue::Unavailable, StatValue::Known),
+                battles: winrate.map_or(StatValue::Unavailable, |_| StatValue::Known(1000.0)),
+                winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
                 ..AccountStats::default()
             },
-            weighted_winrate: weighted.map_or(StatValue::Unavailable, StatValue::Known),
+            ship: ShipStats {
+                battles: winrate.map_or(StatValue::Unavailable, |_| StatValue::Known(200.0)),
+                winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
+                avg_dmg: winrate.map_or(StatValue::Unavailable, |_| StatValue::Known(50_000.0)),
+            },
+            weighted_winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
             ..PlayerStats::default()
         };
         participant
     }
 
     #[test]
-    fn teams_are_split_and_sorted_by_class_tier_then_weighted_winrate() {
+    fn teams_keep_the_in_game_roster_order() {
         let battle = Battle {
             battle_type: "RandomBattle".into(),
             map_name: Some("Thunder".into()),
             started_at: None,
             server: Server::Asia,
             participants: vec![
-                participant(
-                    "dd-low",
-                    Relation::Ally,
-                    ShipClass::Destroyer,
-                    10,
-                    Some(0.50),
-                ),
-                participant(
-                    "bb-high",
-                    Relation::Ally,
-                    ShipClass::Battleship,
-                    10,
-                    Some(0.48),
-                ),
+                participant("dd", Relation::Ally, ShipClass::Destroyer, 10, Some(0.50)),
+                participant("bb", Relation::Ally, ShipClass::Battleship, 10, Some(0.48)),
                 participant("ca-top", Relation::Ally, ShipClass::Cruiser, 10, Some(0.60)),
                 participant("ca-mid", Relation::Ally, ShipClass::Cruiser, 9, Some(0.55)),
                 participant(
@@ -180,11 +166,15 @@ mod tests {
             .iter()
             .map(|participant| participant.name.as_str())
             .collect();
-        assert_eq!(ally_names, vec!["bb-high", "ca-top", "ca-mid", "dd-low"]);
+        assert_eq!(ally_names, vec!["dd", "bb", "ca-top", "ca-mid"]);
         assert_eq!(battlefield.enemies.len(), 1);
         assert_eq!(battlefield.ally_aggregate.players, 4);
         assert_eq!(battlefield.ally_aggregate.valid_players, 4);
-        assert!(battlefield.ally_aggregate.avg_weighted_winrate.unwrap() > 0.5);
+        assert_eq!(
+            battlefield.ally_aggregate.avg_ship_winrate,
+            Some((0.50 + 0.48 + 0.60 + 0.55) / 4.0)
+        );
+        assert_eq!(battlefield.ally_aggregate.avg_ship_dmg, Some(50_000.0));
     }
 
     #[test]
@@ -203,5 +193,6 @@ mod tests {
         let battlefield = Battlefield::from_battle(battle);
         assert_eq!(battlefield.ally_aggregate.valid_players, 1);
         assert_eq!(battlefield.ally_aggregate.avg_weighted_winrate, Some(0.60));
+        assert_eq!(battlefield.ally_aggregate.avg_ship_winrate, Some(0.60));
     }
 }

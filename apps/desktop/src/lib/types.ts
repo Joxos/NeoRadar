@@ -33,6 +33,7 @@ export interface ShipDto {
   class: string;
   classLabel: string;
   tier: number;
+  nation: string;
 }
 
 export interface PlayerDto {
@@ -53,6 +54,8 @@ export interface AggregateDto {
   avgAccountWinrate: number | null;
   avgWeightedWinrate: number | null;
   avgBattles: number | null;
+  avgShipWinrate: number | null;
+  avgShipDmg: number | null;
 }
 
 export interface BattlefieldDto {
@@ -85,12 +88,7 @@ export interface SettingsDto {
   requestDelayMs: number;
   shipNameLanguage: string;
   outputTemplate: string;
-  outputAutoCopy: boolean;
   outputChunk: boolean;
-  apeWinrateThreshold: number;
-  apeBattleThreshold: number;
-  unicumWinrateThreshold: number;
-  unicumBattleThreshold: number;
   weightSolo: number;
   weightDiv2: number;
   weightDiv3: number;
@@ -99,11 +97,37 @@ export interface SettingsDto {
   theme: string;
 }
 
-export type BattlePhase = 'idle' | 'loading' | 'ready' | 'error';
+export type BattlePhase = 'idle' | 'loading' | 'ready' | 'error' | 'ended';
 
 export interface BattleStateEvent {
   phase: string;
   message: string | null;
+}
+
+export interface BattleEndedEvent {
+  replayPath: string;
+}
+
+export interface BattleResultPlayerDto {
+  accountId: number;
+  name: string;
+  clanTag: string | null;
+  teamId: number;
+  ally: boolean;
+  selfPlayer: boolean;
+  ship: ShipDto;
+  damage: number;
+  kills: number;
+  exp: number;
+  isAlive: boolean;
+}
+
+export interface BattleResultsDto {
+  winnerTeamId: number | null;
+  durationSec: number | null;
+  won: boolean | null;
+  selfTeamId: number | null;
+  players: BattleResultPlayerDto[];
 }
 
 export interface ToastEvent {

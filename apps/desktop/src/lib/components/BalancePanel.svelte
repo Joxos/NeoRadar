@@ -1,6 +1,6 @@
 <script lang="ts">
   import { buildBalanceChart } from '../chart';
-  import { battleTypeLabel, deltaLabel, known, pct } from '../format';
+  import { battleTypeLabel, deltaLabel, known, num, pct, shipClassColor } from '../format';
   import type { AggregateDto, PlayerDto } from '../types';
 
   let {
@@ -23,29 +23,39 @@
 
   const allyValues = $derived(
     allies
-      .map((player) => known(player.stats.weightedWinrate))
+      .map((player) => known(player.stats.account.winrate))
       .filter((value): value is number => value !== null)
   );
   const enemyValues = $derived(
     enemies
-      .map((player) => known(player.stats.weightedWinrate))
+      .map((player) => known(player.stats.account.winrate))
       .filter((value): value is number => value !== null)
   );
 
-  function average(values: number[]): number | null {
-    return values.length === 0
-      ? null
-      : values.reduce((total, value) => total + value, 0) / values.length;
-  }
-
-  const allyAverage = $derived(average(allyValues));
-  const enemyAverage = $derived(average(enemyValues));
+  const allyAverage = $derived(allyAggregate.avgAccountWinrate);
+  const enemyAverage = $derived(enemyAggregate.avgAccountWinrate);
   const delta = $derived(
     allyAverage != null && enemyAverage != null
       ? (allyAverage - enemyAverage) * 100
       : null
   );
   const chart = $derived(buildBalanceChart(allyValues, enemyValues));
+
+  const CLASS_ROWS = [
+    { code: 'BB', label: '战列舰' },
+    { code: 'CA', label: '巡洋舰' },
+    { code: 'DD', label: '驱逐舰' },
+    { code: 'CV', label: '航空母舰' },
+    { code: 'SS', label: '潜艇' }
+  ];
+  const composition = $derived(
+    CLASS_ROWS.map((row) => ({
+      ...row,
+      color: shipClassColor(row.code),
+      ally: allies.filter((player) => player.ship.class === row.code).length,
+      enemy: enemies.filter((player) => player.ship.class === row.code).length
+    }))
+  );
 </script>
 
 <section class="panel balance">
@@ -60,17 +70,19 @@
   <div class="balance-nums">
     <div class="side ally">
       <span class="big">{pct(allyAverage)}</span>
-      <span class="sub">加权平均 · {allyAggregate.validPlayers} 有效</span>
+      <span class="sub">账号胜率 · {allyAggregate.validPlayers} 有效</span>
+      <span class="ship-line">单船 {pct(allyAggregate.avgShipWinrate)} · 场均 {num(allyAggregate.avgShipDmg)}</span>
     </div>
     <span class="delta" class:negative={delta != null && delta < 0}>{deltaLabel(delta)}</span>
     <div class="side enemy">
       <span class="big">{pct(enemyAverage)}</span>
-      <span class="sub">加权平均 · {enemyAggregate.validPlayers} 有效</span>
+      <span class="sub">账号胜率 · {enemyAggregate.validPlayers} 有效</span>
+      <span class="ship-line">单船 {pct(enemyAggregate.avgShipWinrate)} · 场均 {num(enemyAggregate.avgShipDmg)}</span>
     </div>
   </div>
 
   <div class="chart-wrap">
-    <svg id="balanceChart" viewBox="0 0 360 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="双方加权胜率分布">
+    <svg id="balanceChart" viewBox="0 0 360 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="双方账号胜率分布">
       <defs>
         <linearGradient id="gAlly" x1="0" y1="0" x2="0" y2="1">
           <stop class="ally-stop" offset="0%" stop-opacity=".26" />
@@ -109,8 +121,23 @@
         </circle>
       {/each}
 
-      <text class="chart-axis-label" x="180" y="326" text-anchor="middle">加权胜率</text>
+      <text class="chart-axis-label" x="180" y="326" text-anchor="middle">账号胜率</text>
     </svg>
+  </div>
+
+  <div class="composition">
+    <div class="composition-head">
+      <span>阵容构成</span>
+      <span class="micro">COMPOSITION</span>
+    </div>
+    {#each composition as row (row.code)}
+      <div class="composition-row">
+        <span class="class-dot" style="--c:{row.color}"></span>
+        <span class="class-name">{row.label}</span>
+        <span class="comp-count ally">{row.ally}</span>
+        <span class="comp-count enemy">{row.enemy}</span>
+      </div>
+    {/each}
   </div>
 
   <div class="chart-legend">

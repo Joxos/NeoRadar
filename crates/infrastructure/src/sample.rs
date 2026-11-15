@@ -27,6 +27,8 @@ struct SampleShip {
     name: String,
     class: String,
     tier: u8,
+    #[serde(default)]
+    nation: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -138,6 +140,7 @@ pub fn sample_battle() -> Result<Battle, AppError> {
                 name: sample.name.clone(),
                 class: ShipClass::from_code(&sample.class),
                 tier: sample.tier,
+                nation: sample.nation.clone(),
             })
             .unwrap_or_else(|| ShipInfo::unknown(ship_id));
 

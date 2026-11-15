@@ -5,6 +5,8 @@ import { open } from '@tauri-apps/plugin-dialog';
 
 import { DEFAULT_SETTINGS } from './settings';
 import type {
+  BattleEndedEvent,
+  BattleResultsDto,
   BattleStateEvent,
   BattlefieldDto,
   SettingsDto,
@@ -136,6 +138,18 @@ export async function onToast(
 ): Promise<UnlistenFn> {
   if (!isTauri) return () => {};
   return listen<ToastEvent>('toast', (event) => handler(event.payload));
+}
+
+export async function onBattleEnded(
+  handler: (payload: BattleEndedEvent) => void
+): Promise<UnlistenFn> {
+  if (!isTauri) return () => {};
+  return listen<BattleEndedEvent>('battle:ended', (event) => handler(event.payload));
+}
+
+export async function loadBattleResults(replayPath: string): Promise<BattleResultsDto> {
+  requireTauri();
+  return invoke<BattleResultsDto>('load_battle_results', { replayPath });
 }
 
 export type WindowAction = 'minimize' | 'toggleMaximize' | 'close';

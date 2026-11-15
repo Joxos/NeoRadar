@@ -1,4 +1,4 @@
-import type { Side, StatDto } from './types';
+import type { PlayerDto, Side, StatDto } from './types';
 
 export function known(stat: StatDto | null | undefined): number | null {
   if (!stat || stat.state !== 'known' || typeof stat.value !== 'number') {
@@ -29,14 +29,49 @@ export function deltaLabel(delta: number | null): string {
 }
 
 export function wrClass(value: number | null | undefined): string {
+  return winrateColor(value) ? 'colored' : '';
+}
+
+/** Exact ApeRadar `ColorStyle=2` thresholds. */
+export function winrateColor(value: number | null | undefined): string | null {
   if (value == null || Number.isNaN(value)) {
-    return '';
+    return null;
   }
   const percent = value * 100;
-  if (percent > 56.5) return 'elite';
-  if (percent >= 52) return 'high';
-  if (percent >= 48) return 'mid';
-  return 'low';
+  if (percent > 65) return '#A00DC5';
+  if (percent > 60) return '#D042F3';
+  if (percent > 56) return '#02C9B3';
+  if (percent > 54) return '#318000';
+  if (percent > 52) return '#44B300';
+  if (percent > 49) return '#FFC71F';
+  if (percent > 47) return '#FE7903';
+  if (percent >= 0) return '#FE0E00';
+  return null;
+}
+
+export function winrateTextColor(background: string): string {
+  const hex = background.replace('#', '');
+  const r = parseInt(hex.slice(0, 2), 16) / 255;
+  const g = parseInt(hex.slice(2, 4), 16) / 255;
+  const b = parseInt(hex.slice(4, 6), 16) / 255;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.52 ? '#101418' : '#F7F9FB';
+}
+
+/** Same sentence shape as ApeRadar's copy-player-statistics template, minus the promo line. */
+export function formatPlayerStats(player: PlayerDto): string {
+  const clan = player.clanTag ? `[${player.clanTag}] ` : '';
+  const integer = (value: number | null, fallback = ' - ') =>
+    value == null ? fallback : value.toFixed(0);
+  const percent = (value: number | null, fallback = ' - ') =>
+    value == null ? fallback : `${(value * 100).toFixed(2)}%`;
+  const accountBattles = known(player.stats.account.battles);
+  const accountWinrate = known(player.stats.account.winrate);
+  const shipBattles = known(player.stats.ship.battles);
+  const shipWinrate = known(player.stats.ship.winrate);
+  const shipDmg = known(player.stats.ship.avgDmg);
+
+  return `${clan}${player.name}（${player.ship.name}），账号${integer(accountBattles)}场 ${percent(accountWinrate)}胜率，单船${integer(shipBattles)}场 ${percent(shipWinrate)}胜率 ${integer(shipDmg)}场均。`;
 }
 
 export type WatchStatus = 'none' | 'positive' | 'negative' | 'cheater';

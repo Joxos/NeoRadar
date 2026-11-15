@@ -13,6 +13,7 @@ neoradar-domain = { path = "../domain" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+wows_replays = "0.1.11"
 
 [dev-dependencies]
 tempfile.workspace = true

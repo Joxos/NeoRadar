@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use neoradar_domain::{DEFAULT_TEMPLATE, Server, ShipNameLanguage, Thresholds, WeightingConfig};
+use neoradar_domain::{DEFAULT_TEMPLATE, Server, ShipNameLanguage, WeightingConfig};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -22,12 +22,7 @@ pub struct Settings {
     pub request_delay_ms: u64,
     pub ship_name_language: String,
     pub output_template: String,
-    pub output_auto_copy: bool,
     pub output_chunk: bool,
-    pub ape_winrate_threshold: f64,
-    pub ape_battle_threshold: f64,
-    pub unicum_winrate_threshold: f64,
-    pub unicum_battle_threshold: f64,
     pub weight_solo: f64,
     pub weight_div2: f64,
     pub weight_div3: f64,
@@ -50,12 +45,7 @@ impl Default for Settings {
             request_delay_ms: 100,
             ship_name_language: "zh-cn".to_string(),
             output_template: DEFAULT_TEMPLATE.to_string(),
-            output_auto_copy: true,
             output_chunk: true,
-            ape_winrate_threshold: 47.0,
-            ape_battle_threshold: 0.0,
-            unicum_winrate_threshold: 58.0,
-            unicum_battle_threshold: 500.0,
             weight_solo: 5.0,
             weight_div2: 2.0,
             weight_div3: 1.0,
@@ -97,15 +87,6 @@ impl Settings {
         }
     }
 
-    pub fn thresholds(&self) -> Thresholds {
-        Thresholds {
-            ape_winrate_percent: self.ape_winrate_threshold,
-            ape_battles: self.ape_battle_threshold,
-            unicum_winrate_percent: self.unicum_winrate_threshold,
-            unicum_battles: self.unicum_battle_threshold,
-        }
-    }
-
     pub fn validate(&self) -> Result<(), String> {
         if !["auto", "ru", "eu", "na", "asia", "cn"]
             .contains(&self.server.to_ascii_lowercase().as_str())
@@ -128,14 +109,6 @@ impl Settings {
         }
         if self.request_delay_ms > 2_000 {
             return Err("请求间隔不能超过 2000ms".into());
-        }
-        for (name, value) in [
-            ("apes 阈值", self.ape_winrate_threshold),
-            ("unicum 阈值", self.unicum_winrate_threshold),
-        ] {
-            if !(0.0..=100.0).contains(&value) {
-                return Err(format!("{name} 必须在 0–100 之间"));
-            }
         }
         for (name, value) in [
             ("单人权重", self.weight_solo),
@@ -225,9 +198,8 @@ mod tests {
         assert_eq!(settings.server, "auto");
         assert_eq!(settings.api_type, "auto");
         assert_eq!(settings.max_attempts, 3);
-        assert!(settings.output_auto_copy);
+        assert!(settings.output_chunk);
         assert_eq!(settings.weighting().account_solo_weight, 5.0);
-        assert_eq!(settings.thresholds().unicum_winrate_percent, 58.0);
         assert!(settings.validate().is_ok());
     }
 

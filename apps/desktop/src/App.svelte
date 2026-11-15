@@ -5,21 +5,23 @@
   import DetailCard from './lib/components/DetailCard.svelte';
   import OutputConsole from './lib/components/OutputConsole.svelte';
   import PlayerMenu from './lib/components/PlayerMenu.svelte';
+  import ResultsPanel from './lib/components/ResultsPanel.svelte';
   import SettingsPanel from './lib/components/SettingsPanel.svelte';
   import TeamTable from './lib/components/TeamTable.svelte';
   import TitleBar from './lib/components/TitleBar.svelte';
   import Toast from './lib/components/Toast.svelte';
-  import WatchPanel from './lib/components/WatchPanel.svelte';
-  import { elapsedSince } from './lib/format';
+  import { elapsedSince, formatPlayerStats } from './lib/format';
   import {
     copyText,
     getCurrentBattle,
     getSettings,
     isTauri,
     loadBattle,
+    loadBattleResults,
     loadSampleBattle,
     onBattleReady,
     onBattleState,
+    onBattleEnded,
     onToast,
     pickReplay,
     refreshBattle,
@@ -28,6 +30,7 @@
   } from './lib/ipc';
   import type {
     BattlePhase,
+    BattleResultsDto,
     BattlefieldDto,
     PlayerDto,
     SettingsDto,
@@ -43,6 +46,8 @@
   let hover = $state<{ player: PlayerDto; side: Side; rect: DOMRect } | null>(null);
   let menu = $state<{ player: PlayerDto; x: number; y: number } | null>(null);
   let settingsOpen = $state(false);
+  let results = $state<BattleResultsDto | null>(null);
+  let resultsOpen = $state(false);
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   let unlisten: Array<() => void> = [];
@@ -76,10 +81,14 @@
     void (async () => {
       unlisten.push(await onBattleState(handleBattleState));
       unlisten.push(await onBattleReady(handleBattleReady));
+      unlisten.push(await onBattleEnded(handleBattleEnded));
       unlisten.push(await onToast(handleToast));
       await bootstrap(params);
       if (params.get('settings') === '1' && settings) {
         settingsOpen = true;
+      }
+      if (params.get('menu') === '1' && battle?.allies[0]) {
+        menu = { player: battle.allies[0], x: 360, y: 190 };
       }    })();
 
     return () => {
@@ -109,10 +118,19 @@
         return;
       }
       try {
-        applyBattle(await loadSampleBattle(), false);
+        applyBattle(await loadSampleBattle());
       } catch (cause) {
         error = message(cause);
         phase = 'error';
+      }
+      if (params.get('results') === '1') {
+        try {
+          const response = await fetch('/sample-results.json');
+          results = (await response.json()) as BattleResultsDto;
+          resultsOpen = true;
+        } catch (cause) {
+          notify(`样例结算加载失败：${message(cause)}`);
+        }
       }
       return;
     }
@@ -124,13 +142,13 @@
 
     const current = await getCurrentBattle().catch(() => null);
     if (current) {
-      applyBattle(current, false);
+      applyBattle(current);
       return;
     }
 
     phase = 'loading';
     try {
-      applyBattle(await refreshBattle(), false);
+      applyBattle(await refreshBattle());
     } catch (cause) {
       const text = message(cause);
       if (text.includes('正在加载')) {
@@ -142,13 +160,12 @@
     }
   }
 
-  function applyBattle(dto: BattlefieldDto, allowCopy: boolean): void {
+  function applyBattle(dto: BattlefieldDto): void {
     battle = dto;
     phase = 'ready';
     error = null;
-    if (allowCopy && settings?.outputAutoCopy) {
-      void copyText(dto.outputText).catch(() => {});
-    }
+    results = null;
+    resultsOpen = false;
   }
 
   function handleBattleState(payload: { phase: string; message: string | null }): void {
@@ -165,7 +182,24 @@
   }
 
   function handleBattleReady(dto: BattlefieldDto): void {
-    applyBattle(dto, true);
+    applyBattle(dto);
+  }
+
+  function handleBattleEnded(payload: { replayPath: string }): void {
+    if (!battle) return;
+    phase = 'ended';
+    const name = payload.replayPath.split(/[\\/]/).pop() ?? '回放';
+    notify(`战斗结束：${name}`);
+    void loadResults(payload.replayPath);
+  }
+
+  async function loadResults(replayPath: string): Promise<void> {
+    try {
+      results = await loadBattleResults(replayPath);
+      resultsOpen = true;
+    } catch (cause) {
+      notify(`结算数据读取失败：${message(cause)}`);
+    }
   }
 
   function handleToast(payload: { level: string; message: string }): void {
@@ -193,7 +227,7 @@
     error = null;
     phase = 'loading';
     try {
-      applyBattle(await refreshBattle(), false);
+      applyBattle(await refreshBattle());
     } catch (cause) {
       const text = message(cause);
       if (text.includes('正在加载')) {
@@ -208,7 +242,7 @@
 
   async function previewSample(): Promise<void> {
     try {
-      applyBattle(await loadSampleBattle(), false);
+      applyBattle(await loadSampleBattle());
     } catch (cause) {
       notify(message(cause));
     }
@@ -219,7 +253,7 @@
       const path = await pickReplay();
       if (!path) return;
       phase = 'loading';
-      applyBattle(await loadBattle(path), false);
+      applyBattle(await loadBattle(path));
     } catch (cause) {
       const text = message(cause);
       error = text;
@@ -298,9 +332,28 @@
       notify('该玩家没有账号 ID（可能是机器人）');
       return;
     }
+    const next = status !== 'none' && player.watchStatus === status ? 'none' : status;
     try {
-      battle = await setWatchStatus(player.accountId, player.server, status);
-      notify(status === 'none' ? '已清除关注' : '已更新关注');
+      battle = await setWatchStatus(player.accountId, player.server, next);
+      const labels: Record<string, string> = {
+        none: '已取消关注',
+        positive: '已标记正向关注',
+        negative: '已标记负向关注',
+        cheater: '已标记作弊嫌疑'
+      };
+      notify(labels[next] ?? '已更新关注');
+    } catch (cause) {
+      notify(message(cause));
+    }
+  }
+
+  async function copyPlayerStats(): Promise<void> {
+    const current = menu;
+    if (!current) return;
+    menu = null;
+    try {
+      await copyText(formatPlayerStats(current.player));
+      notify('已复制玩家战绩');
     } catch (cause) {
       notify(message(cause));
     }
@@ -343,7 +396,6 @@
           battleType={battle.battleType}
           dataSource={battle.dataSource}
         />
-        <WatchPanel players={[...battle.allies, ...battle.enemies]} />
       </aside>
       <TeamTable
         players={battle.enemies}
@@ -393,8 +445,9 @@
 
   <OutputConsole
     text={battle?.outputText ?? ''}
-    autoCopy={settings?.outputAutoCopy ?? false}
     chunked={settings?.outputChunk ?? false}
+    hasResults={results !== null}
+    onresults={() => (resultsOpen = true)}
     oncopy={() => void copyOutput()}
   />
 </div>
@@ -414,6 +467,7 @@
     x={menu.x}
     y={menu.y}
     onselect={(status) => void selectWatch(status)}
+    oncopy={() => void copyPlayerStats()}
     onclose={closeMenu}
   />
 {/if}
@@ -424,6 +478,10 @@
     onsave={saveSettingsAction}
     onclose={() => (settingsOpen = false)}
   />
+{/if}
+
+{#if resultsOpen && results}
+  <ResultsPanel results={results} onclose={() => (resultsOpen = false)} />
 {/if}
 
 {#if toast}
