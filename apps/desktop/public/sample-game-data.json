@@ -1,0 +1,5446 @@
+{
+  "gamePath": "D:\\Games\\World_of_Warships_CN360",
+  "clientVersion": "15.10.0.0.13533442",
+  "build": "13533442",
+  "locale": "zh_cn",
+  "localizationFile": "D:\\Games\\World_of_Warships_CN360\\bin\\13533442\\res\\texts\\zh_cn\\LC_MESSAGES\\global.mo",
+  "localizationEntries": 56711,
+  "shipNames": [
+    {
+      "key": "IDS_PASA002",
+      "name": "博格"
+    },
+    {
+      "key": "IDS_PASA004",
+      "name": "兰利"
+    },
+    {
+      "key": "IDS_PASA006",
+      "name": "独立"
+    },
+    {
+      "key": "IDS_PASA010",
+      "name": "突击者"
+    },
+    {
+      "key": "IDS_PASA012",
+      "name": "列克星敦"
+    },
+    {
+      "key": "IDS_PASA013",
+      "name": "埃塞克斯"
+    },
+    {
+      "key": "IDS_PASA015",
+      "name": "中途岛"
+    },
+    {
+      "key": "IDS_PASA020",
+      "name": "埃塞克斯"
+    },
+    {
+      "key": "IDS_PASA026",
+      "name": "独立"
+    },
+    {
+      "key": "IDS_PASA028",
+      "name": "约克城"
+    },
+    {
+      "key": "IDS_PASA104",
+      "name": "兰利"
+    },
+    {
+      "key": "IDS_PASA106",
+      "name": "突击者"
+    },
+    {
+      "key": "IDS_PASA108",
+      "name": "列克星敦"
+    },
+    {
+      "key": "IDS_PASA110",
+      "name": "中途岛"
+    },
+    {
+      "key": "IDS_PASA111",
+      "name": "合众国"
+    },
+    {
+      "key": "IDS_PASA507",
+      "name": "塞班"
+    },
+    {
+      "key": "IDS_PASA508",
+      "name": "企业"
+    },
+    {
+      "key": "IDS_PASA510",
+      "name": "富兰克林"
+    },
+    {
+      "key": "IDS_PASA518",
+      "name": "企业"
+    },
+    {
+      "key": "IDS_PASA528",
+      "name": "塞班"
+    },
+    {
+      "key": "IDS_PASA538",
+      "name": "大黄蜂"
+    },
+    {
+      "key": "IDS_PASA598",
+      "name": "塞班 (黑)"
+    },
+    {
+      "key": "IDS_PASA898",
+      "name": "AL 大黄蜂"
+    },
+    {
+      "key": "IDS_PASA906",
+      "name": "突击者"
+    },
+    {
+      "key": "IDS_PASA908",
+      "name": "康科德桥"
+    },
+    {
+      "key": "IDS_PASA910",
+      "name": "埃塞克斯"
+    },
+    {
+      "key": "IDS_PASA915",
+      "name": "[中途岛]"
+    },
+    {
+      "key": "IDS_PASA918",
+      "name": "大黄蜂 (黑)"
+    },
+    {
+      "key": "IDS_PASA920",
+      "name": "饺子皮"
+    },
+    {
+      "key": "IDS_PASB001",
+      "name": "南卡罗来纳"
+    },
+    {
+      "key": "IDS_PASB004",
+      "name": "怀俄明"
+    },
+    {
+      "key": "IDS_PASB006",
+      "name": "纽约"
+    },
+    {
+      "key": "IDS_PASB008",
+      "name": "科罗拉多"
+    },
+    {
+      "key": "IDS_PASB012",
+      "name": "北卡罗来纳"
+    },
+    {
+      "key": "IDS_PASB013",
+      "name": "阿肯色"
+    },
+    {
+      "key": "IDS_PASB017",
+      "name": "蒙大拿"
+    },
+    {
+      "key": "IDS_PASB018",
+      "name": "依阿华"
+    },
+    {
+      "key": "IDS_PASB034",
+      "name": "新墨西哥"
+    },
+    {
+      "key": "IDS_PASB108",
+      "name": "堪萨斯"
+    },
+    {
+      "key": "IDS_PASB109",
+      "name": "明尼苏达"
+    },
+    {
+      "key": "IDS_PASB110",
+      "name": "佛蒙特"
+    },
+    {
+      "key": "IDS_PASB111",
+      "name": "缅因"
+    },
+    {
+      "key": "IDS_PASB208",
+      "name": "内布拉斯加"
+    },
+    {
+      "key": "IDS_PASB209",
+      "name": "特拉华"
+    },
+    {
+      "key": "IDS_PASB210",
+      "name": "路易斯安那"
+    },
+    {
+      "key": "IDS_PASB505",
+      "name": "俄克拉荷马"
+    },
+    {
+      "key": "IDS_PASB506",
+      "name": "亚利桑那"
+    },
+    {
+      "key": "IDS_PASB507",
+      "name": "西弗吉尼亚 '41"
+    },
+    {
+      "key": "IDS_PASB508",
+      "name": "阿拉巴马"
+    },
+    {
+      "key": "IDS_PASB509",
+      "name": "密苏里"
+    },
+    {
+      "key": "IDS_PASB510",
+      "name": "俄亥俄"
+    },
+    {
+      "key": "IDS_PASB517",
+      "name": "佛罗里达"
+    },
+    {
+      "key": "IDS_PASB518",
+      "name": "马萨诸塞"
+    },
+    {
+      "key": "IDS_PASB519",
+      "name": "基尔萨奇"
+    },
+    {
+      "key": "IDS_PASB527",
+      "name": "西弗吉尼亚 '44"
+    },
+    {
+      "key": "IDS_PASB528",
+      "name": "阿拉巴马 VL"
+    },
+    {
+      "key": "IDS_PASB538",
+      "name": "星座"
+    },
+    {
+      "key": "IDS_PASB539",
+      "name": "伊利诺伊"
+    },
+    {
+      "key": "IDS_PASB598",
+      "name": "马萨诸塞 (黑)"
+    },
+    {
+      "key": "IDS_PASB599",
+      "name": "基尔萨奇 （黑）"
+    },
+    {
+      "key": "IDS_PASB705",
+      "name": "德克萨斯"
+    },
+    {
+      "key": "IDS_PASB707",
+      "name": "加利福尼亚"
+    },
+    {
+      "key": "IDS_PASB708",
+      "name": "阿拉巴马"
+    },
+    {
+      "key": "IDS_PASB710",
+      "name": "俄勒冈"
+    },
+    {
+      "key": "IDS_PASB718",
+      "name": "田纳西"
+    },
+    {
+      "key": "IDS_PASB719",
+      "name": "印第安纳"
+    },
+    {
+      "key": "IDS_PASB720",
+      "name": "罗德岛"
+    },
+    {
+      "key": "IDS_PASB729",
+      "name": "乔治亚"
+    },
+    {
+      "key": "IDS_PASB730",
+      "name": "威斯康星"
+    },
+    {
+      "key": "IDS_PASB740",
+      "name": "新泽西"
+    },
+    {
+      "key": "IDS_PASB801",
+      "name": "南卡罗来纳"
+    },
+    {
+      "key": "IDS_PASB802",
+      "name": "密歇根"
+    },
+    {
+      "key": "IDS_PASB808",
+      "name": "北卡罗来纳 炫彩"
+    },
+    {
+      "key": "IDS_PASB810",
+      "name": "蒙大拿P"
+    },
+    {
+      "key": "IDS_PASB818",
+      "name": "阿拉巴马 (黑)"
+    },
+    {
+      "key": "IDS_PASB820",
+      "name": "BA 蒙大拿"
+    },
+    {
+      "key": "IDS_PASB889",
+      "name": "AL 基尔萨奇"
+    },
+    {
+      "key": "IDS_PASB891",
+      "name": "缅因 +"
+    },
+    {
+      "key": "IDS_PASB899",
+      "name": "田纳西"
+    },
+    {
+      "key": "IDS_PASB908",
+      "name": "凯珀"
+    },
+    {
+      "key": "IDS_PASB909",
+      "name": "鸟鸣"
+    },
+    {
+      "key": "IDS_PASB910",
+      "name": "康涅狄格"
+    },
+    {
+      "key": "IDS_PASB917",
+      "name": "[蒙大拿]"
+    },
+    {
+      "key": "IDS_PASB918",
+      "name": "AL 马萨诸塞"
+    },
+    {
+      "key": "IDS_PASB919",
+      "name": "依阿华 2"
+    },
+    {
+      "key": "IDS_PASB920",
+      "name": "蒙大拿 2"
+    },
+    {
+      "key": "IDS_PASB930",
+      "name": "罗德岛 (黑)"
+    },
+    {
+      "key": "IDS_PASB940",
+      "name": "威斯康星 (金)"
+    },
+    {
+      "key": "IDS_PASB990",
+      "name": "犹他"
+    },
+    {
+      "key": "IDS_PASB997",
+      "name": "科罗拉多 2"
+    },
+    {
+      "key": "IDS_PASB998",
+      "name": "北卡罗来纳 2"
+    },
+    {
+      "key": "IDS_PASC001",
+      "name": "伊利湖"
+    },
+    {
+      "key": "IDS_PASC002",
+      "name": "切斯特"
+    },
+    {
+      "key": "IDS_PASC003",
+      "name": "奥尔巴尼"
+    },
+    {
+      "key": "IDS_PASC004",
+      "name": "圣路易斯"
+    },
+    {
+      "key": "IDS_PASC005",
+      "name": "奥马哈"
+    },
+    {
+      "key": "IDS_PASC006",
+      "name": "亚特兰大"
+    },
+    {
+      "key": "IDS_PASC007",
+      "name": "克利夫兰"
+    },
+    {
+      "key": "IDS_PASC011",
+      "name": "杰克逊维尔"
+    },
+    {
+      "key": "IDS_PASC012",
+      "name": "彭萨科拉"
+    },
+    {
+      "key": "IDS_PASC014",
+      "name": "新奥尔良"
+    },
+    {
+      "key": "IDS_PASC016",
+      "name": "伍斯特"
+    },
+    {
+      "key": "IDS_PASC017",
+      "name": "巴尔的摩"
+    },
+    {
+      "key": "IDS_PASC019",
+      "name": "水牛城"
+    },
+    {
+      "key": "IDS_PASC020",
+      "name": "得梅因"
+    },
+    {
+      "key": "IDS_PASC024",
+      "name": "凤凰城"
+    },
+    {
+      "key": "IDS_PASC039",
+      "name": "彭萨克拉(1930)"
+    },
+    {
+      "key": "IDS_PASC044",
+      "name": "马布尔黑德"
+    },
+    {
+      "key": "IDS_PASC045",
+      "name": "马布尔黑德（L）"
+    },
+    {
+      "key": "IDS_PASC106",
+      "name": "彭萨科拉"
+    },
+    {
+      "key": "IDS_PASC107",
+      "name": "新奥尔良"
+    },
+    {
+      "key": "IDS_PASC108",
+      "name": "巴尔的摩"
+    },
+    {
+      "key": "IDS_PASC109",
+      "name": "水牛城"
+    },
+    {
+      "key": "IDS_PASC111",
+      "name": "安纳波利斯"
+    },
+    {
+      "key": "IDS_PASC206",
+      "name": "达拉斯"
+    },
+    {
+      "key": "IDS_PASC207",
+      "name": "海伦娜"
+    },
+    {
+      "key": "IDS_PASC208",
+      "name": "克利夫兰"
+    },
+    {
+      "key": "IDS_PASC209",
+      "name": "西雅图"
+    },
+    {
+      "key": "IDS_PASC210",
+      "name": "伍斯特"
+    },
+    {
+      "key": "IDS_PASC503",
+      "name": "查尔斯顿"
+    },
+    {
+      "key": "IDS_PASC505",
+      "name": "Rattlehead"
+    },
+    {
+      "key": "IDS_PASC507",
+      "name": "印第安纳波利斯"
+    },
+    {
+      "key": "IDS_PASC508",
+      "name": "威奇塔"
+    },
+    {
+      "key": "IDS_PASC509",
+      "name": "瓦列霍"
+    },
+    {
+      "key": "IDS_PASC510",
+      "name": "阿拉斯加"
+    },
+    {
+      "key": "IDS_PASC518",
+      "name": "安克雷奇"
+    },
+    {
+      "key": "IDS_PASC519",
+      "name": "塔尔萨"
+    },
+    {
+      "key": "IDS_PASC528",
+      "name": "国会"
+    },
+    {
+      "key": "IDS_PASC538",
+      "name": "罗切斯特"
+    },
+    {
+      "key": "IDS_PASC548",
+      "name": "圣地亚哥"
+    },
+    {
+      "key": "IDS_PASC587",
+      "name": "亚特兰大 (黑)"
+    },
+    {
+      "key": "IDS_PASC597",
+      "name": "博伊西"
+    },
+    {
+      "key": "IDS_PASC599",
+      "name": "阿拉斯加 (黑)"
+    },
+    {
+      "key": "IDS_PASC610",
+      "name": "波多黎各"
+    },
+    {
+      "key": "IDS_PASC707",
+      "name": "弗林特"
+    },
+    {
+      "key": "IDS_PASC708",
+      "name": "布里奇波特"
+    },
+    {
+      "key": "IDS_PASC710",
+      "name": "塞勒姆"
+    },
+    {
+      "key": "IDS_PASC717",
+      "name": "火奴鲁鲁"
+    },
+    {
+      "key": "IDS_PASC718",
+      "name": "AL 蒙彼利埃"
+    },
+    {
+      "key": "IDS_PASC719",
+      "name": "剑桥"
+    },
+    {
+      "key": "IDS_PASC720",
+      "name": "夏威夷"
+    },
+    {
+      "key": "IDS_PASC728",
+      "name": "保卫者"
+    },
+    {
+      "key": "IDS_PASC729",
+      "name": "沃斯堡"
+    },
+    {
+      "key": "IDS_PASC802",
+      "name": "西马隆"
+    },
+    {
+      "key": "IDS_PASC803",
+      "name": "西马隆"
+    },
+    {
+      "key": "IDS_PASC804",
+      "name": "伊利湖"
+    },
+    {
+      "key": "IDS_PASC805",
+      "name": "伊利湖"
+    },
+    {
+      "key": "IDS_PASC810",
+      "name": "奥斯汀"
+    },
+    {
+      "key": "IDS_PASC891",
+      "name": "杰克逊维尔 +"
+    },
+    {
+      "key": "IDS_PASC909",
+      "name": "沃斯堡 (金)"
+    },
+    {
+      "key": "IDS_PASC910",
+      "name": "波多黎各 (黑)"
+    },
+    {
+      "key": "IDS_PASC920",
+      "name": "夏威夷 (金)"
+    },
+    {
+      "key": "IDS_PASC998",
+      "name": "[Cleveland]"
+    },
+    {
+      "key": "IDS_PASD002",
+      "name": "桑普森"
+    },
+    {
+      "key": "IDS_PASD005",
+      "name": "法拉格特"
+    },
+    {
+      "key": "IDS_PASD006",
+      "name": "马汉"
+    },
+    {
+      "key": "IDS_PASD008",
+      "name": "本森"
+    },
+    {
+      "key": "IDS_PASD013",
+      "name": "基林"
+    },
+    {
+      "key": "IDS_PASD014",
+      "name": "尼古拉斯"
+    },
+    {
+      "key": "IDS_PASD019",
+      "name": "克莱姆森"
+    },
+    {
+      "key": "IDS_PASD021",
+      "name": "弗莱彻"
+    },
+    {
+      "key": "IDS_PASD027",
+      "name": "维克斯"
+    },
+    {
+      "key": "IDS_PASD029",
+      "name": "西姆斯"
+    },
+    {
+      "key": "IDS_PASD037",
+      "name": "休斯"
+    },
+    {
+      "key": "IDS_PASD038",
+      "name": "奥斯本"
+    },
+    {
+      "key": "IDS_PASD039",
+      "name": "克里斯托弗"
+    },
+    {
+      "key": "IDS_PASD040",
+      "name": "布洛士"
+    },
+    {
+      "key": "IDS_PASD111",
+      "name": "约书亚·汉弗莱斯"
+    },
+    {
+      "key": "IDS_PASD502",
+      "name": "史密斯"
+    },
+    {
+      "key": "IDS_PASD505",
+      "name": "希尔"
+    },
+    {
+      "key": "IDS_PASD506",
+      "name": "莫纳根"
+    },
+    {
+      "key": "IDS_PASD508",
+      "name": "基德"
+    },
+    {
+      "key": "IDS_PASD509",
+      "name": "贝纳姆"
+    },
+    {
+      "key": "IDS_PASD510",
+      "name": "萨默斯"
+    },
+    {
+      "key": "IDS_PASD519",
+      "name": "哈尔福德"
+    },
+    {
+      "key": "IDS_PASD529",
+      "name": "布莱克 (黑)"
+    },
+    {
+      "key": "IDS_PASD597",
+      "name": "西姆斯 (黑)"
+    },
+    {
+      "key": "IDS_PASD610",
+      "name": "福里斯特·舍曼"
+    },
+    {
+      "key": "IDS_PASD704",
+      "name": "DD-214"
+    },
+    {
+      "key": "IDS_PASD709",
+      "name": "布莱克"
+    },
+    {
+      "key": "IDS_PASD710",
+      "name": "拉菲"
+    },
+    {
+      "key": "IDS_PASD719",
+      "name": "约翰斯顿"
+    },
+    {
+      "key": "IDS_PASD720",
+      "name": "赫尔"
+    },
+    {
+      "key": "IDS_PASD801",
+      "name": "桑普森"
+    },
+    {
+      "key": "IDS_PASD810",
+      "name": "基林P"
+    },
+    {
+      "key": "IDS_PASD819",
+      "name": "战斗约翰尼"
+    },
+    {
+      "key": "IDS_PASD891",
+      "name": "约书亚·汉弗莱斯 +"
+    },
+    {
+      "key": "IDS_PASD899",
+      "name": "弗兰克·弗莱德"
+    },
+    {
+      "key": "IDS_PASD913",
+      "name": "[基林]"
+    },
+    {
+      "key": "IDS_PASS106",
+      "name": "抹香鲸 (旧)"
+    },
+    {
+      "key": "IDS_PASS108",
+      "name": "鲑鱼 (旧)"
+    },
+    {
+      "key": "IDS_PASS110",
+      "name": "巴劳鱵 (旧)"
+    },
+    {
+      "key": "IDS_PASS206",
+      "name": "抹香鲸"
+    },
+    {
+      "key": "IDS_PASS208",
+      "name": "鲑鱼"
+    },
+    {
+      "key": "IDS_PASS210",
+      "name": "巴劳鱵"
+    },
+    {
+      "key": "IDS_PASS510",
+      "name": "小鲨鱼"
+    },
+    {
+      "key": "IDS_PASS710",
+      "name": "射水鱼"
+    },
+    {
+      "key": "IDS_PASS910",
+      "name": "巴劳鱵 2"
+    },
+    {
+      "key": "IDS_PASX001",
+      "name": "西马隆"
+    },
+    {
+      "key": "IDS_PASX003",
+      "name": "自由轮"
+    },
+    {
+      "key": "IDS_PASX005",
+      "name": "圣克莱尔"
+    },
+    {
+      "key": "IDS_PASX006",
+      "name": "西马隆"
+    },
+    {
+      "key": "IDS_PASX799",
+      "name": "独角鲸"
+    },
+    {
+      "key": "IDS_PASX815",
+      "name": "博格"
+    },
+    {
+      "key": "IDS_PASX904",
+      "name": "西马隆测试"
+    },
+    {
+      "key": "IDS_PBSA106",
+      "name": "暴怒"
+    },
+    {
+      "key": "IDS_PBSA108",
+      "name": "怨仇"
+    },
+    {
+      "key": "IDS_PBSA111",
+      "name": "老鹰"
+    },
+    {
+      "key": "IDS_PBSA204",
+      "name": "竞技神"
+    },
+    {
+      "key": "IDS_PBSA210",
+      "name": "大胆"
+    },
+    {
+      "key": "IDS_PBSA508",
+      "name": "不挠"
+    },
+    {
+      "key": "IDS_PBSA510",
+      "name": "马耳他"
+    },
+    {
+      "key": "IDS_PBSA518",
+      "name": "皇家方舟"
+    },
+    {
+      "key": "IDS_PBSA528",
+      "name": "巨像"
+    },
+    {
+      "key": "IDS_PBSA710",
+      "name": "海洋"
+    },
+    {
+      "key": "IDS_PBSA718",
+      "name": "忒修斯"
+    },
+    {
+      "key": "IDS_PBSA910",
+      "name": "[大胆]"
+    },
+    {
+      "key": "IDS_PBSB002",
+      "name": "厌战"
+    },
+    {
+      "key": "IDS_PBSB103",
+      "name": "柏勒罗丰"
+    },
+    {
+      "key": "IDS_PBSB104",
+      "name": "俄里翁"
+    },
+    {
+      "key": "IDS_PBSB105",
+      "name": "铁公爵"
+    },
+    {
+      "key": "IDS_PBSB106",
+      "name": "伊丽莎白女王"
+    },
+    {
+      "key": "IDS_PBSB107",
+      "name": "英王乔治五世"
+    },
+    {
+      "key": "IDS_PBSB108",
+      "name": "君主"
+    },
+    {
+      "key": "IDS_PBSB109",
+      "name": "狮级"
+    },
+    {
+      "key": "IDS_PBSB110",
+      "name": "征服者"
+    },
+    {
+      "key": "IDS_PBSB111",
+      "name": "蹂躏"
+    },
+    {
+      "key": "IDS_PBSB203",
+      "name": "不倦"
+    },
+    {
+      "key": "IDS_PBSB204",
+      "name": "玛丽王后"
+    },
+    {
+      "key": "IDS_PBSB205",
+      "name": "虎级"
+    },
+    {
+      "key": "IDS_PBSB206",
+      "name": "声望"
+    },
+    {
+      "key": "IDS_PBSB207",
+      "name": "鲁克"
+    },
+    {
+      "key": "IDS_PBSB208",
+      "name": "霍克"
+    },
+    {
+      "key": "IDS_PBSB209",
+      "name": "邓肯"
+    },
+    {
+      "key": "IDS_PBSB210",
+      "name": "圣文森特"
+    },
+    {
+      "key": "IDS_PBSB503",
+      "name": "无畏"
+    },
+    {
+      "key": "IDS_PBSB505",
+      "name": "阿金库尔"
+    },
+    {
+      "key": "IDS_PBSB507",
+      "name": "胡德"
+    },
+    {
+      "key": "IDS_PBSB508",
+      "name": "前卫"
+    },
+    {
+      "key": "IDS_PBSB509",
+      "name": "马尔博罗"
+    },
+    {
+      "key": "IDS_PBSB510",
+      "name": "雷神"
+    },
+    {
+      "key": "IDS_PBSB517",
+      "name": "纳尔逊"
+    },
+    {
+      "key": "IDS_PBSB526",
+      "name": "反击"
+    },
+    {
+      "key": "IDS_PBSB527",
+      "name": "约克公爵"
+    },
+    {
+      "key": "IDS_PBSB536",
+      "name": "反击 (黑)"
+    },
+    {
+      "key": "IDS_PBSB537",
+      "name": "科林伍德"
+    },
+    {
+      "key": "IDS_PBSB547",
+      "name": "声望 '44"
+    },
+    {
+      "key": "IDS_PBSB609",
+      "name": "绯红雷霆"
+    },
+    {
+      "key": "IDS_PBSB610",
+      "name": "无比"
+    },
+    {
+      "key": "IDS_PBSB708",
+      "name": "威尔士亲王"
+    },
+    {
+      "key": "IDS_PBSB717",
+      "name": "罗德尼"
+    },
+    {
+      "key": "IDS_PBSB727",
+      "name": "勃朗特公爵"
+    },
+    {
+      "key": "IDS_PBSB737",
+      "name": "君权"
+    },
+    {
+      "key": "IDS_PBSB747",
+      "name": "达努"
+    },
+    {
+      "key": "IDS_PBSB810",
+      "name": "坎伯兰"
+    },
+    {
+      "key": "IDS_PBSB909",
+      "name": "马尔博罗 (黑)"
+    },
+    {
+      "key": "IDS_PBSB910",
+      "name": "[征服者]"
+    },
+    {
+      "key": "IDS_PBSB911",
+      "name": "征服者"
+    },
+    {
+      "key": "IDS_PBSB920",
+      "name": "征服者 炫彩"
+    },
+    {
+      "key": "IDS_PBSB998",
+      "name": "圣劳伦斯"
+    },
+    {
+      "key": "IDS_PBSC020",
+      "name": "蒙茅斯"
+    },
+    {
+      "key": "IDS_PBSC101",
+      "name": "黑天鹅"
+    },
+    {
+      "key": "IDS_PBSC102",
+      "name": "韦茅斯"
+    },
+    {
+      "key": "IDS_PBSC103",
+      "name": "卡利登"
+    },
+    {
+      "key": "IDS_PBSC104",
+      "name": "达娜厄"
+    },
+    {
+      "key": "IDS_PBSC105",
+      "name": "翡翠"
+    },
+    {
+      "key": "IDS_PBSC106",
+      "name": "利安得"
+    },
+    {
+      "key": "IDS_PBSC107",
+      "name": "斐济"
+    },
+    {
+      "key": "IDS_PBSC108",
+      "name": "爱丁堡"
+    },
+    {
+      "key": "IDS_PBSC109",
+      "name": "涅普顿"
+    },
+    {
+      "key": "IDS_PBSC110",
+      "name": "米诺陶"
+    },
+    {
+      "key": "IDS_PBSC111",
+      "name": "埃德加"
+    },
+    {
+      "key": "IDS_PBSC205",
+      "name": "霍金斯"
+    },
+    {
+      "key": "IDS_PBSC206",
+      "name": "德文郡"
+    },
+    {
+      "key": "IDS_PBSC207",
+      "name": "萨里"
+    },
+    {
+      "key": "IDS_PBSC208",
+      "name": "阿尔伯马尔"
+    },
+    {
+      "key": "IDS_PBSC209",
+      "name": "德雷克"
+    },
+    {
+      "key": "IDS_PBSC210",
+      "name": "歌利亚"
+    },
+    {
+      "key": "IDS_PBSC505",
+      "name": "埃克塞特"
+    },
+    {
+      "key": "IDS_PBSC507",
+      "name": "贝尔法斯特"
+    },
+    {
+      "key": "IDS_PBSC508",
+      "name": "柴郡"
+    },
+    {
+      "key": "IDS_PBSC510",
+      "name": "普利茅斯"
+    },
+    {
+      "key": "IDS_PBSC516",
+      "name": "伦敦"
+    },
+    {
+      "key": "IDS_PBSC518",
+      "name": "虎 '59"
+    },
+    {
+      "key": "IDS_PBSC526",
+      "name": "黛朵"
+    },
+    {
+      "key": "IDS_PBSC528",
+      "name": "贝尔法斯特43"
+    },
+    {
+      "key": "IDS_PBSC538",
+      "name": "汉普郡"
+    },
+    {
+      "key": "IDS_PBSC548",
+      "name": "诺丁汉"
+    },
+    {
+      "key": "IDS_PBSC558",
+      "name": "AL 柴郡"
+    },
+    {
+      "key": "IDS_PBSC610",
+      "name": "直布罗陀"
+    },
+    {
+      "key": "IDS_PBSC707",
+      "name": "博因"
+    },
+    {
+      "key": "IDS_PBSC708",
+      "name": "思南"
+    },
+    {
+      "key": "IDS_PBSC716",
+      "name": "俄里翁 '44"
+    },
+    {
+      "key": "IDS_PBSC718",
+      "name": "厄恩"
+    },
+    {
+      "key": "IDS_PBSC719",
+      "name": "阿伯丁"
+    },
+    {
+      "key": "IDS_PBSC810",
+      "name": "防御"
+    },
+    {
+      "key": "IDS_PBSC888",
+      "name": "星际爱丁堡"
+    },
+    {
+      "key": "IDS_PBSC909",
+      "name": "诅咒之牙"
+    },
+    {
+      "key": "IDS_PBSC910",
+      "name": "独眼巨人"
+    },
+    {
+      "key": "IDS_PBSC920",
+      "name": "恐噬"
+    },
+    {
+      "key": "IDS_PBSD102",
+      "name": "美狄亚"
+    },
+    {
+      "key": "IDS_PBSD103",
+      "name": "瓦尔基里"
+    },
+    {
+      "key": "IDS_PBSD104",
+      "name": "清醒"
+    },
+    {
+      "key": "IDS_PBSD105",
+      "name": "阿卡司塔"
+    },
+    {
+      "key": "IDS_PBSD106",
+      "name": "伊卡洛斯"
+    },
+    {
+      "key": "IDS_PBSD107",
+      "name": "杰维斯"
+    },
+    {
+      "key": "IDS_PBSD108",
+      "name": "雷电"
+    },
+    {
+      "key": "IDS_PBSD109",
+      "name": "日德兰"
+    },
+    {
+      "key": "IDS_PBSD110",
+      "name": "果敢"
+    },
+    {
+      "key": "IDS_PBSD503",
+      "name": "坎贝尔敦"
+    },
+    {
+      "key": "IDS_PBSD506",
+      "name": "勇敢"
+    },
+    {
+      "key": "IDS_PBSD510",
+      "name": "德鲁伊"
+    },
+    {
+      "key": "IDS_PBSD517",
+      "name": "哥萨克"
+    },
+    {
+      "key": "IDS_PBSD519",
+      "name": "索姆河"
+    },
+    {
+      "key": "IDS_PBSD598",
+      "name": "哥萨克 (黑)"
+    },
+    {
+      "key": "IDS_PBSD605",
+      "name": "安东尼"
+    },
+    {
+      "key": "IDS_PBSD717",
+      "name": "朱庇特 '42"
+    },
+    {
+      "key": "IDS_PBSD718",
+      "name": "爱斯基摩"
+    },
+    {
+      "key": "IDS_PBSD719",
+      "name": "巴夫勒尔"
+    },
+    {
+      "key": "IDS_PBSS106",
+      "name": "温蒂尼"
+    },
+    {
+      "key": "IDS_PBSS108",
+      "name": "坚定"
+    },
+    {
+      "key": "IDS_PBSS110",
+      "name": "连枷"
+    },
+    {
+      "key": "IDS_PBSS508",
+      "name": "联盟"
+    },
+    {
+      "key": "IDS_PBSS710",
+      "name": "海豹"
+    },
+    {
+      "key": "IDS_PBSS910",
+      "name": "海豹人"
+    },
+    {
+      "key": "IDS_PCBC022",
+      "name": "XIV AK"
+    },
+    {
+      "key": "IDS_PCBC023",
+      "name": "XXVI AK"
+    },
+    {
+      "key": "IDS_PCVE004",
+      "name": "野蛮之战"
+    },
+    {
+      "key": "IDS_PCVE007",
+      "name": "非对称战斗"
+    },
+    {
+      "key": "IDS_PCVE009",
+      "name": "暮光狩猎"
+    },
+    {
+      "key": "IDS_PCVE011",
+      "name": "暮光狩猎"
+    },
+    {
+      "key": "IDS_PCVE012",
+      "name": "暮光狩猎"
+    },
+    {
+      "key": "IDS_PCVE013",
+      "name": "暮光狩猎"
+    },
+    {
+      "key": "IDS_PCVE016",
+      "name": "军备竞赛"
+    },
+    {
+      "key": "IDS_PCVE017",
+      "name": "护航战"
+    },
+    {
+      "key": "IDS_PCVE018",
+      "name": "暮光之战"
+    },
+    {
+      "key": "IDS_PCVE019",
+      "name": "澡盆大乱斗"
+    },
+    {
+      "key": "IDS_PCVE020",
+      "name": "非对称战斗"
+    },
+    {
+      "key": "IDS_PCVE021",
+      "name": "隐匿行动"
+    },
+    {
+      "key": "IDS_PCVE024",
+      "name": "护航战"
+    },
+    {
+      "key": "IDS_PCVE025",
+      "name": "飞艇竞赛"
+    },
+    {
+      "key": "IDS_PCVE027",
+      "name": "非对称战斗"
+    },
+    {
+      "key": "IDS_PCVE028",
+      "name": "皮纳塔狩猎"
+    },
+    {
+      "key": "IDS_PCVE030",
+      "name": "奥马哈海滩突袭"
+    },
+    {
+      "key": "IDS_PCVE032",
+      "name": "壁垒防御"
+    },
+    {
+      "key": "IDS_PCVE033",
+      "name": "犹他海滩"
+    },
+    {
+      "key": "IDS_PCVE034",
+      "name": "随机模式"
+    },
+    {
+      "key": "IDS_PCVE035",
+      "name": "博格入侵"
+    },
+    {
+      "key": "IDS_PCVE036",
+      "name": "瓦肯的还击"
+    },
+    {
+      "key": "IDS_PCVE037",
+      "name": "女王之怒"
+    },
+    {
+      "key": "IDS_PCVE038",
+      "name": "牢不可破的防线"
+    },
+    {
+      "key": "IDS_PCVE039",
+      "name": "危险之路"
+    },
+    {
+      "key": "IDS_PCVE040",
+      "name": "北极船团"
+    },
+    {
+      "key": "IDS_PCVE041",
+      "name": "午夜运输"
+    },
+    {
+      "key": "IDS_PCVE042",
+      "name": "大洋攻势"
+    },
+    {
+      "key": "IDS_PCVE043",
+      "name": "大战行动"
+    },
+    {
+      "key": "IDS_PCVE044",
+      "name": "战火重燃：2015"
+    },
+    {
+      "key": "IDS_PCVE045",
+      "name": "战火重燃：2017"
+    },
+    {
+      "key": "IDS_PCVE046",
+      "name": "战火重燃：2019"
+    },
+    {
+      "key": "IDS_PCVE047",
+      "name": "战火重燃：2020"
+    },
+    {
+      "key": "IDS_PCVE048",
+      "name": "战火重燃：2022"
+    },
+    {
+      "key": "IDS_PCVE049",
+      "name": "战火重燃"
+    },
+    {
+      "key": "IDS_PCVE050",
+      "name": "破碎时间线"
+    },
+    {
+      "key": "IDS_PCVE051",
+      "name": "裂隙卫士"
+    },
+    {
+      "key": "IDS_PCVE052",
+      "name": "时空裂隙"
+    },
+    {
+      "key": "IDS_PCVE053",
+      "name": "牢不可破的前线"
+    },
+    {
+      "key": "IDS_PCVE054",
+      "name": "失踪的考察队"
+    },
+    {
+      "key": "IDS_PCVE055",
+      "name": "疯狂征程"
+    },
+    {
+      "key": "IDS_PCVE056",
+      "name": "恐惧之源"
+    },
+    {
+      "key": "IDS_PCVE057",
+      "name": "终末先驱"
+    },
+    {
+      "key": "IDS_PCVE058",
+      "name": "深渊恐惧"
+    },
+    {
+      "key": "IDS_PCVO031",
+      "name": "特兰西瓦尼亚最后的航海"
+    },
+    {
+      "key": "IDS_PCVO035",
+      "name": "旗舰行动"
+    },
+    {
+      "key": "IDS_PFSA506",
+      "name": "贝阿恩"
+    },
+    {
+      "key": "IDS_PFSB103",
+      "name": "杜伦尼"
+    },
+    {
+      "key": "IDS_PFSB104",
+      "name": "孤拔"
+    },
+    {
+      "key": "IDS_PFSB105",
+      "name": "布列塔尼"
+    },
+    {
+      "key": "IDS_PFSB106",
+      "name": "诺曼底"
+    },
+    {
+      "key": "IDS_PFSB107",
+      "name": "里昂"
+    },
+    {
+      "key": "IDS_PFSB108",
+      "name": "黎塞留"
+    },
+    {
+      "key": "IDS_PFSB109",
+      "name": "阿尔萨斯"
+    },
+    {
+      "key": "IDS_PFSB110",
+      "name": "共和"
+    },
+    {
+      "key": "IDS_PFSB111",
+      "name": "祖国"
+    },
+    {
+      "key": "IDS_PFSB506",
+      "name": "敦刻尔克"
+    },
+    {
+      "key": "IDS_PFSB507",
+      "name": "斯特拉斯堡"
+    },
+    {
+      "key": "IDS_PFSB508",
+      "name": "加斯科涅"
+    },
+    {
+      "key": "IDS_PFSB510",
+      "name": "勃艮第"
+    },
+    {
+      "key": "IDS_PFSB518",
+      "name": "让·巴尔"
+    },
+    {
+      "key": "IDS_PFSB528",
+      "name": "香槟"
+    },
+    {
+      "key": "IDS_PFSB538",
+      "name": "佛兰德"
+    },
+    {
+      "key": "IDS_PFSB548",
+      "name": "皮卡第"
+    },
+    {
+      "key": "IDS_PFSB596",
+      "name": "敦刻尔克 (黑)"
+    },
+    {
+      "key": "IDS_PFSB599",
+      "name": "让·巴尔 (黑)"
+    },
+    {
+      "key": "IDS_PFSB709",
+      "name": "鲁西永"
+    },
+    {
+      "key": "IDS_PFSB898",
+      "name": "[黎塞留]"
+    },
+    {
+      "key": "IDS_PFSB908",
+      "name": "AL 黎塞留"
+    },
+    {
+      "key": "IDS_PFSB909",
+      "name": "暗黑流浪者"
+    },
+    {
+      "key": "IDS_PFSB918",
+      "name": "佛兰德 (黑)"
+    },
+    {
+      "key": "IDS_PFSC101",
+      "name": "布甘维尔"
+    },
+    {
+      "key": "IDS_PFSC102",
+      "name": "尤里安"
+    },
+    {
+      "key": "IDS_PFSC103",
+      "name": "弗利昂"
+    },
+    {
+      "key": "IDS_PFSC104",
+      "name": "迪盖·特鲁安"
+    },
+    {
+      "key": "IDS_PFSC105",
+      "name": "白劳易"
+    },
+    {
+      "key": "IDS_PFSC106",
+      "name": "拉·加利索尼埃"
+    },
+    {
+      "key": "IDS_PFSC107",
+      "name": "阿尔及利亚"
+    },
+    {
+      "key": "IDS_PFSC108",
+      "name": "查理·马特"
+    },
+    {
+      "key": "IDS_PFSC109",
+      "name": "路易九世"
+    },
+    {
+      "key": "IDS_PFSC110",
+      "name": "亨利四世"
+    },
+    {
+      "key": "IDS_PFSC111",
+      "name": "孔代"
+    },
+    {
+      "key": "IDS_PFSC208",
+      "name": "瑟堡"
+    },
+    {
+      "key": "IDS_PFSC209",
+      "name": "布雷斯特"
+    },
+    {
+      "key": "IDS_PFSC210",
+      "name": "马赛"
+    },
+    {
+      "key": "IDS_PFSC506",
+      "name": "德·格拉斯"
+    },
+    {
+      "key": "IDS_PFSC507",
+      "name": "土伦"
+    },
+    {
+      "key": "IDS_PFSC508",
+      "name": "贝亚德"
+    },
+    {
+      "key": "IDS_PFSC509",
+      "name": "卡诺"
+    },
+    {
+      "key": "IDS_PFSC510",
+      "name": "科尔贝尔"
+    },
+    {
+      "key": "IDS_PFSC516",
+      "name": "杜布雷"
+    },
+    {
+      "key": "IDS_PFSC518",
+      "name": "让·巴尔"
+    },
+    {
+      "key": "IDS_PFSC708",
+      "name": "梅斯"
+    },
+    {
+      "key": "IDS_PFSC710",
+      "name": "布伦努斯"
+    },
+    {
+      "key": "IDS_PFSC716",
+      "name": "蒙卡尔姆"
+    },
+    {
+      "key": "IDS_PFSC719",
+      "name": "勒阿弗尔"
+    },
+    {
+      "key": "IDS_PFSC720",
+      "name": "拉图什-特雷维尔"
+    },
+    {
+      "key": "IDS_PFSC730",
+      "name": "拉蒂格上将"
+    },
+    {
+      "key": "IDS_PFSC810",
+      "name": "布伦努斯"
+    },
+    {
+      "key": "IDS_PFSC819",
+      "name": "BA 乌塔那匹兹姆"
+    },
+    {
+      "key": "IDS_PFSC896",
+      "name": "[拉·加利索尼埃]"
+    },
+    {
+      "key": "IDS_PFSD010",
+      "name": "卡萨尔"
+    },
+    {
+      "key": "IDS_PFSD015",
+      "name": "机敏"
+    },
+    {
+      "key": "IDS_PFSD016",
+      "name": "杜沙福"
+    },
+    {
+      "key": "IDS_PFSD017",
+      "name": "大胆"
+    },
+    {
+      "key": "IDS_PFSD018",
+      "name": "冒险家"
+    },
+    {
+      "key": "IDS_PFSD019",
+      "name": "暴风雨"
+    },
+    {
+      "key": "IDS_PFSD102",
+      "name": "加博尔德海军少尉"
+    },
+    {
+      "key": "IDS_PFSD103",
+      "name": "燧发枪兵"
+    },
+    {
+      "key": "IDS_PFSD104",
+      "name": "狂风"
+    },
+    {
+      "key": "IDS_PFSD105",
+      "name": "美洲豹"
+    },
+    {
+      "key": "IDS_PFSD106",
+      "name": "猎豹"
+    },
+    {
+      "key": "IDS_PFSD107",
+      "name": "沃克兰"
+    },
+    {
+      "key": "IDS_PFSD108",
+      "name": "空想"
+    },
+    {
+      "key": "IDS_PFSD109",
+      "name": "莫加多尔"
+    },
+    {
+      "key": "IDS_PFSD110",
+      "name": "克莱贝尔"
+    },
+    {
+      "key": "IDS_PFSD210",
+      "name": "玛索"
+    },
+    {
+      "key": "IDS_PFSD504",
+      "name": "热风"
+    },
+    {
+      "key": "IDS_PFSD506",
+      "name": "鹰"
+    },
+    {
+      "key": "IDS_PFSD508",
+      "name": "可怖"
+    },
+    {
+      "key": "IDS_PFSD605",
+      "name": "旋风"
+    },
+    {
+      "key": "IDS_PFSD710",
+      "name": "雷诺堡"
+    },
+    {
+      "key": "IDS_PFSD718",
+      "name": "奥什"
+    },
+    {
+      "key": "IDS_PFSD808",
+      "name": "无礼"
+    },
+    {
+      "key": "IDS_PFSD810",
+      "name": "克莱贝尔 炫彩"
+    },
+    {
+      "key": "IDS_PFSD820",
+      "name": "克莱贝尔TE"
+    },
+    {
+      "key": "IDS_PFSD895",
+      "name": "风"
+    },
+    {
+      "key": "IDS_PFSS710",
+      "name": "絮库夫"
+    },
+    {
+      "key": "IDS_PGSA104",
+      "name": "莱茵河"
+    },
+    {
+      "key": "IDS_PGSA106",
+      "name": "威悉河"
+    },
+    {
+      "key": "IDS_PGSA108",
+      "name": "A.帕塞瓦尔"
+    },
+    {
+      "key": "IDS_PGSA110",
+      "name": "M·里希特霍芬"
+    },
+    {
+      "key": "IDS_PGSA111",
+      "name": "奥斯瓦尔德·伯尔克"
+    },
+    {
+      "key": "IDS_PGSA506",
+      "name": "埃里希·勒文哈尔特"
+    },
+    {
+      "key": "IDS_PGSA508",
+      "name": "齐柏林伯爵"
+    },
+    {
+      "key": "IDS_PGSA510",
+      "name": "沃纳·沃斯"
+    },
+    {
+      "key": "IDS_PGSA518",
+      "name": "齐柏林伯爵"
+    },
+    {
+      "key": "IDS_PGSA598",
+      "name": "齐柏林伯爵 (黑)"
+    },
+    {
+      "key": "IDS_PGSA610",
+      "name": "马克斯·殷麦曼"
+    },
+    {
+      "key": "IDS_PGSA910",
+      "name": "彩男爵"
+    },
+    {
+      "key": "IDS_PGSA990",
+      "name": "奥托·李林塔尔"
+    },
+    {
+      "key": "IDS_PGSB001",
+      "name": "俾斯麦"
+    },
+    {
+      "key": "IDS_PGSB002",
+      "name": "提尔皮茨"
+    },
+    {
+      "key": "IDS_PGSB103",
+      "name": "拿骚"
+    },
+    {
+      "key": "IDS_PGSB104",
+      "name": "凯撒"
+    },
+    {
+      "key": "IDS_PGSB105",
+      "name": "国王"
+    },
+    {
+      "key": "IDS_PGSB106",
+      "name": "巴伐利亚"
+    },
+    {
+      "key": "IDS_PGSB107",
+      "name": "格奈森瑙"
+    },
+    {
+      "key": "IDS_PGSB108",
+      "name": "俾斯麦"
+    },
+    {
+      "key": "IDS_PGSB109",
+      "name": "腓特烈大帝"
+    },
+    {
+      "key": "IDS_PGSB110",
+      "name": "大选帝侯"
+    },
+    {
+      "key": "IDS_PGSB111",
+      "name": "汉诺威"
+    },
+    {
+      "key": "IDS_PGSB203",
+      "name": "冯·德·坦恩"
+    },
+    {
+      "key": "IDS_PGSB204",
+      "name": "毛奇"
+    },
+    {
+      "key": "IDS_PGSB205",
+      "name": "德芙林格"
+    },
+    {
+      "key": "IDS_PGSB206",
+      "name": "马肯森"
+    },
+    {
+      "key": "IDS_PGSB207",
+      "name": "海因里希亲王"
+    },
+    {
+      "key": "IDS_PGSB208",
+      "name": "齐藤"
+    },
+    {
+      "key": "IDS_PGSB209",
+      "name": "鲁普雷希特王子"
+    },
+    {
+      "key": "IDS_PGSB210",
+      "name": "施里芬"
+    },
+    {
+      "key": "IDS_PGSB310",
+      "name": "普鲁士"
+    },
+    {
+      "key": "IDS_PGSB503",
+      "name": "阿尔伯特国王"
+    },
+    {
+      "key": "IDS_PGSB506",
+      "name": "艾特尔·弗里德里希王子"
+    },
+    {
+      "key": "IDS_PGSB507",
+      "name": "沙恩霍斯特"
+    },
+    {
+      "key": "IDS_PGSB508",
+      "name": "奥丁"
+    },
+    {
+      "key": "IDS_PGSB509",
+      "name": "波美拉尼亚"
+    },
+    {
+      "key": "IDS_PGSB517",
+      "name": "AL 海因里希亲王"
+    },
+    {
+      "key": "IDS_PGSB518",
+      "name": "勃兰登堡"
+    },
+    {
+      "key": "IDS_PGSB528",
+      "name": "安哈尔特"
+    },
+    {
+      "key": "IDS_PGSB538",
+      "name": "勃兰登堡 (黑)"
+    },
+    {
+      "key": "IDS_PGSB597",
+      "name": "沙恩霍斯特 (黑)"
+    },
+    {
+      "key": "IDS_PGSB598",
+      "name": "提尔皮茨 (黑)"
+    },
+    {
+      "key": "IDS_PGSB599",
+      "name": "波美拉尼亚 (黑)"
+    },
+    {
+      "key": "IDS_PGSB610",
+      "name": "梅克伦堡"
+    },
+    {
+      "key": "IDS_PGSB708",
+      "name": "俾斯麦 '41"
+    },
+    {
+      "key": "IDS_PGSB717",
+      "name": "沙恩霍斯特 '43"
+    },
+    {
+      "key": "IDS_PGSB719",
+      "name": "腓特烈·卡尔"
+    },
+    {
+      "key": "IDS_PGSB818",
+      "name": "BA 提尔皮茨"
+    },
+    {
+      "key": "IDS_PGSB828",
+      "name": "奥丁TE"
+    },
+    {
+      "key": "IDS_PGSB898",
+      "name": "AL 俾斯麦"
+    },
+    {
+      "key": "IDS_PGSB908",
+      "name": "狂人"
+    },
+    {
+      "key": "IDS_PGSB910",
+      "name": "[大选帝侯]"
+    },
+    {
+      "key": "IDS_PGSB918",
+      "name": "海啸"
+    },
+    {
+      "key": "IDS_PGSB920",
+      "name": "施里芬"
+    },
+    {
+      "key": "IDS_PGSB928",
+      "name": "铁血宰相"
+    },
+    {
+      "key": "IDS_PGSB930",
+      "name": "泥头车"
+    },
+    {
+      "key": "IDS_PGSB989",
+      "name": "西吉斯蒙德王子"
+    },
+    {
+      "key": "IDS_PGSB999",
+      "name": "汉诺威"
+    },
+    {
+      "key": "IDS_PGSC001",
+      "name": "鼬"
+    },
+    {
+      "key": "IDS_PGSC002",
+      "name": "德累斯顿"
+    },
+    {
+      "key": "IDS_PGSC010",
+      "name": "阿达尔贝特王子"
+    },
+    {
+      "key": "IDS_PGSC016",
+      "name": "德意志"
+    },
+    {
+      "key": "IDS_PGSC017",
+      "name": "舍尔海军上将"
+    },
+    {
+      "key": "IDS_PGSC018",
+      "name": "克尼塞伯克"
+    },
+    {
+      "key": "IDS_PGSC019",
+      "name": "曼陀菲尔"
+    },
+    {
+      "key": "IDS_PGSC103",
+      "name": "科尔贝格"
+    },
+    {
+      "key": "IDS_PGSC104",
+      "name": "卡尔斯鲁厄"
+    },
+    {
+      "key": "IDS_PGSC105",
+      "name": "柯尼斯堡"
+    },
+    {
+      "key": "IDS_PGSC106",
+      "name": "纽伦堡"
+    },
+    {
+      "key": "IDS_PGSC107",
+      "name": "约克"
+    },
+    {
+      "key": "IDS_PGSC108",
+      "name": "希佩尔海军上将"
+    },
+    {
+      "key": "IDS_PGSC109",
+      "name": "罗恩"
+    },
+    {
+      "key": "IDS_PGSC110",
+      "name": "兴登堡"
+    },
+    {
+      "key": "IDS_PGSC111",
+      "name": "克劳塞维茨"
+    },
+    {
+      "key": "IDS_PGSC502",
+      "name": "埃姆登"
+    },
+    {
+      "key": "IDS_PGSC506",
+      "name": "施佩伯爵"
+    },
+    {
+      "key": "IDS_PGSC507",
+      "name": "慕尼黑"
+    },
+    {
+      "key": "IDS_PGSC508",
+      "name": "欧根亲王"
+    },
+    {
+      "key": "IDS_PGSC509",
+      "name": "齐格飞"
+    },
+    {
+      "key": "IDS_PGSC516",
+      "name": "莱比锡"
+    },
+    {
+      "key": "IDS_PGSC517",
+      "name": "魏玛"
+    },
+    {
+      "key": "IDS_PGSC518",
+      "name": "美因茨"
+    },
+    {
+      "key": "IDS_PGSC519",
+      "name": "埃吉尔"
+    },
+    {
+      "key": "IDS_PGSC528",
+      "name": "席尔"
+    },
+    {
+      "key": "IDS_PGSC529",
+      "name": "施罗德"
+    },
+    {
+      "key": "IDS_PGSC598",
+      "name": "美因茨 （黑）"
+    },
+    {
+      "key": "IDS_PGSC706",
+      "name": "HSF施佩伯爵"
+    },
+    {
+      "key": "IDS_PGSC710",
+      "name": "希尔德布兰德"
+    },
+    {
+      "key": "IDS_PGSC717",
+      "name": "纽伦堡 '44"
+    },
+    {
+      "key": "IDS_PGSC718",
+      "name": "多恩十字"
+    },
+    {
+      "key": "IDS_PGSC720",
+      "name": "不来梅"
+    },
+    {
+      "key": "IDS_PGSC728",
+      "name": "威斯巴登"
+    },
+    {
+      "key": "IDS_PGSC729",
+      "name": "布吕歇尔"
+    },
+    {
+      "key": "IDS_PGSC809",
+      "name": "罗恩 炫彩"
+    },
+    {
+      "key": "IDS_PGSC817",
+      "name": "慕尼黑 (黑)"
+    },
+    {
+      "key": "IDS_PGSC890",
+      "name": "AL 兴登堡"
+    },
+    {
+      "key": "IDS_PGSC891",
+      "name": "克劳塞维茨 +"
+    },
+    {
+      "key": "IDS_PGSC899",
+      "name": "AL 埃吉尔"
+    },
+    {
+      "key": "IDS_PGSC908",
+      "name": "席尔 (黑)"
+    },
+    {
+      "key": "IDS_PGSC910",
+      "name": "[兴登堡]"
+    },
+    {
+      "key": "IDS_PGSC920",
+      "name": "不来梅 (金)"
+    },
+    {
+      "key": "IDS_PGSC996",
+      "name": "莱茵哈特"
+    },
+    {
+      "key": "IDS_PGSD102",
+      "name": "V-25"
+    },
+    {
+      "key": "IDS_PGSD103",
+      "name": "G-101"
+    },
+    {
+      "key": "IDS_PGSD104",
+      "name": "V-170"
+    },
+    {
+      "key": "IDS_PGSD105",
+      "name": "T-22"
+    },
+    {
+      "key": "IDS_PGSD106",
+      "name": "恩斯特·盖德"
+    },
+    {
+      "key": "IDS_PGSD107",
+      "name": "莱伯勒希特·马斯"
+    },
+    {
+      "key": "IDS_PGSD108",
+      "name": "Z-23"
+    },
+    {
+      "key": "IDS_PGSD109",
+      "name": "Z-46"
+    },
+    {
+      "key": "IDS_PGSD110",
+      "name": "Z-52"
+    },
+    {
+      "key": "IDS_PGSD111",
+      "name": "Z-57"
+    },
+    {
+      "key": "IDS_PGSD207",
+      "name": "Z-31"
+    },
+    {
+      "key": "IDS_PGSD208",
+      "name": "G. J. 梅克尔"
+    },
+    {
+      "key": "IDS_PGSD209",
+      "name": "F. 舒尔茨"
+    },
+    {
+      "key": "IDS_PGSD210",
+      "name": "埃尔宾"
+    },
+    {
+      "key": "IDS_PGSD506",
+      "name": "T-61"
+    },
+    {
+      "key": "IDS_PGSD508",
+      "name": "Z-39"
+    },
+    {
+      "key": "IDS_PGSD516",
+      "name": "K. 勋伯格"
+    },
+    {
+      "key": "IDS_PGSD518",
+      "name": "Z-35"
+    },
+    {
+      "key": "IDS_PGSD519",
+      "name": "Z-44"
+    },
+    {
+      "key": "IDS_PGSD529",
+      "name": "ZF-6"
+    },
+    {
+      "key": "IDS_PGSD610",
+      "name": "Z-42"
+    },
+    {
+      "key": "IDS_PGSD707",
+      "name": "Z-32"
+    },
+    {
+      "key": "IDS_PGSD709",
+      "name": "ZF-6 (金)"
+    },
+    {
+      "key": "IDS_PGSD710",
+      "name": "格奥尔格·霍夫曼"
+    },
+    {
+      "key": "IDS_PGSD717",
+      "name": "Z-33"
+    },
+    {
+      "key": "IDS_PGSD719",
+      "name": "ZH-1"
+    },
+    {
+      "key": "IDS_PGSD720",
+      "name": "格奥尔格·霍夫曼 (金)"
+    },
+    {
+      "key": "IDS_PGSD727",
+      "name": "Z-34"
+    },
+    {
+      "key": "IDS_PGSD737",
+      "name": "Z-38"
+    },
+    {
+      "key": "IDS_PGSD910",
+      "name": "东方"
+    },
+    {
+      "key": "IDS_PGSD990",
+      "name": "吕贝克"
+    },
+    {
+      "key": "IDS_PGSS106",
+      "name": "U-69 (旧)"
+    },
+    {
+      "key": "IDS_PGSS108",
+      "name": "U-190 (旧)"
+    },
+    {
+      "key": "IDS_PGSS110",
+      "name": "U-2501 (旧)"
+    },
+    {
+      "key": "IDS_PGSS206",
+      "name": "U-69"
+    },
+    {
+      "key": "IDS_PGSS208",
+      "name": "U-190"
+    },
+    {
+      "key": "IDS_PGSS210",
+      "name": "U-2501"
+    },
+    {
+      "key": "IDS_PGSS510",
+      "name": "U-4501"
+    },
+    {
+      "key": "IDS_PGSX799",
+      "name": "U-96"
+    },
+    {
+      "key": "IDS_PHSB010",
+      "name": "海神"
+    },
+    {
+      "key": "IDS_PHSB016",
+      "name": "大乞丐"
+    },
+    {
+      "key": "IDS_PHSB017",
+      "name": "埃格蒙特伯爵"
+    },
+    {
+      "key": "IDS_PHSB018",
+      "name": "毛里茨亲王"
+    },
+    {
+      "key": "IDS_PHSB019",
+      "name": "独角兽"
+    },
+    {
+      "key": "IDS_PHSB710",
+      "name": "威廉一世"
+    },
+    {
+      "key": "IDS_PHSC010",
+      "name": "乌得勒支"
+    },
+    {
+      "key": "IDS_PHSC018",
+      "name": "贾斯维尔德"
+    },
+    {
+      "key": "IDS_PHSC019",
+      "name": "门诺·范·库霍恩"
+    },
+    {
+      "key": "IDS_PHSC101",
+      "name": "范·金斯伯根"
+    },
+    {
+      "key": "IDS_PHSC102",
+      "name": "海尔德兰"
+    },
+    {
+      "key": "IDS_PHSC103",
+      "name": "爪哇"
+    },
+    {
+      "key": "IDS_PHSC104",
+      "name": "德·鲁伊特"
+    },
+    {
+      "key": "IDS_PHSC105",
+      "name": "西里伯斯"
+    },
+    {
+      "key": "IDS_PHSC106",
+      "name": "凯敦"
+    },
+    {
+      "key": "IDS_PHSC107",
+      "name": "团结"
+    },
+    {
+      "key": "IDS_PHSC108",
+      "name": "哈勒姆"
+    },
+    {
+      "key": "IDS_PHSC109",
+      "name": "约翰·德·威特"
+    },
+    {
+      "key": "IDS_PHSC110",
+      "name": "金狮"
+    },
+    {
+      "key": "IDS_PHSC508",
+      "name": "七省"
+    },
+    {
+      "key": "IDS_PHSC509",
+      "name": "范·斯佩克"
+    },
+    {
+      "key": "IDS_PHSC708",
+      "name": "自由"
+    },
+    {
+      "key": "IDS_PHSC710",
+      "name": "奥兰治亲王"
+    },
+    {
+      "key": "IDS_PHSC720",
+      "name": "奥兰治亲王 (金)"
+    },
+    {
+      "key": "IDS_PHSC730",
+      "name": "同盟"
+    },
+    {
+      "key": "IDS_PHSC988",
+      "name": "海军上将"
+    },
+    {
+      "key": "IDS_PHSC990",
+      "name": "自由"
+    },
+    {
+      "key": "IDS_PHSC998",
+      "name": "斯塔滕兰"
+    },
+    {
+      "key": "IDS_PHSD509",
+      "name": "格罗宁根"
+    },
+    {
+      "key": "IDS_PHSD610",
+      "name": "特隆普"
+    },
+    {
+      "key": "IDS_PHSD708",
+      "name": "菲利普·范·阿尔蒙德"
+    },
+    {
+      "key": "IDS_PHSS710",
+      "name": "金枪鱼"
+    },
+    {
+      "key": "IDS_PISA508",
+      "name": "天鹰"
+    },
+    {
+      "key": "IDS_PISB011",
+      "name": "沉舰者"
+    },
+    {
+      "key": "IDS_PISB104",
+      "name": "阿利吉耶里"
+    },
+    {
+      "key": "IDS_PISB105",
+      "name": "加富尔伯爵"
+    },
+    {
+      "key": "IDS_PISB106",
+      "name": "安德烈亚·多里亚"
+    },
+    {
+      "key": "IDS_PISB107",
+      "name": "弗朗切斯科·卡拉乔洛"
+    },
+    {
+      "key": "IDS_PISB108",
+      "name": "维托里奥·维内托"
+    },
+    {
+      "key": "IDS_PISB109",
+      "name": "勒班陀"
+    },
+    {
+      "key": "IDS_PISB110",
+      "name": "克里斯托弗·哥伦布"
+    },
+    {
+      "key": "IDS_PISB505",
+      "name": "朱利奥·恺撒"
+    },
+    {
+      "key": "IDS_PISB508",
+      "name": "罗马"
+    },
+    {
+      "key": "IDS_PISB509",
+      "name": "马可·波罗"
+    },
+    {
+      "key": "IDS_PISB510",
+      "name": "鲁杰罗·迪·劳里亚"
+    },
+    {
+      "key": "IDS_PISB519",
+      "name": "朱塞佩·威尔第"
+    },
+    {
+      "key": "IDS_PISB708",
+      "name": "AL 利托里奥"
+    },
+    {
+      "key": "IDS_PISB709",
+      "name": "前百夫长"
+    },
+    {
+      "key": "IDS_PISB710",
+      "name": "西西里"
+    },
+    {
+      "key": "IDS_PISB718",
+      "name": "马尔康托尼奥·科隆纳"
+    },
+    {
+      "key": "IDS_PISB719",
+      "name": "后百夫长"
+    },
+    {
+      "key": "IDS_PISB720",
+      "name": "绿伯爵"
+    },
+    {
+      "key": "IDS_PISB805",
+      "name": "尤尼乌斯·布鲁图斯"
+    },
+    {
+      "key": "IDS_PISB810",
+      "name": "黑色风暴"
+    },
+    {
+      "key": "IDS_PISB818",
+      "name": "BA 比纳"
+    },
+    {
+      "key": "IDS_PISB908",
+      "name": "尼禄"
+    },
+    {
+      "key": "IDS_PISB909",
+      "name": "AL 马可·波罗"
+    },
+    {
+      "key": "IDS_PISB990",
+      "name": "亚美利哥·韦斯普奇"
+    },
+    {
+      "key": "IDS_PISC101",
+      "name": "厄立特里亚"
+    },
+    {
+      "key": "IDS_PISC102",
+      "name": "尼诺·比克肖"
+    },
+    {
+      "key": "IDS_PISC103",
+      "name": "塔兰托"
+    },
+    {
+      "key": "IDS_PISC104",
+      "name": "朱桑诺"
+    },
+    {
+      "key": "IDS_PISC105",
+      "name": "蒙泰库科利"
+    },
+    {
+      "key": "IDS_PISC106",
+      "name": "特伦托"
+    },
+    {
+      "key": "IDS_PISC107",
+      "name": "扎拉"
+    },
+    {
+      "key": "IDS_PISC108",
+      "name": "阿马尔菲"
+    },
+    {
+      "key": "IDS_PISC109",
+      "name": "布林迪西"
+    },
+    {
+      "key": "IDS_PISC110",
+      "name": "威尼斯"
+    },
+    {
+      "key": "IDS_PISC111",
+      "name": "皮埃蒙特"
+    },
+    {
+      "key": "IDS_PISC505",
+      "name": "热那亚"
+    },
+    {
+      "key": "IDS_PISC506",
+      "name": "奥斯塔公爵"
+    },
+    {
+      "key": "IDS_PISC507",
+      "name": "阿布鲁齐"
+    },
+    {
+      "key": "IDS_PISC510",
+      "name": "那不勒斯"
+    },
+    {
+      "key": "IDS_PISC517",
+      "name": "F. 费鲁奇奥"
+    },
+    {
+      "key": "IDS_PISC519",
+      "name": "米开朗基罗"
+    },
+    {
+      "key": "IDS_PISC590",
+      "name": "那不勒斯 （黑）"
+    },
+    {
+      "key": "IDS_PISC607",
+      "name": "戈里齐亚"
+    },
+    {
+      "key": "IDS_PISC707",
+      "name": "百夫长副手"
+    },
+    {
+      "key": "IDS_PISC710",
+      "name": "瓦雷泽"
+    },
+    {
+      "key": "IDS_PISC717",
+      "name": "阜姆"
+    },
+    {
+      "key": "IDS_PISC719",
+      "name": "费兰特·贡扎加"
+    },
+    {
+      "key": "IDS_PISC729",
+      "name": "墨西拿"
+    },
+    {
+      "key": "IDS_PISC739",
+      "name": "拉斯佩齐亚"
+    },
+    {
+      "key": "IDS_PISC897",
+      "name": "AL 戈里齐亚"
+    },
+    {
+      "key": "IDS_PISC908",
+      "name": "幻影"
+    },
+    {
+      "key": "IDS_PISC990",
+      "name": "拉韦纳"
+    },
+    {
+      "key": "IDS_PISD102",
+      "name": "库尔塔托内"
+    },
+    {
+      "key": "IDS_PISD103",
+      "name": "纳萨里奥·萨乌罗"
+    },
+    {
+      "key": "IDS_PISD104",
+      "name": "旋风"
+    },
+    {
+      "key": "IDS_PISD105",
+      "name": "西北风"
+    },
+    {
+      "key": "IDS_PISD106",
+      "name": "飞行员"
+    },
+    {
+      "key": "IDS_PISD107",
+      "name": "卢卡·塔里戈"
+    },
+    {
+      "key": "IDS_PISD108",
+      "name": "维托里奥·库尼贝尔蒂"
+    },
+    {
+      "key": "IDS_PISD109",
+      "name": "亚得里亚海"
+    },
+    {
+      "key": "IDS_PISD110",
+      "name": "阿蒂利奥·莱戈洛"
+    },
+    {
+      "key": "IDS_PISD506",
+      "name": "狮子"
+    },
+    {
+      "key": "IDS_PISD507",
+      "name": "FR25"
+    },
+    {
+      "key": "IDS_PISD509",
+      "name": "保罗·埃米利奥"
+    },
+    {
+      "key": "IDS_PISD710",
+      "name": "阿尔贝科·达·巴比亚诺"
+    },
+    {
+      "key": "IDS_PISS106",
+      "name": "海豹"
+    },
+    {
+      "key": "IDS_PISS108",
+      "name": "皮耶特罗·米卡"
+    },
+    {
+      "key": "IDS_PISS110",
+      "name": "皮耶特罗·卡尔维"
+    },
+    {
+      "key": "IDS_PJAS901",
+      "name": "Mitsubishi F1M2-K"
+    },
+    {
+      "key": "IDS_PJSA002",
+      "name": "凤"
+    },
+    {
+      "key": "IDS_PJSA006",
+      "name": "鹞"
+    },
+    {
+      "key": "IDS_PJSA009",
+      "name": "枭"
+    },
+    {
+      "key": "IDS_PJSA011",
+      "name": "龙"
+    },
+    {
+      "key": "IDS_PJSA012",
+      "name": "鹬（旧）"
+    },
+    {
+      "key": "IDS_PJSA015",
+      "name": "鹩"
+    },
+    {
+      "key": "IDS_PJSA017",
+      "name": "鹫"
+    },
+    {
+      "key": "IDS_PJSA104",
+      "name": "凤"
+    },
+    {
+      "key": "IDS_PJSA106",
+      "name": "枭"
+    },
+    {
+      "key": "IDS_PJSA108",
+      "name": "鹬"
+    },
+    {
+      "key": "IDS_PJSA110",
+      "name": "鹫"
+    },
+    {
+      "key": "IDS_PJSA111",
+      "name": "鹮"
+    },
+    {
+      "key": "IDS_PJSA507",
+      "name": "鸾"
+    },
+    {
+      "key": "IDS_PJSA518",
+      "name": "鸾"
+    },
+    {
+      "key": "IDS_PJSA598",
+      "name": "鸾 (黑)"
+    },
+    {
+      "key": "IDS_PJSA710",
+      "name": "鹗"
+    },
+    {
+      "key": "IDS_PJSA718",
+      "name": "凰"
+    },
+    {
+      "key": "IDS_PJSA908",
+      "name": "鹳"
+    },
+    {
+      "key": "IDS_PJSA910",
+      "name": "鹩"
+    },
+    {
+      "key": "IDS_PJSA917",
+      "name": "[鹫]"
+    },
+    {
+      "key": "IDS_PJSA920",
+      "name": "AL 鹗"
+    },
+    {
+      "key": "IDS_PJSB001",
+      "name": "鲑"
+    },
+    {
+      "key": "IDS_PJSB003",
+      "name": "鲛"
+    },
+    {
+      "key": "IDS_PJSB006",
+      "name": "魟"
+    },
+    {
+      "key": "IDS_PJSB007",
+      "name": "鲤"
+    },
+    {
+      "key": "IDS_PJSB008",
+      "name": "鳗"
+    },
+    {
+      "key": "IDS_PJSB010",
+      "name": "鲨"
+    },
+    {
+      "key": "IDS_PJSB011",
+      "name": "鲐"
+    },
+    {
+      "key": "IDS_PJSB013",
+      "name": "鳐"
+    },
+    {
+      "key": "IDS_PJSB018",
+      "name": "鲸"
+    },
+    {
+      "key": "IDS_PJSB021",
+      "name": "鲟"
+    },
+    {
+      "key": "IDS_PJSB111",
+      "name": "鹏"
+    },
+    {
+      "key": "IDS_PJSB208",
+      "name": "鲶"
+    },
+    {
+      "key": "IDS_PJSB209",
+      "name": "鳢"
+    },
+    {
+      "key": "IDS_PJSB210",
+      "name": "鳣"
+    },
+    {
+      "key": "IDS_PJSB506",
+      "name": "鲭"
+    },
+    {
+      "key": "IDS_PJSB507",
+      "name": "鲔"
+    },
+    {
+      "key": "IDS_PJSB508",
+      "name": "鲣"
+    },
+    {
+      "key": "IDS_PJSB509",
+      "name": "鲲"
+    },
+    {
+      "key": "IDS_PJSB510",
+      "name": "鲙"
+    },
+    {
+      "key": "IDS_PJSB517",
+      "name": "螯"
+    },
+    {
+      "key": "IDS_PJSB519",
+      "name": "鲃"
+    },
+    {
+      "key": "IDS_PJSB526",
+      "name": "鳌"
+    },
+    {
+      "key": "IDS_PJSB529",
+      "name": "鲯"
+    },
+    {
+      "key": "IDS_PJSB539",
+      "name": "鳇"
+    },
+    {
+      "key": "IDS_PJSB549",
+      "name": "鮣"
+    },
+    {
+      "key": "IDS_PJSB559",
+      "name": "鲯 (黑)"
+    },
+    {
+      "key": "IDS_PJSB700",
+      "name": "ARP鲸"
+    },
+    {
+      "key": "IDS_PJSB705",
+      "name": "ARP Kongō"
+    },
+    {
+      "key": "IDS_PJSB706",
+      "name": "ARP 驼"
+    },
+    {
+      "key": "IDS_PJSB707",
+      "name": "ARP鲮"
+    },
+    {
+      "key": "IDS_PJSB708",
+      "name": "ARP鱿"
+    },
+    {
+      "key": "IDS_PJSB710",
+      "name": "鲸落"
+    },
+    {
+      "key": "IDS_PJSB715",
+      "name": "HSF比睿"
+    },
+    {
+      "key": "IDS_PJSB719",
+      "name": "鲷"
+    },
+    {
+      "key": "IDS_PJSB720",
+      "name": "鲼"
+    },
+    {
+      "key": "IDS_PJSB730",
+      "name": "鳝"
+    },
+    {
+      "key": "IDS_PJSB799",
+      "name": "ARP驼"
+    },
+    {
+      "key": "IDS_PJSB801",
+      "name": "鲑"
+    },
+    {
+      "key": "IDS_PJSB802",
+      "name": "鲑"
+    },
+    {
+      "key": "IDS_PJSB878",
+      "name": "炼狱烈焰"
+    },
+    {
+      "key": "IDS_PJSB888",
+      "name": "诸神黄昏"
+    },
+    {
+      "key": "IDS_PJSB891",
+      "name": "鹏 +"
+    },
+    {
+      "key": "IDS_PJSB906",
+      "name": "鳌2"
+    },
+    {
+      "key": "IDS_PJSB916",
+      "name": "鳌3"
+    },
+    {
+      "key": "IDS_PJSB918",
+      "name": "[鲸]"
+    },
+    {
+      "key": "IDS_PJSB920",
+      "name": "鲼 (金)"
+    },
+    {
+      "key": "IDS_PJSB999",
+      "name": "鹏"
+    },
+    {
+      "key": "IDS_PJSC004",
+      "name": "狐"
+    },
+    {
+      "key": "IDS_PJSC005",
+      "name": "狼"
+    },
+    {
+      "key": "IDS_PJSC006",
+      "name": "狼"
+    },
+    {
+      "key": "IDS_PJSC007",
+      "name": "犹"
+    },
+    {
+      "key": "IDS_PJSC008",
+      "name": "鬣"
+    },
+    {
+      "key": "IDS_PJSC009",
+      "name": "狮"
+    },
+    {
+      "key": "IDS_PJSC012",
+      "name": "虎"
+    },
+    {
+      "key": "IDS_PJSC013",
+      "name": "熊"
+    },
+    {
+      "key": "IDS_PJSC014",
+      "name": "獚"
+    },
+    {
+      "key": "IDS_PJSC015",
+      "name": "豺"
+    },
+    {
+      "key": "IDS_PJSC018",
+      "name": "貂"
+    },
+    {
+      "key": "IDS_PJSC021",
+      "name": "夔"
+    },
+    {
+      "key": "IDS_PJSC026",
+      "name": "貆"
+    },
+    {
+      "key": "IDS_PJSC034",
+      "name": "象"
+    },
+    {
+      "key": "IDS_PJSC035",
+      "name": "獾"
+    },
+    {
+      "key": "IDS_PJSC037",
+      "name": "鼠"
+    },
+    {
+      "key": "IDS_PJSC038",
+      "name": "犬"
+    },
+    {
+      "key": "IDS_PJSC205",
+      "name": "豼"
+    },
+    {
+      "key": "IDS_PJSC206",
+      "name": "麂"
+    },
+    {
+      "key": "IDS_PJSC207",
+      "name": "獭"
+    },
+    {
+      "key": "IDS_PJSC208",
+      "name": "犰"
+    },
+    {
+      "key": "IDS_PJSC209",
+      "name": "狒"
+    },
+    {
+      "key": "IDS_PJSC210",
+      "name": "狍"
+    },
+    {
+      "key": "IDS_PJSC503",
+      "name": "鹿"
+    },
+    {
+      "key": "IDS_PJSC505",
+      "name": "狸"
+    },
+    {
+      "key": "IDS_PJSC507",
+      "name": "狲"
+    },
+    {
+      "key": "IDS_PJSC510",
+      "name": "猉"
+    },
+    {
+      "key": "IDS_PJSC517",
+      "name": "犮"
+    },
+    {
+      "key": "IDS_PJSC519",
+      "name": "AL 猉"
+    },
+    {
+      "key": "IDS_PJSC520",
+      "name": "狤"
+    },
+    {
+      "key": "IDS_PJSC590",
+      "name": "狤 (黑)"
+    },
+    {
+      "key": "IDS_PJSC598",
+      "name": "犬 (黑)"
+    },
+    {
+      "key": "IDS_PJSC610",
+      "name": "獚"
+    },
+    {
+      "key": "IDS_PJSC705",
+      "name": "ARP鬣"
+    },
+    {
+      "key": "IDS_PJSC707",
+      "name": "ARP狳"
+    },
+    {
+      "key": "IDS_PJSC708",
+      "name": "ARP獒"
+    },
+    {
+      "key": "IDS_PJSC709",
+      "name": "ARP犰"
+    },
+    {
+      "key": "IDS_PJSC710",
+      "name": "犀"
+    },
+    {
+      "key": "IDS_PJSC717",
+      "name": "凤凰"
+    },
+    {
+      "key": "IDS_PJSC718",
+      "name": "ARP犮"
+    },
+    {
+      "key": "IDS_PJSC719",
+      "name": "獴"
+    },
+    {
+      "key": "IDS_PJSC720",
+      "name": "貉"
+    },
+    {
+      "key": "IDS_PJSC727",
+      "name": "昆仑"
+    },
+    {
+      "key": "IDS_PJSC729",
+      "name": "獴 (金)"
+    },
+    {
+      "key": "IDS_PJSC737",
+      "name": "ARP狏"
+    },
+    {
+      "key": "IDS_PJSC739",
+      "name": "猿"
+    },
+    {
+      "key": "IDS_PJSC749",
+      "name": "猿 (金)"
+    },
+    {
+      "key": "IDS_PJSC759",
+      "name": "猿 VL"
+    },
+    {
+      "key": "IDS_PJSC769",
+      "name": "猢"
+    },
+    {
+      "key": "IDS_PJSC799",
+      "name": "ARP獒"
+    },
+    {
+      "key": "IDS_PJSC810",
+      "name": "象 P"
+    },
+    {
+      "key": "IDS_PJSC819",
+      "name": "BA 狒"
+    },
+    {
+      "key": "IDS_PJSC829",
+      "name": "猉 (黑)"
+    },
+    {
+      "key": "IDS_PJSC837",
+      "name": "鼠"
+    },
+    {
+      "key": "IDS_PJSC838",
+      "name": "鼠"
+    },
+    {
+      "key": "IDS_PJSC890",
+      "name": "象 炫彩"
+    },
+    {
+      "key": "IDS_PJSC905",
+      "name": "沙漠猎鹰"
+    },
+    {
+      "key": "IDS_PJSC918",
+      "name": "猑2"
+    },
+    {
+      "key": "IDS_PJSC919",
+      "name": "猑3"
+    },
+    {
+      "key": "IDS_PJSC929",
+      "name": "獴诛"
+    },
+    {
+      "key": "IDS_PJSC934",
+      "name": "[象]"
+    },
+    {
+      "key": "IDS_PJSD001",
+      "name": "枳"
+    },
+    {
+      "key": "IDS_PJSD002",
+      "name": "藤"
+    },
+    {
+      "key": "IDS_PJSD003",
+      "name": "柳"
+    },
+    {
+      "key": "IDS_PJSD004",
+      "name": "樱"
+    },
+    {
+      "key": "IDS_PJSD005",
+      "name": "松(旧)"
+    },
+    {
+      "key": "IDS_PJSD006",
+      "name": "梅(旧)"
+    },
+    {
+      "key": "IDS_PJSD007",
+      "name": "桐(旧)"
+    },
+    {
+      "key": "IDS_PJSD010",
+      "name": "萩(旧)"
+    },
+    {
+      "key": "IDS_PJSD012",
+      "name": "芒"
+    },
+    {
+      "key": "IDS_PJSD014",
+      "name": "枳（L）"
+    },
+    {
+      "key": "IDS_PJSD017",
+      "name": "杨"
+    },
+    {
+      "key": "IDS_PJSD024",
+      "name": "菖"
+    },
+    {
+      "key": "IDS_PJSD025",
+      "name": "枫"
+    },
+    {
+      "key": "IDS_PJSD026",
+      "name": "枫（R）"
+    },
+    {
+      "key": "IDS_PJSD105",
+      "name": "松"
+    },
+    {
+      "key": "IDS_PJSD106",
+      "name": "桐"
+    },
+    {
+      "key": "IDS_PJSD107",
+      "name": "蕾"
+    },
+    {
+      "key": "IDS_PJSD108",
+      "name": "杏"
+    },
+    {
+      "key": "IDS_PJSD111",
+      "name": "苽"
+    },
+    {
+      "key": "IDS_PJSD206",
+      "name": "梅"
+    },
+    {
+      "key": "IDS_PJSD207",
+      "name": "梿"
+    },
+    {
+      "key": "IDS_PJSD208",
+      "name": "萩"
+    },
+    {
+      "key": "IDS_PJSD209",
+      "name": "榎"
+    },
+    {
+      "key": "IDS_PJSD210",
+      "name": "葫"
+    },
+    {
+      "key": "IDS_PJSD219",
+      "name": "蕉"
+    },
+    {
+      "key": "IDS_PJSD503",
+      "name": "失去战斗力：柳"
+    },
+    {
+      "key": "IDS_PJSD504",
+      "name": "失去战斗力：樱"
+    },
+    {
+      "key": "IDS_PJSD507",
+      "name": "椿"
+    },
+    {
+      "key": "IDS_PJSD510",
+      "name": "葵"
+    },
+    {
+      "key": "IDS_PJSD518",
+      "name": "柊"
+    },
+    {
+      "key": "IDS_PJSD528",
+      "name": "HSF晴风II型"
+    },
+    {
+      "key": "IDS_PJSD596",
+      "name": "茜 （黑）"
+    },
+    {
+      "key": "IDS_PJSD598",
+      "name": "柊 (黑)"
+    },
+    {
+      "key": "IDS_PJSD706",
+      "name": "茜"
+    },
+    {
+      "key": "IDS_PJSD708",
+      "name": "HSF菽"
+    },
+    {
+      "key": "IDS_PJSD710",
+      "name": "柚"
+    },
+    {
+      "key": "IDS_PJSD718",
+      "name": "AL 莲"
+    },
+    {
+      "key": "IDS_PJSD719",
+      "name": "荷"
+    },
+    {
+      "key": "IDS_PJSD728",
+      "name": "枍"
+    },
+    {
+      "key": "IDS_PJSD803",
+      "name": "柳"
+    },
+    {
+      "key": "IDS_PJSD889",
+      "name": "星际蕉"
+    },
+    {
+      "key": "IDS_PJSD890",
+      "name": "AL 芒"
+    },
+    {
+      "key": "IDS_PJSD891",
+      "name": "苽 +"
+    },
+    {
+      "key": "IDS_PJSD912",
+      "name": "[芒]"
+    },
+    {
+      "key": "IDS_PJSS508",
+      "name": "I-58"
+    },
+    {
+      "key": "IDS_PJSS518",
+      "name": "I-56"
+    },
+    {
+      "key": "IDS_PJSS528",
+      "name": "I-54"
+    },
+    {
+      "key": "IDS_PJSS720",
+      "name": "I-56 '44"
+    },
+    {
+      "key": "IDS_PJSS820",
+      "name": "BA 阿罗娜的小鲸鱼"
+    },
+    {
+      "key": "IDS_PJSX701",
+      "name": "ARP I-401"
+    },
+    {
+      "key": "IDS_PJSX702",
+      "name": "ARP I-401"
+    },
+    {
+      "key": "IDS_PJSX799",
+      "name": "707R"
+    },
+    {
+      "key": "IDS_PRSA104",
+      "name": "科莫索莫勒斯"
+    },
+    {
+      "key": "IDS_PRSA106",
+      "name": "谢罗夫"
+    },
+    {
+      "key": "IDS_PRSA108",
+      "name": "胜利"
+    },
+    {
+      "key": "IDS_PRSA110",
+      "name": "纳希莫夫"
+    },
+    {
+      "key": "IDS_PRSA508",
+      "name": "契卡洛夫"
+    },
+    {
+      "key": "IDS_PRSA598",
+      "name": "契卡洛夫 （黑）"
+    },
+    {
+      "key": "IDS_PRSA990",
+      "name": "奥尔洛夫上将"
+    },
+    {
+      "key": "IDS_PRSB001",
+      "name": "沙皇尼古拉一世"
+    },
+    {
+      "key": "IDS_PRSB103",
+      "name": "苏沃洛夫公爵"
+    },
+    {
+      "key": "IDS_PRSB104",
+      "name": "甘古特"
+    },
+    {
+      "key": "IDS_PRSB105",
+      "name": "彼得大帝"
+    },
+    {
+      "key": "IDS_PRSB106",
+      "name": "伊兹梅尔"
+    },
+    {
+      "key": "IDS_PRSB107",
+      "name": "锡诺普"
+    },
+    {
+      "key": "IDS_PRSB108",
+      "name": "符拉迪沃斯托克"
+    },
+    {
+      "key": "IDS_PRSB109",
+      "name": "苏联"
+    },
+    {
+      "key": "IDS_PRSB110",
+      "name": "克里姆林"
+    },
+    {
+      "key": "IDS_PRSB111",
+      "name": "乌沙科夫"
+    },
+    {
+      "key": "IDS_PRSB505",
+      "name": "十月革命"
+    },
+    {
+      "key": "IDS_PRSB508",
+      "name": "波尔塔瓦"
+    },
+    {
+      "key": "IDS_PRSB509",
+      "name": "纳瓦林"
+    },
+    {
+      "key": "IDS_PRSB510",
+      "name": "光荣"
+    },
+    {
+      "key": "IDS_PRSB516",
+      "name": "新罗西斯克"
+    },
+    {
+      "key": "IDS_PRSB518",
+      "name": "列宁"
+    },
+    {
+      "key": "IDS_PRSB528",
+      "name": "博罗季诺"
+    },
+    {
+      "key": "IDS_PRSB538",
+      "name": "列宁"
+    },
+    {
+      "key": "IDS_PRSB709",
+      "name": "AL 苏维埃罗西亚"
+    },
+    {
+      "key": "IDS_PRSB710",
+      "name": "西伯利亚"
+    },
+    {
+      "key": "IDS_PRSB717",
+      "name": "阿尔汉格尔斯克"
+    },
+    {
+      "key": "IDS_PRSB719",
+      "name": "自由曙光"
+    },
+    {
+      "key": "IDS_PRSB720",
+      "name": "祖国"
+    },
+    {
+      "key": "IDS_PRSB729",
+      "name": "共和国"
+    },
+    {
+      "key": "IDS_PRSB739",
+      "name": "苏维埃罗西亚"
+    },
+    {
+      "key": "IDS_PRSB818",
+      "name": "博罗季诺TE"
+    },
+    {
+      "key": "IDS_PRSB819",
+      "name": "BA 气垫船"
+    },
+    {
+      "key": "IDS_PRSB909",
+      "name": "玛塔加"
+    },
+    {
+      "key": "IDS_PRSC001",
+      "name": "阿芙乐尔"
+    },
+    {
+      "key": "IDS_PRSC002",
+      "name": "狄安娜"
+    },
+    {
+      "key": "IDS_PRSC003",
+      "name": "摩尔曼斯克"
+    },
+    {
+      "key": "IDS_PRSC010",
+      "name": "狄安娜（L）"
+    },
+    {
+      "key": "IDS_PRSC101",
+      "name": "海雕"
+    },
+    {
+      "key": "IDS_PRSC102",
+      "name": "诺维克"
+    },
+    {
+      "key": "IDS_PRSC103",
+      "name": "博加特里"
+    },
+    {
+      "key": "IDS_PRSC104",
+      "name": "斯维特拉娜"
+    },
+    {
+      "key": "IDS_PRSC105",
+      "name": "基洛夫 (旧)"
+    },
+    {
+      "key": "IDS_PRSC106",
+      "name": "布琼尼"
+    },
+    {
+      "key": "IDS_PRSC107",
+      "name": "肖尔斯"
+    },
+    {
+      "key": "IDS_PRSC108",
+      "name": "恰巴耶夫"
+    },
+    {
+      "key": "IDS_PRSC109",
+      "name": "迪米特里·顿斯科伊"
+    },
+    {
+      "key": "IDS_PRSC110",
+      "name": "莫斯科"
+    },
+    {
+      "key": "IDS_PRSC111",
+      "name": "新西伯利亚"
+    },
+    {
+      "key": "IDS_PRSC208",
+      "name": "塔林"
+    },
+    {
+      "key": "IDS_PRSC209",
+      "name": "里加"
+    },
+    {
+      "key": "IDS_PRSC210",
+      "name": "亚历山大·涅夫斯基"
+    },
+    {
+      "key": "IDS_PRSC215",
+      "name": "科托夫斯基"
+    },
+    {
+      "key": "IDS_PRSC310",
+      "name": "彼得罗巴甫洛夫斯克"
+    },
+    {
+      "key": "IDS_PRSC503",
+      "name": "奥列格"
+    },
+    {
+      "key": "IDS_PRSC505",
+      "name": "红色克里米亚"
+    },
+    {
+      "key": "IDS_PRSC506",
+      "name": "莫洛托夫"
+    },
+    {
+      "key": "IDS_PRSC508",
+      "name": "米哈伊尔·库图佐夫"
+    },
+    {
+      "key": "IDS_PRSC509",
+      "name": "喀琅施塔得"
+    },
+    {
+      "key": "IDS_PRSC510",
+      "name": "斯大林格勒"
+    },
+    {
+      "key": "IDS_PRSC513",
+      "name": "瓦良格"
+    },
+    {
+      "key": "IDS_PRSC515",
+      "name": "米高扬"
+    },
+    {
+      "key": "IDS_PRSC518",
+      "name": "拉佐"
+    },
+    {
+      "key": "IDS_PRSC520",
+      "name": "斯大林格勒 #2"
+    },
+    {
+      "key": "IDS_PRSC523",
+      "name": "AL 阿芙乐尔"
+    },
+    {
+      "key": "IDS_PRSC525",
+      "name": "基洛夫"
+    },
+    {
+      "key": "IDS_PRSC528",
+      "name": "奥恰科夫"
+    },
+    {
+      "key": "IDS_PRSC530",
+      "name": "斯摩棱斯克 (黑)"
+    },
+    {
+      "key": "IDS_PRSC538",
+      "name": "彼得罗·巴格拉季昂"
+    },
+    {
+      "key": "IDS_PRSC548",
+      "name": "巴格拉季昂"
+    },
+    {
+      "key": "IDS_PRSC558",
+      "name": "波扎尔斯基"
+    },
+    {
+      "key": "IDS_PRSC568",
+      "name": "拉佐 (黑)"
+    },
+    {
+      "key": "IDS_PRSC606",
+      "name": "马卡罗夫海军上将"
+    },
+    {
+      "key": "IDS_PRSC610",
+      "name": "斯摩棱斯克"
+    },
+    {
+      "key": "IDS_PRSC709",
+      "name": "维亚济马"
+    },
+    {
+      "key": "IDS_PRSC710",
+      "name": "塞瓦斯托波尔"
+    },
+    {
+      "key": "IDS_PRSC719",
+      "name": "库兹马·米宁"
+    },
+    {
+      "key": "IDS_PRSC810",
+      "name": "科米萨尔"
+    },
+    {
+      "key": "IDS_PRSC818",
+      "name": "赛博朋克"
+    },
+    {
+      "key": "IDS_PRSC910",
+      "name": "[莫斯科]"
+    },
+    {
+      "key": "IDS_PRSC920",
+      "name": "歪比巴卜"
+    },
+    {
+      "key": "IDS_PRSC980",
+      "name": "弗拉基米尔·莫诺马赫"
+    },
+    {
+      "key": "IDS_PRSC990",
+      "name": "彼得罗扎沃茨克"
+    },
+    {
+      "key": "IDS_PRSC999",
+      "name": "测试战舰"
+    },
+    {
+      "key": "IDS_PRSD001",
+      "name": "轰鸣"
+    },
+    {
+      "key": "IDS_PRSD102",
+      "name": "守卫"
+    },
+    {
+      "key": "IDS_PRSD103",
+      "name": "无理"
+    },
+    {
+      "key": "IDS_PRSD104",
+      "name": "伊贾斯拉夫"
+    },
+    {
+      "key": "IDS_PRSD105",
+      "name": "愤怒 (OLD)"
+    },
+    {
+      "key": "IDS_PRSD106",
+      "name": "火力 (OLD)"
+    },
+    {
+      "key": "IDS_PRSD107",
+      "name": "无畏"
+    },
+    {
+      "key": "IDS_PRSD108",
+      "name": "塔什干 (OLD)"
+    },
+    {
+      "key": "IDS_PRSD109",
+      "name": "基辅 (OLD)"
+    },
+    {
+      "key": "IDS_PRSD110",
+      "name": "哈巴罗夫斯克"
+    },
+    {
+      "key": "IDS_PRSD111",
+      "name": "敏锐"
+    },
+    {
+      "key": "IDS_PRSD205",
+      "name": "巴铎夫斯基"
+    },
+    {
+      "key": "IDS_PRSD206",
+      "name": "愤怒"
+    },
+    {
+      "key": "IDS_PRSD207",
+      "name": "明斯克"
+    },
+    {
+      "key": "IDS_PRSD208",
+      "name": "火力"
+    },
+    {
+      "key": "IDS_PRSD209",
+      "name": "谨慎"
+    },
+    {
+      "key": "IDS_PRSD210",
+      "name": "雷暴"
+    },
+    {
+      "key": "IDS_PRSD308",
+      "name": "基辅"
+    },
+    {
+      "key": "IDS_PRSD310",
+      "name": "纳霍德卡"
+    },
+    {
+      "key": "IDS_PRSD409",
+      "name": "塔什干"
+    },
+    {
+      "key": "IDS_PRSD410",
+      "name": "干练"
+    },
+    {
+      "key": "IDS_PRSD505",
+      "name": "猎人"
+    },
+    {
+      "key": "IDS_PRSD507",
+      "name": "列宁格勒"
+    },
+    {
+      "key": "IDS_PRSD517",
+      "name": "塔什干 '39"
+    },
+    {
+      "key": "IDS_PRSD709",
+      "name": "不惧"
+    },
+    {
+      "key": "IDS_PRSD710",
+      "name": "先进"
+    },
+    {
+      "key": "IDS_PRSD718",
+      "name": "迅捷"
+    },
+    {
+      "key": "IDS_PRSD810",
+      "name": "DD R-10"
+    },
+    {
+      "key": "IDS_PRSD909",
+      "name": "不惧 (黑)"
+    },
+    {
+      "key": "IDS_PRSD910",
+      "name": "[雷暴]"
+    },
+    {
+      "key": "IDS_PRSD919",
+      "name": "AL 塔什干"
+    },
+    {
+      "key": "IDS_PRSS106",
+      "name": "S-1"
+    },
+    {
+      "key": "IDS_PRSS108",
+      "name": "L-20"
+    },
+    {
+      "key": "IDS_PRSS110",
+      "name": "K-1"
+    },
+    {
+      "key": "IDS_PRSS508",
+      "name": "S-189"
+    },
+    {
+      "key": "IDS_PRSS999",
+      "name": "测试潜艇1"
+    },
+    {
+      "key": "IDS_PRSX799",
+      "name": "B-4"
+    },
+    {
+      "key": "IDS_PSSB709",
+      "name": "胜利"
+    },
+    {
+      "key": "IDS_PSSB719",
+      "name": "维多利亚"
+    },
+    {
+      "key": "IDS_PSSB919",
+      "name": "维多利亚 (黑)"
+    },
+    {
+      "key": "IDS_PSSC101",
+      "name": "朱庇特"
+    },
+    {
+      "key": "IDS_PSSC102",
+      "name": "门德斯·努涅斯"
+    },
+    {
+      "key": "IDS_PSSC103",
+      "name": "纳瓦拉"
+    },
+    {
+      "key": "IDS_PSSC104",
+      "name": "塞韦拉海军上将"
+    },
+    {
+      "key": "IDS_PSSC105",
+      "name": "加利西亚"
+    },
+    {
+      "key": "IDS_PSSC106",
+      "name": "巴利阿里"
+    },
+    {
+      "key": "IDS_PSSC107",
+      "name": "阿斯图里亚斯"
+    },
+    {
+      "key": "IDS_PSSC108",
+      "name": "加泰罗尼亚"
+    },
+    {
+      "key": "IDS_PSSC109",
+      "name": "安达卢西亚"
+    },
+    {
+      "key": "IDS_PSSC110",
+      "name": "卡斯蒂利亚"
+    },
+    {
+      "key": "IDS_PSSC506",
+      "name": "加那利"
+    },
+    {
+      "key": "IDS_PSSC508",
+      "name": "努曼西亚"
+    },
+    {
+      "key": "IDS_PSSC719",
+      "name": "奥肯多海军上将"
+    },
+    {
+      "key": "IDS_PSSC729",
+      "name": "阿拉贡"
+    },
+    {
+      "key": "IDS_PSSD510",
+      "name": "阿尔瓦罗·德·巴赞"
+    },
+    {
+      "key": "IDS_PSSD719",
+      "name": "猎鹰"
+    },
+    {
+      "key": "IDS_PUSB507",
+      "name": "育空"
+    },
+    {
+      "key": "IDS_PUSB710",
+      "name": "无阻"
+    },
+    {
+      "key": "IDS_PUSC001",
+      "name": "萨特累季河"
+    },
+    {
+      "key": "IDS_PUSC010",
+      "name": "刻耳柏洛斯"
+    },
+    {
+      "key": "IDS_PUSC012",
+      "name": "杰克逊港"
+    },
+    {
+      "key": "IDS_PUSC013",
+      "name": "卡拉多克"
+    },
+    {
+      "key": "IDS_PUSC014",
+      "name": "达尼丁"
+    },
+    {
+      "key": "IDS_PUSC015",
+      "name": "德里"
+    },
+    {
+      "key": "IDS_PUSC016",
+      "name": "霍巴特"
+    },
+    {
+      "key": "IDS_PUSC017",
+      "name": "乌干达"
+    },
+    {
+      "key": "IDS_PUSC018",
+      "name": "奥克兰"
+    },
+    {
+      "key": "IDS_PUSC019",
+      "name": "遭遇"
+    },
+    {
+      "key": "IDS_PUSC025",
+      "name": "红堡"
+    },
+    {
+      "key": "IDS_PUSC506",
+      "name": "珀斯"
+    },
+    {
+      "key": "IDS_PUSC509",
+      "name": "赫克托"
+    },
+    {
+      "key": "IDS_PUSC510",
+      "name": "布里斯班"
+    },
+    {
+      "key": "IDS_PUSC516",
+      "name": "迈索尔"
+    },
+    {
+      "key": "IDS_PUSC710",
+      "name": "先锋"
+    },
+    {
+      "key": "IDS_PUSC717",
+      "name": "冈比亚"
+    },
+    {
+      "key": "IDS_PUSC810",
+      "name": "布里斯班 (黑)"
+    },
+    {
+      "key": "IDS_PUSC997",
+      "name": "冈比亚河"
+    },
+    {
+      "key": "IDS_PUSD503",
+      "name": "吸血鬼"
+    },
+    {
+      "key": "IDS_PUSD507",
+      "name": "海达"
+    },
+    {
+      "key": "IDS_PUSD510",
+      "name": "吸血鬼II"
+    },
+    {
+      "key": "IDS_PUSD517",
+      "name": "休伦"
+    },
+    {
+      "key": "IDS_PUSD709",
+      "name": "卡尤加"
+    },
+    {
+      "key": "IDS_PVSA710",
+      "name": "独立"
+    },
+    {
+      "key": "IDS_PVSB010",
+      "name": "自由"
+    },
+    {
+      "key": "IDS_PVSB018",
+      "name": "伊皮兰加"
+    },
+    {
+      "key": "IDS_PVSB019",
+      "name": "洛斯安第斯"
+    },
+    {
+      "key": "IDS_PVSB505",
+      "name": "里约热内卢"
+    },
+    {
+      "key": "IDS_PVSB508",
+      "name": "大西洋"
+    },
+    {
+      "key": "IDS_PVSB710",
+      "name": "九月七日"
+    },
+    {
+      "key": "IDS_PVSB719",
+      "name": "瓦尔帕莱索"
+    },
+    {
+      "key": "IDS_PVSB720",
+      "name": "佩雷斯·加西图阿"
+    },
+    {
+      "key": "IDS_PVSB990",
+      "name": "科莫多鲁"
+    },
+    {
+      "key": "IDS_PVSB999",
+      "name": "科迪勒拉"
+    },
+    {
+      "key": "IDS_PVSC101",
+      "name": "大力神"
+    },
+    {
+      "key": "IDS_PVSC102",
+      "name": "巴罗索海军上将"
+    },
+    {
+      "key": "IDS_PVSC103",
+      "name": "比森特·格雷罗"
+    },
+    {
+      "key": "IDS_PVSC104",
+      "name": "科尔多瓦"
+    },
+    {
+      "key": "IDS_PVSC105",
+      "name": "阿根廷"
+    },
+    {
+      "key": "IDS_PVSC106",
+      "name": "科克伦海军上将"
+    },
+    {
+      "key": "IDS_PVSC107",
+      "name": "博洛涅西上校"
+    },
+    {
+      "key": "IDS_PVSC108",
+      "name": "伊格纳西奥·阿连德"
+    },
+    {
+      "key": "IDS_PVSC109",
+      "name": "桑坦德"
+    },
+    {
+      "key": "IDS_PVSC110",
+      "name": "圣马丁"
+    },
+    {
+      "key": "IDS_PVSC502",
+      "name": "阿布瑞尤海军上将"
+    },
+    {
+      "key": "IDS_PVSC507",
+      "name": "七月九日"
+    },
+    {
+      "key": "IDS_PVSC508",
+      "name": "格劳海军上将"
+    },
+    {
+      "key": "IDS_PVSC708",
+      "name": "阿吉雷司令"
+    },
+    {
+      "key": "IDS_PVSC710",
+      "name": "伊里萨尔上将"
+    },
+    {
+      "key": "IDS_PVSD010",
+      "name": "七月二十日"
+    },
+    {
+      "key": "IDS_PVSD013",
+      "name": "比利亚尔海军上将"
+    },
+    {
+      "key": "IDS_PVSD014",
+      "name": "塞拉诺"
+    },
+    {
+      "key": "IDS_PVSD015",
+      "name": "安蒂奥基亚"
+    },
+    {
+      "key": "IDS_PVSD016",
+      "name": "塞万提斯"
+    },
+    {
+      "key": "IDS_PVSD017",
+      "name": "马西利奥·迪亚斯"
+    },
+    {
+      "key": "IDS_PVSD018",
+      "name": "夸乌特莫克"
+    },
+    {
+      "key": "IDS_PVSD019",
+      "name": "新埃斯帕塔"
+    },
+    {
+      "key": "IDS_PVSD506",
+      "name": "茹鲁阿"
+    },
+    {
+      "key": "IDS_PVSD710",
+      "name": "拉潘帕"
+    },
+    {
+      "key": "IDS_PWSB010",
+      "name": "托尔"
+    },
+    {
+      "key": "IDS_PWSB014",
+      "name": "严君"
+    },
+    {
+      "key": "IDS_PWSB015",
+      "name": "特格特霍夫"
+    },
+    {
+      "key": "IDS_PWSB016",
+      "name": "劳东"
+    },
+    {
+      "key": "IDS_PWSB017",
+      "name": "希俄斯"
+    },
+    {
+      "key": "IDS_PWSB018",
+      "name": "众志"
+    },
+    {
+      "key": "IDS_PWSB019",
+      "name": "古斯塔夫大帝"
+    },
+    {
+      "key": "IDS_PWSB504",
+      "name": "联合力量"
+    },
+    {
+      "key": "IDS_PWSB509",
+      "name": "卡尔十四世·约翰"
+    },
+    {
+      "key": "IDS_PWSB707",
+      "name": "卢格杜努姆"
+    },
+    {
+      "key": "IDS_PWSB718",
+      "name": "图尔古特·雷斯"
+    },
+    {
+      "key": "IDS_PWSB719",
+      "name": "尼奥尔德"
+    },
+    {
+      "key": "IDS_PWSB909",
+      "name": "卡尔十四世·约翰 (黑)"
+    },
+    {
+      "key": "IDS_PWSC010",
+      "name": "瓦娜迪斯"
+    },
+    {
+      "key": "IDS_PWSC014",
+      "name": "龙骑兵"
+    },
+    {
+      "key": "IDS_PWSC015",
+      "name": "彼得一世国王"
+    },
+    {
+      "key": "IDS_PWSC016",
+      "name": "三王冠"
+    },
+    {
+      "key": "IDS_PWSC017",
+      "name": "海尔"
+    },
+    {
+      "key": "IDS_PWSC018",
+      "name": "克里特"
+    },
+    {
+      "key": "IDS_PWSC019",
+      "name": "提尔锋"
+    },
+    {
+      "key": "IDS_PWSC101",
+      "name": "狮鹫"
+    },
+    {
+      "key": "IDS_PWSC506",
+      "name": "埃利"
+    },
+    {
+      "key": "IDS_PWSC710",
+      "name": "斯维亚"
+    },
+    {
+      "key": "IDS_PWSC718",
+      "name": "卡罗尔一世国王"
+    },
+    {
+      "key": "IDS_PWSD102",
+      "name": "塔特拉"
+    },
+    {
+      "key": "IDS_PWSD103",
+      "name": "罗慕路斯"
+    },
+    {
+      "key": "IDS_PWSD104",
+      "name": "克拉斯·霍恩"
+    },
+    {
+      "key": "IDS_PWSD105",
+      "name": "维斯比"
+    },
+    {
+      "key": "IDS_PWSD106",
+      "name": "韦斯特罗斯"
+    },
+    {
+      "key": "IDS_PWSD107",
+      "name": "斯科讷"
+    },
+    {
+      "key": "IDS_PWSD108",
+      "name": "厄兰"
+    },
+    {
+      "key": "IDS_PWSD109",
+      "name": "东约特兰"
+    },
+    {
+      "key": "IDS_PWSD110",
+      "name": "哈兰"
+    },
+    {
+      "key": "IDS_PWSD111",
+      "name": "达拉纳"
+    },
+    {
+      "key": "IDS_PWSD205",
+      "name": "支援"
+    },
+    {
+      "key": "IDS_PWSD206",
+      "name": "斯图尔"
+    },
+    {
+      "key": "IDS_PWSD207",
+      "name": "雷鸣"
+    },
+    {
+      "key": "IDS_PWSD208",
+      "name": "斯普利特"
+    },
+    {
+      "key": "IDS_PWSD209",
+      "name": "兰布罗斯·卡措尼斯"
+    },
+    {
+      "key": "IDS_PWSD210",
+      "name": "格但斯克"
+    },
+    {
+      "key": "IDS_PWSD501",
+      "name": "闪电"
+    },
+    {
+      "key": "IDS_PWSD508",
+      "name": "风暴"
+    },
+    {
+      "key": "IDS_PWSD509",
+      "name": "箭"
+    },
+    {
+      "key": "IDS_PWSD510",
+      "name": "弗里斯兰"
+    },
+    {
+      "key": "IDS_PWSD519",
+      "name": "猎兵"
+    },
+    {
+      "key": "IDS_PWSD610",
+      "name": "斯莫兰"
+    },
+    {
+      "key": "IDS_PWSD705",
+      "name": "卡尔马"
+    },
+    {
+      "key": "IDS_PWSD708",
+      "name": "闪电 '44"
+    },
+    {
+      "key": "IDS_PWSD710",
+      "name": "朗纳尔"
+    },
+    {
+      "key": "IDS_PWSD717",
+      "name": "斯图尔 '43"
+    },
+    {
+      "key": "IDS_PWSD719",
+      "name": "闪电 '52"
+    },
+    {
+      "key": "IDS_PWSD907",
+      "name": "绯红风暴"
+    },
+    {
+      "key": "IDS_PWSD910",
+      "name": "拉普兰"
+    },
+    {
+      "key": "IDS_PWSD920",
+      "name": "惊雷卷地"
+    },
+    {
+      "key": "IDS_PWSD990",
+      "name": "南曼兰"
+    },
+    {
+      "key": "IDS_PWSS710",
+      "name": "鹰"
+    },
+    {
+      "key": "IDS_PXSA001",
+      "name": "D系空军"
+    },
+    {
+      "key": "IDS_PXSA002",
+      "name": "航空部队"
+    },
+    {
+      "key": "IDS_PXSA003",
+      "name": "诺比利"
+    },
+    {
+      "key": "IDS_PXSA004",
+      "name": "戈尔贡"
+    },
+    {
+      "key": "IDS_PXSA005",
+      "name": "地狱航母"
+    },
+    {
+      "key": "IDS_PXSA008",
+      "name": "企业-D"
+    },
+    {
+      "key": "IDS_PXSA010",
+      "name": "遗产"
+    },
+    {
+      "key": "IDS_PXSA807",
+      "name": "突击者"
+    },
+    {
+      "key": "IDS_PXSB001",
+      "name": "豺狼"
+    },
+    {
+      "key": "IDS_PXSB002",
+      "name": "拉斯普京"
+    },
+    {
+      "key": "IDS_PXSB003",
+      "name": "范海辛"
+    },
+    {
+      "key": "IDS_PXSB004",
+      "name": "马格努斯"
+    },
+    {
+      "key": "IDS_PXSB005",
+      "name": "瓦尔加斯"
+    },
+    {
+      "key": "IDS_PXSB006",
+      "name": "自由卫士"
+    },
+    {
+      "key": "IDS_PXSB007",
+      "name": "万象陨灭"
+    },
+    {
+      "key": "IDS_PXSB008",
+      "name": "利维坦"
+    },
+    {
+      "key": "IDS_PXSB009",
+      "name": "仿生蝎"
+    },
+    {
+      "key": "IDS_PXSB010",
+      "name": "独行者"
+    },
+    {
+      "key": "IDS_PXSB011",
+      "name": "恐鳄"
+    },
+    {
+      "key": "IDS_PXSB015",
+      "name": "龙虾眼"
+    },
+    {
+      "key": "IDS_PXSB016",
+      "name": "博格同化者-1"
+    },
+    {
+      "key": "IDS_PXSB017",
+      "name": "博格干扰者-1"
+    },
+    {
+      "key": "IDS_PXSB020",
+      "name": "湮灭"
+    },
+    {
+      "key": "IDS_PXSB021",
+      "name": "执念"
+    },
+    {
+      "key": "IDS_PXSB023",
+      "name": "暴怒"
+    },
+    {
+      "key": "IDS_PXSB027",
+      "name": "T'PAU"
+    },
+    {
+      "key": "IDS_PXSB030",
+      "name": "歼灭者"
+    },
+    {
+      "key": "IDS_PXSB053",
+      "name": "女武神"
+    },
+    {
+      "key": "IDS_PXSB054",
+      "name": "新生"
+    },
+    {
+      "key": "IDS_PXSB055",
+      "name": "未来主义 M"
+    },
+    {
+      "key": "IDS_PXSB056",
+      "name": "未来主义"
+    },
+    {
+      "key": "IDS_PXSB101",
+      "name": "复仇者"
+    },
+    {
+      "key": "IDS_PXSB103",
+      "name": "赫拉克勒斯 "
+    },
+    {
+      "key": "IDS_PXSB504",
+      "name": "嘎嘎鸭"
+    },
+    {
+      "key": "IDS_PXSB506",
+      "name": "机.器.鸭."
+    },
+    {
+      "key": "IDS_PXSC001",
+      "name": "伊戈尔"
+    },
+    {
+      "key": "IDS_PXSC002",
+      "name": "圣甲虫"
+    },
+    {
+      "key": "IDS_PXSC003",
+      "name": "苏亚托扎"
+    },
+    {
+      "key": "IDS_PXSC004",
+      "name": "银河"
+    },
+    {
+      "key": "IDS_PXSC005",
+      "name": "扎雅"
+    },
+    {
+      "key": "IDS_PXSC006",
+      "name": "诺玛"
+    },
+    {
+      "key": "IDS_PXSC007",
+      "name": "极光"
+    },
+    {
+      "key": "IDS_PXSC009",
+      "name": "八爪鱼"
+    },
+    {
+      "key": "IDS_PXSC010",
+      "name": "世纪之鹰"
+    },
+    {
+      "key": "IDS_PXSC011",
+      "name": "仿生章鱼"
+    },
+    {
+      "key": "IDS_PXSC012",
+      "name": "锈夜"
+    },
+    {
+      "key": "IDS_PXSC013",
+      "name": "化石"
+    },
+    {
+      "key": "IDS_PXSC016",
+      "name": "桑里奇"
+    },
+    {
+      "key": "IDS_PXSC022",
+      "name": "强迫"
+    },
+    {
+      "key": "IDS_PXSC027",
+      "name": "猛禽舰"
+    },
+    {
+      "key": "IDS_PXSC050",
+      "name": "时序航母"
+    },
+    {
+      "key": "IDS_PXSC051",
+      "name": "幽灵"
+    },
+    {
+      "key": "IDS_PXSC052",
+      "name": "秃鹰 M"
+    },
+    {
+      "key": "IDS_PXSC057",
+      "name": "秃鹰"
+    },
+    {
+      "key": "IDS_PXSC101",
+      "name": "女武神"
+    },
+    {
+      "key": "IDS_PXSC102",
+      "name": "狂风"
+    },
+    {
+      "key": "IDS_PXSC121",
+      "name": "博格同化者-2"
+    },
+    {
+      "key": "IDS_PXSC122",
+      "name": "博格干扰者-2"
+    },
+    {
+      "key": "IDS_PXSC123",
+      "name": "无畏"
+    },
+    {
+      "key": "IDS_PXSC501",
+      "name": "路易吉·麦可嘎嘎"
+    },
+    {
+      "key": "IDS_PXSC502",
+      "name": "风吕"
+    },
+    {
+      "key": "IDS_PXSC503",
+      "name": "战舰"
+    },
+    {
+      "key": "IDS_PXSC999",
+      "name": "远征者"
+    },
+    {
+      "key": "IDS_PXSD001",
+      "name": "布莱德"
+    },
+    {
+      "key": "IDS_PXSD002",
+      "name": "食尸鬼"
+    },
+    {
+      "key": "IDS_PXSD003",
+      "name": "浦岛"
+    },
+    {
+      "key": "IDS_PXSD004",
+      "name": "翔空烈焰"
+    },
+    {
+      "key": "IDS_PXSD005",
+      "name": "翠蓝行星"
+    },
+    {
+      "key": "IDS_PXSD007",
+      "name": "摩托艇"
+    },
+    {
+      "key": "IDS_PXSD008",
+      "name": "铁鼠"
+    },
+    {
+      "key": "IDS_PXSD009",
+      "name": "剃刀蠕虫"
+    },
+    {
+      "key": "IDS_PXSD010",
+      "name": "天体"
+    },
+    {
+      "key": "IDS_PXSD011",
+      "name": "彗星轨迹"
+    },
+    {
+      "key": "IDS_PXSD012",
+      "name": "漫游者"
+    },
+    {
+      "key": "IDS_PXSD013",
+      "name": "梅塞尔"
+    },
+    {
+      "key": "IDS_PXSD014",
+      "name": "情欲"
+    },
+    {
+      "key": "IDS_PXSD015",
+      "name": "原子之怒"
+    },
+    {
+      "key": "IDS_PXSD016",
+      "name": "海上恶魔"
+    },
+    {
+      "key": "IDS_PXSD017",
+      "name": "手术刀"
+    },
+    {
+      "key": "IDS_PXSD018",
+      "name": "水汐"
+    },
+    {
+      "key": "IDS_PXSD019",
+      "name": "鬼魅"
+    },
+    {
+      "key": "IDS_PXSD020",
+      "name": "海镰"
+    },
+    {
+      "key": "IDS_PXSD021",
+      "name": "轰鸣"
+    },
+    {
+      "key": "IDS_PXSD022",
+      "name": "鮟鱇鱼"
+    },
+    {
+      "key": "IDS_PXSD023",
+      "name": "精钢手术刀"
+    },
+    {
+      "key": "IDS_PXSD024",
+      "name": "变异托夫斯克"
+    },
+    {
+      "key": "IDS_PXSD025",
+      "name": "牙刃"
+    },
+    {
+      "key": "IDS_PXSD026",
+      "name": "狂热"
+    },
+    {
+      "key": "IDS_PXSD027",
+      "name": "戴德克斯"
+    },
+    {
+      "key": "IDS_PXSD031",
+      "name": "博格同化者-3"
+    },
+    {
+      "key": "IDS_PXSD032",
+      "name": "博格干扰者-3"
+    },
+    {
+      "key": "IDS_PXSD037",
+      "name": "预兆"
+    },
+    {
+      "key": "IDS_PXSD041",
+      "name": "吕特斯"
+    },
+    {
+      "key": "IDS_PXSD042",
+      "name": "钢铁"
+    },
+    {
+      "key": "IDS_PXSD043",
+      "name": "东风 M"
+    },
+    {
+      "key": "IDS_PXSD056",
+      "name": "东风"
+    },
+    {
+      "key": "IDS_PXSD102",
+      "name": "旋风"
+    },
+    {
+      "key": "IDS_PXSD103",
+      "name": "赫克托"
+    },
+    {
+      "key": "IDS_PXSD502",
+      "name": "唐·德拉·达克"
+    },
+    {
+      "key": "IDS_PXSD503",
+      "name": "拳击鸭"
+    },
+    {
+      "key": "IDS_PXSS107",
+      "name": "拉链"
+    },
+    {
+      "key": "IDS_PXSS207",
+      "name": "海狮"
+    },
+    {
+      "key": "IDS_PXSS307",
+      "name": "矛隼"
+    },
+    {
+      "key": "IDS_PXSS407",
+      "name": "梭鱼"
+    },
+    {
+      "key": "IDS_PXSS507",
+      "name": "虎鲸"
+    },
+    {
+      "key": "IDS_PXSX001",
+      "name": "特兰西瓦尼亚"
+    },
+    {
+      "key": "IDS_PXSX004",
+      "name": "阿特拉斯"
+    },
+    {
+      "key": "IDS_PXSX013",
+      "name": "挑战"
+    },
+    {
+      "key": "IDS_PXSX016",
+      "name": "歌利亚"
+    },
+    {
+      "key": "IDS_PXSX017",
+      "name": "卡博特"
+    },
+    {
+      "key": "IDS_PXSX023",
+      "name": "洛里纳"
+    },
+    {
+      "key": "IDS_PXSX024",
+      "name": "野樱莓"
+    },
+    {
+      "key": "IDS_PXSX025",
+      "name": "梅德韦皇后"
+    },
+    {
+      "key": "IDS_PXSX026",
+      "name": "坎特伯雷"
+    },
+    {
+      "key": "IDS_PXSX033",
+      "name": "布雷舰"
+    },
+    {
+      "key": "IDS_PXSX034",
+      "name": "约翰·卡特林"
+    },
+    {
+      "key": "IDS_PXSX035",
+      "name": "登陆舰 1"
+    },
+    {
+      "key": "IDS_PXSX037",
+      "name": "大发"
+    },
+    {
+      "key": "IDS_PXSX039",
+      "name": "LST 325"
+    },
+    {
+      "key": "IDS_PXSX040",
+      "name": "护卫 8"
+    },
+    {
+      "key": "IDS_PXSX043",
+      "name": "梅德韦皇后"
+    },
+    {
+      "key": "IDS_PXSX044",
+      "name": "西马隆"
+    },
+    {
+      "key": "IDS_PXSX045",
+      "name": "自由轮"
+    },
+    {
+      "key": "IDS_PXSX047",
+      "name": "格罗"
+    },
+    {
+      "key": "IDS_PXSX501",
+      "name": "自由轮"
+    },
+    {
+      "key": "IDS_PXSX502",
+      "name": "自由轮"
+    },
+    {
+      "key": "IDS_PXSX743",
+      "name": "英塔尼亚女皇"
+    },
+    {
+      "key": "IDS_PXSX815",
+      "name": "博格"
+    },
+    {
+      "key": "IDS_PZSA508",
+      "name": "三藏"
+    },
+    {
+      "key": "IDS_PZSB509",
+      "name": "八戒"
+    },
+    {
+      "key": "IDS_PZSB519",
+      "name": "悟净"
+    },
+    {
+      "key": "IDS_PZSB529",
+      "name": "载之"
+    },
+    {
+      "key": "IDS_PZSB539",
+      "name": "冢虎"
+    },
+    {
+      "key": "IDS_PZSB707",
+      "name": "腾蛇"
+    },
+    {
+      "key": "IDS_PZSB708",
+      "name": "毒龟"
+    },
+    {
+      "key": "IDS_PZSB709",
+      "name": "太恒"
+    },
+    {
+      "key": "IDS_PZSB710",
+      "name": "皖华"
+    },
+    {
+      "key": "IDS_PZSB719",
+      "name": "东沂"
+    },
+    {
+      "key": "IDS_PZSB909",
+      "name": "玄冥"
+    },
+    {
+      "key": "IDS_PZSC101",
+      "name": "津安"
+    },
+    {
+      "key": "IDS_PZSC105",
+      "name": "巴海"
+    },
+    {
+      "key": "IDS_PZSC106",
+      "name": "拉马特"
+    },
+    {
+      "key": "IDS_PZSC107",
+      "name": "春蓬"
+    },
+    {
+      "key": "IDS_PZSC108",
+      "name": "会海"
+    },
+    {
+      "key": "IDS_PZSC109",
+      "name": "世宗"
+    },
+    {
+      "key": "IDS_PZSC110",
+      "name": "临海"
+    },
+    {
+      "key": "IDS_PZSC503",
+      "name": "宁海"
+    },
+    {
+      "key": "IDS_PZSC506",
+      "name": "御海"
+    },
+    {
+      "key": "IDS_PZSC508",
+      "name": "伊里安"
+    },
+    {
+      "key": "IDS_PZSC509",
+      "name": "连海"
+    },
+    {
+      "key": "IDS_PZSC518",
+      "name": "悟空"
+    },
+    {
+      "key": "IDS_PZSC529",
+      "name": "卧龙"
+    },
+    {
+      "key": "IDS_PZSC710",
+      "name": "仁海"
+    },
+    {
+      "key": "IDS_PZSC717",
+      "name": "皋海"
+    },
+    {
+      "key": "IDS_PZSC718",
+      "name": "那莱"
+    },
+    {
+      "key": "IDS_PZSC719",
+      "name": "津海"
+    },
+    {
+      "key": "IDS_PZSC720",
+      "name": "诸葛巧思"
+    },
+    {
+      "key": "IDS_PZSC729",
+      "name": "朔海"
+    },
+    {
+      "key": "IDS_PZSC730",
+      "name": "太宗"
+    },
+    {
+      "key": "IDS_PZSC908",
+      "name": "水表船"
+    },
+    {
+      "key": "IDS_PZSC910",
+      "name": "仁海 (黑)"
+    },
+    {
+      "key": "IDS_PZSC918",
+      "name": "AL 会海"
+    },
+    {
+      "key": "IDS_PZSC919",
+      "name": "晁衡"
+    },
+    {
+      "key": "IDS_PZSD102",
+      "name": "龙江"
+    },
+    {
+      "key": "IDS_PZSD103",
+      "name": "帕襄"
+    },
+    {
+      "key": "IDS_PZSD104",
+      "name": "沈安"
+    },
+    {
+      "key": "IDS_PZSD105",
+      "name": "建威"
+    },
+    {
+      "key": "IDS_PZSD106",
+      "name": "顺安"
+    },
+    {
+      "key": "IDS_PZSD107",
+      "name": "加札马达"
+    },
+    {
+      "key": "IDS_PZSD108",
+      "name": "久安"
+    },
+    {
+      "key": "IDS_PZSD109",
+      "name": "忠武"
+    },
+    {
+      "key": "IDS_PZSD110",
+      "name": "越安"
+    },
+    {
+      "key": "IDS_PZSD111",
+      "name": "春安"
+    },
+    {
+      "key": "IDS_PZSD208",
+      "name": "西利旺义"
+    },
+    {
+      "key": "IDS_PZSD506",
+      "name": "襄安"
+    },
+    {
+      "key": "IDS_PZSD508",
+      "name": "雒安"
+    },
+    {
+      "key": "IDS_PZSD510",
+      "name": "旅安"
+    },
+    {
+      "key": "IDS_PZSD518",
+      "name": "汾安"
+    },
+    {
+      "key": "IDS_PZSD598",
+      "name": "雒安 (黑)"
+    },
+    {
+      "key": "IDS_PZSD708",
+      "name": "凤雏"
+    },
+    {
+      "key": "IDS_PZSD718",
+      "name": "冲撞跳跳"
+    },
+    {
+      "key": "IDS_PZSD719",
+      "name": "邕安"
+    },
+    {
+      "key": "IDS_PZSD728",
+      "name": "云安"
+    },
+    {
+      "key": "IDS_PZSD729",
+      "name": "赤兔"
+    },
+    {
+      "key": "IDS_PZSD910",
+      "name": "旅安 (黑)"
+    },
+    {
+      "key": "IDS_PZSS716",
+      "name": "先驱04"
+    }
+  ],
+  "scriptsZip": "D:\\Games\\World_of_Warships_CN360\\bin\\13533442\\res\\scripts.zip",
+  "fieldIndices": [
+    {
+      "name": "account_id",
+      "index": 0,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "name",
+      "index": 1,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "clan_tag",
+      "index": 3,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "team_id",
+      "index": 6,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "ship_id",
+      "index": 7,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "max_health",
+      "index": 15,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "remained_hp",
+      "index": 20,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "is_alive",
+      "index": 21,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "life_time_sec",
+      "index": 22,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "distance",
+      "index": 23,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "capture_points",
+      "index": 24,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "dropped_capture_points",
+      "index": 25,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "kills",
+      "index": 32,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "raw_exp",
+      "index": 415,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "exp",
+      "index": 416,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "scouting_damage",
+      "index": 424,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "damage",
+      "index": 438,
+      "source": "playersPublicInfo · 内置 wows-constants"
+    },
+    {
+      "name": "winner_team_id",
+      "index": 3,
+      "source": "commonList · 内置 wows-constants"
+    },
+    {
+      "name": "duration_sec",
+      "index": 8,
+      "source": "commonList · 内置 wows-constants"
+    },
+    {
+      "name": "credits",
+      "index": 0,
+      "source": "privateDataList[7] · 内置 wows-constants"
+    },
+    {
+      "name": "credits_penalty",
+      "index": 1,
+      "source": "privateDataList[7] · 内置 wows-constants"
+    },
+    {
+      "name": "exp_penalty",
+      "index": 2,
+      "source": "privateDataList[7] · 内置 wows-constants"
+    },
+    {
+      "name": "exp",
+      "index": 3,
+      "source": "privateDataList[7] · 内置 wows-constants"
+    },
+    {
+      "name": "credits_compensation",
+      "index": 4,
+      "source": "privateDataList[7] · 内置 wows-constants"
+    }
+  ],
+  "notes": [
+    "船名读取自游戏本地化 global.mo；GameParams 中的舰种/等级/ID 映射存放在 res_packages，需要额外解包器。",
+    "结算字段索引不是安装目录里的散装数据，当前仍使用内置 wows-constants；scripts.zip 是编译后的 pyc，未自动解析。",
+    "这个页面仅展示扫描结果，不会改动内置船只目录或结算字段。"
+  ]
+}

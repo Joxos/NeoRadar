@@ -9,6 +9,7 @@ import type {
   BattleResultsDto,
   BattleStateEvent,
   BattlefieldDto,
+  GameDataReportDto,
   SettingsDto,
   ToastEvent
 } from './types';
@@ -150,6 +151,11 @@ export async function onBattleEnded(
 export async function loadBattleResults(replayPath: string): Promise<BattleResultsDto> {
   requireTauri();
   return invoke<BattleResultsDto>('load_battle_results', { replayPath });
+}
+
+export async function scanGameData(): Promise<GameDataReportDto> {
+  requireTauri();
+  return invoke<GameDataReportDto>('scan_game_data');
 }
 
 export type WindowAction = 'minimize' | 'toggleMaximize' | 'close';

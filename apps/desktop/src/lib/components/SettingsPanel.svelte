@@ -5,11 +5,13 @@
   let {
     settings,
     onsave,
-    onclose
+    onclose,
+    onscan
   }: {
     settings: SettingsDto;
     onsave: (draft: SettingsDto) => Promise<void>;
     onclose: () => void;
+    onscan?: () => void;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -150,6 +152,19 @@
             <input type="checkbox" bind:checked={draft.outputChunk} />
             <span>每 140 字符插入空行</span>
           </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3>游戏数据</h3>
+      <div class="settings-grid">
+        <div class="field full">
+          <span>从游戏安装目录读取（仅展示）</span>
+          <div class="path-row">
+            <button class="ghost-btn" onclick={onscan} disabled={!onscan}>扫描游戏数据</button>
+          </div>
+          <small>读取 game_info.xml、本地化 global.mo、scripts.zip；只展示扫描结果，不修改内置船只目录与结算字段。</small>
         </div>
       </div>
     </section>

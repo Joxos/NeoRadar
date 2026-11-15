@@ -176,7 +176,7 @@ pnpm tauri build --no-bundle
 - Cargo workspace：`domain` / `application` / `infrastructure` / `providers` / `desktop`，依赖方向符合上面的约束。
 - `tempArenaInfo.json` 与 `.wowsreplay` 读取；Windows 文件共享；二进制头 / 长度上限 / 截断保护；fixture 测试。
 - `StatValue`、账号/单船统计、球队聚合、输出模板渲染与 140 字符分段；保留 `tempArenaInfo` 的游戏内队伍顺序；24 人样例走通 `BattleSource → StatsProvider → Battlefield → OutputText → DTO`。
-- 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级、国家）；舰种图标改用游戏 `gui/fla/minimap/ship_icons_self` 的切角图标（BB/CA/DD/CV/SS 五张 SVG，旋转 90° 水平显示），文件来源的 `shipId` 会解析成真实舰船。
+- 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级、国家）；舰种图标改用游戏 `gui/fla/minimap/ship_icons_self` 的切角图标（BB/CA/DD/CV/SS 五张 SVG，内联 SVG 深/浅色自适应），等级数字跟在图标右侧；文件来源的 `shipId` 会解析成真实舰船。
 - WG Public / Vortex Provider：批量 account list/info/clans、每名玩家 ship stats；Vortex search/account/ship；transport 限流（100ms）、重试、超时、HTTP 代理；隐藏战绩、军团标签、fallback。
 - 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。CN Vortex 已用真实玩家 `用户_43255140057` 验证：1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742。
 - **CN 结算验证**：用真实 CN replay 解析出 24 人、胜负、时长、伤害/击杀/经验；结算面板与结束检测已接入。
@@ -184,13 +184,15 @@ pnpm tauri build --no-bundle
 - replay 目录 1.5s 轮询 + 300ms 防抖；启动时只自动加载 10 分钟内写过的对局；手动刷新/打开回放。
 - 设置 JSON（原子写）+ 设置界面；关注名单 JSON + 右键玩家菜单（三种状态切换、点当前状态取消、独立取消关注、复制玩家战绩）；140 字符分段开关。自动复制、上等马/下等马/隐藏马阈值与名单已按反馈移除。
 - Tauri 命令/事件、托盘（显示/隐藏/退出）、窗口状态恢复、原生文件对话框。
-- Quiet Bridge UI：镜像队伍、账号/单船纵列紧凑堆叠、`ColorStyle=2` 胜率数字、海猴雷达方形色块 + 🐵/🏅/🚫 标签、自己“你”标记、游戏内顺序、SVG KDE 图、悬停详情卡、深浅色、无边框标题栏；不显示阵容构成；带 onboarding/settings/menu 截图。
+- Quiet Bridge UI：镜像队伍、账号/单船纵列紧凑堆叠、`ColorStyle=2` 胜率数字、填满整行高度且直角的方形成分色块 + 🐵/🏅/🚫 标签、自己“你”标记、游戏内顺序、SVG KDE 图、悬停详情卡、深浅色、无边框标题栏；不显示阵容构成；带 onboarding/settings/menu 截图。
 - 战斗结束检测与结算：新的已完成 `.wowsreplay` 出现时发 `battle:ended`；用 `wows_replays` 解密 replay，提取 `commonList` / `playersPublicInfo` / `privateDataList`，映射成胜负、时长、伤害、击杀、经验、个人详细数据和基础经济，并打开全屏四页结算（总览/团队/个人/经济）；也可从输出栏重新打开。字段索引集中在 `replay_results.rs`，大版本更新需校准。
+- 游戏数据（仅展示）：设置里扫描游戏目录，读取 `game_info.xml`、本地化 `global.mo` 和 `scripts.zip`；从本地化列出 1,327 条船名，展示内置结算字段索引和来源说明。扫描不修改内置目录/字段。
 - MSIX manifest 通过 `makeappx`；release exe 已构建；已用自签证书签名（安装前需信任证书）。
 
 尚未实现 / 可选：
 
 - 结算字段常量随客户端版本变化；`wows_replays` 也不保证支持未来 replay 容器格式。经济页只解析基础经济数组，服务费/加成和勋带/命中分布未接入。
+- 游戏数据扫描只能直接读散装文件；GameParams/图标在 `res_packages` 内，需要额外包解包器；`scripts.zip` 是编译后的 pyc，结算字段索引来自内置 wows-constants，不能仅靠安装目录自动推导。
 - CN Vortex 已用真实玩家验证（1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742）；RU 真机链路未验证，仅 fixture。Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
 - 截图捕获；App Installer 托管/自动更新、Store 分发。
 - 船只目录自动更新；旧版数据迁移（按决策不做）。

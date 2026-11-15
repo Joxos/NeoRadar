@@ -149,6 +149,30 @@ export interface BattleResultsDto {
   economy: BattleEconomyDto | null;
 }
 
+export interface GameShipNameDto {
+  key: string;
+  name: string;
+}
+
+export interface FieldIndexDto {
+  name: string;
+  index: number;
+  source: string;
+}
+
+export interface GameDataReportDto {
+  gamePath: string;
+  clientVersion: string | null;
+  build: string | null;
+  locale: string | null;
+  localizationFile: string | null;
+  localizationEntries: number;
+  shipNames: GameShipNameDto[];
+  scriptsZip: string | null;
+  fieldIndices: FieldIndexDto[];
+  notes: string[];
+}
+
 export interface ToastEvent {
   level: string;
   message: string;

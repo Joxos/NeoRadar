@@ -25,6 +25,7 @@ pub fn run() {
             commands::load_sample_battle,
             commands::set_watch_status,
             commands::load_battle_results,
+            commands::scan_game_data,
             commands::copy_text,
             commands::app_info
         ])

@@ -1,5 +1,6 @@
 pub mod arena;
 pub mod file_source;
+pub mod game_data;
 pub mod paths;
 pub mod replay_results;
 pub mod sample;
@@ -14,6 +15,7 @@ pub use arena::{
     parse_arena_info, read_arena_info,
 };
 pub use file_source::FileBattleSource;
+pub use game_data::{FieldIndex, GameDataError, GameDataReport, GameShipName, scan_game_data};
 pub use paths::{
     ensure_user_data_dir, screenshot_dir, settings_file, user_data_dir, watchlist_file,
 };

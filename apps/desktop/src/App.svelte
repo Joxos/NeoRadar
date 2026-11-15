@@ -3,6 +3,7 @@
 
   import BalancePanel from './lib/components/BalancePanel.svelte';
   import DetailCard from './lib/components/DetailCard.svelte';
+  import GameDataPanel from './lib/components/GameDataPanel.svelte';
   import OutputConsole from './lib/components/OutputConsole.svelte';
   import PlayerMenu from './lib/components/PlayerMenu.svelte';
   import ResultsPanel from './lib/components/ResultsPanel.svelte';
@@ -26,12 +27,14 @@
     pickReplay,
     refreshBattle,
     saveSettings,
+    scanGameData,
     setWatchStatus
   } from './lib/ipc';
   import type {
     BattlePhase,
     BattleResultsDto,
     BattlefieldDto,
+    GameDataReportDto,
     PlayerDto,
     SettingsDto,
     Side
@@ -49,6 +52,8 @@
   let results = $state<BattleResultsDto | null>(null);
   let resultsOpen = $state(false);
   let resultTab = $state<'overview' | 'team' | 'personal' | 'economy'>('overview');
+  let gameData = $state<GameDataReportDto | null>(null);
+  let gameDataOpen = $state(false);
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   let unlisten: Array<() => void> = [];
@@ -75,6 +80,10 @@
     const previewTab = params.get('restab');
     if (previewTab === 'team' || previewTab === 'personal' || previewTab === 'economy') {
       resultTab = previewTab;
+    }
+    const previewTheme = params.get('theme');
+    if (previewTheme === 'dark' || previewTheme === 'light') {
+      theme = previewTheme;
     }
     if (params.get('settings') === '1') {
       settingsOpen = true;
@@ -135,6 +144,15 @@
           resultsOpen = true;
         } catch (cause) {
           notify(`样例结算加载失败：${message(cause)}`);
+        }
+      }
+      if (params.get('gamedata') === '1') {
+        try {
+          const response = await fetch('/sample-game-data.json');
+          gameData = (await response.json()) as GameDataReportDto;
+          gameDataOpen = true;
+        } catch (cause) {
+          notify(`样例游戏数据加载失败：${message(cause)}`);
         }
       }
       return;
@@ -290,6 +308,21 @@
     menu = null;
     hover = null;
     settingsOpen = true;
+  }
+
+  async function openGameData(): Promise<void> {
+    if (!settings?.gamePath) {
+      notify('请先在设置中填写游戏路径');
+      return;
+    }
+    settingsOpen = false;
+    notify('正在读取游戏数据…');
+    try {
+      gameData = await scanGameData();
+      gameDataOpen = true;
+    } catch (cause) {
+      notify(`游戏数据读取失败：${message(cause)}`);
+    }
   }
 
   function handleAction(action: string): void {
@@ -482,7 +515,12 @@
     settings={settings}
     onsave={saveSettingsAction}
     onclose={() => (settingsOpen = false)}
+    onscan={openGameData}
   />
+{/if}
+
+{#if gameDataOpen && gameData}
+  <GameDataPanel report={gameData} onclose={() => (gameDataOpen = false)} />
 {/if}
 
 {#if resultsOpen && results}

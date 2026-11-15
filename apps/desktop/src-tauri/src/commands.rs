@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
 use neoradar_domain::{Server, WatchStatus};
-use neoradar_infrastructure::{Settings, read_battle_results};
+use neoradar_infrastructure::{
+    GameDataReport, Settings, read_battle_results, scan_game_data as scan_install_data,
+};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::contracts::{AppInfoDto, BattleResultsDto, BattlefieldDto};
@@ -132,6 +134,19 @@ pub async fn load_battle_results(
     })
     .await
     .map_err(|error| format!("结算解析任务失败：{error}"))?
+}
+
+#[tauri::command]
+pub async fn scan_game_data(state: State<'_, Arc<AppState>>) -> Result<GameDataReport, String> {
+    let game_path = state.settings().game_path;
+    if game_path.trim().is_empty() {
+        return Err("请先在设置中填写游戏路径。".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        scan_install_data(std::path::Path::new(&game_path)).map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| format!("游戏数据扫描任务失败：{error}"))?
 }
 
 #[tauri::command]
