@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playerLabel } from '../format';
   import type { PlayerDto } from '../types';
 
   let {
@@ -25,7 +26,7 @@
 <button class="player-menu-backdrop" aria-label="关闭玩家菜单" onclick={onclose}></button>
 <div class="player-menu" style="left:{left}px; top:{top}px" role="menu">
   <div class="player-menu-head">
-    <span>{#if player.clanTag}[{player.clanTag}] {/if}{player.name}</span>
+    <span>{playerLabel(player)}</span>
     <span>{player.ship.name}</span>
   </div>
   <button role="menuitem" disabled={disabled} class:active={player.watchStatus === 'positive'} onclick={() => onselect('positive')}>
@@ -38,9 +39,6 @@
     作弊嫌疑
   </button>
   <div class="player-menu-sep"></div>
-  <button role="menuitem" disabled={disabled} onclick={() => onselect('none')}>
-    取消关注
-  </button>
   <button role="menuitem" onclick={oncopy}>复制战绩</button>
   <div class="player-menu-sep"></div>
   <button role="menuitem" class="player-menu-cancel" onclick={onclose}>关闭菜单</button>

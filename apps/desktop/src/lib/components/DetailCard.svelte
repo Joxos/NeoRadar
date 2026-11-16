@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { known, num, pct, tierLabel } from '../format';
+  import { known, num, pct, playerLabel, tierLabel } from '../format';
   import type { PlayerDto, Side } from '../types';
 
   let {
@@ -21,9 +21,7 @@
 
 <div class="detail show" data-side={side} style="left:{left}px; top:{top}px;">
   <div class="detail-head">
-    <span class="detail-name">
-      {#if player.clanTag}[{player.clanTag}] {/if}{player.name}
-    </span>
+    <span class="detail-name">{playerLabel(player)}</span>
     <span class="detail-ship">{player.ship.name} · {tierLabel(player.ship.tier)}</span>
   </div>
 

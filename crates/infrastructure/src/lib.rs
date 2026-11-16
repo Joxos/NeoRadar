@@ -3,7 +3,6 @@ pub mod file_source;
 pub mod game_data;
 pub mod paths;
 pub mod replay_results;
-pub mod sample;
 pub mod server_resolver;
 pub mod settings;
 pub mod ship_catalog;
@@ -22,7 +21,6 @@ pub use paths::{
 pub use replay_results::{
     BattleEconomy, BattleResultPlayer, BattleResults, ReplayResultsError, read_battle_results,
 };
-pub use sample::{SampleBattleSource, SampleStatsProvider};
 pub use server_resolver::{ServerResolveError, resolve_server};
 pub use settings::{Settings, SettingsError, SettingsStore};
 pub use ship_catalog::{CatalogError, ShipCatalog};

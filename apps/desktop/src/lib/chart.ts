@@ -25,10 +25,10 @@ export interface BalanceChart {
 
 const MIN = 38;
 const MAX = 68;
-const WIDTH = 360;
-const BASE_Y = 186;
-const AMPLITUDE = 92;
-const PAD = 8;
+const WIDTH = 400;
+const BASE_Y = 160;
+const AMPLITUDE = 78;
+const PAD = 10;
 const TICKS = [40, 45, 50, 55, 60, 65];
 
 const xFor = (value: number): number =>

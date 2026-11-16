@@ -104,6 +104,22 @@ export interface BattleStateEvent {
   message: string | null;
 }
 
+export interface BattleProgressEvent {
+  stage: string;
+  done: number;
+  total: number;
+  message: string;
+}
+
+export type LogLevel = 'info' | 'success' | 'warn' | 'error';
+
+export interface LogEntry {
+  id: number;
+  time: string;
+  level: LogLevel;
+  message: string;
+}
+
 export interface BattleEndedEvent {
   replayPath: string;
 }
@@ -147,30 +163,6 @@ export interface BattleResultsDto {
   battleType: string | null;
   players: BattleResultPlayerDto[];
   economy: BattleEconomyDto | null;
-}
-
-export interface GameShipNameDto {
-  key: string;
-  name: string;
-}
-
-export interface FieldIndexDto {
-  name: string;
-  index: number;
-  source: string;
-}
-
-export interface GameDataReportDto {
-  gamePath: string;
-  clientVersion: string | null;
-  build: string | null;
-  locale: string | null;
-  localizationFile: string | null;
-  localizationEntries: number;
-  shipNames: GameShipNameDto[];
-  scriptsZip: string | null;
-  fieldIndices: FieldIndexDto[];
-  notes: string[];
 }
 
 export interface ToastEvent {

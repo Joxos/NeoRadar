@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { battleTypeLabel, num } from '../format';
+  import { battleTypeLabel, mapLabel, num } from '../format';
   import type { BattleResultPlayerDto, BattleResultsDto } from '../types';
   import ShipTypeIcon from './ShipTypeIcon.svelte';
 
@@ -146,7 +146,7 @@
       <h1 id="results-title">战斗结算</h1>
     </div>
     <div class="results-top-meta">
-      <span>{results.mapName ?? '未知地图'}</span>
+      <span>{mapLabel(results.mapName)}</span>
       <span class="sep">·</span>
       <span>{battleTypeLabel(results.battleType ?? '')}</span>
       <span class="sep">·</span>

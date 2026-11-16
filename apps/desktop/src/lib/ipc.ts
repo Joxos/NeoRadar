@@ -6,10 +6,10 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { DEFAULT_SETTINGS } from './settings';
 import type {
   BattleEndedEvent,
+  BattleProgressEvent,
   BattleResultsDto,
   BattleStateEvent,
   BattlefieldDto,
-  GameDataReportDto,
   SettingsDto,
   ToastEvent
 } from './types';
@@ -57,9 +57,9 @@ export async function getCurrentBattle(): Promise<BattlefieldDto | null> {
   return invoke<BattlefieldDto | null>('get_current_battle');
 }
 
-export async function refreshBattle(): Promise<BattlefieldDto> {
+export async function refreshBattle(): Promise<BattlefieldDto | null> {
   requireTauri();
-  return invoke<BattlefieldDto>('refresh_battle');
+  return invoke<BattlefieldDto | null>('refresh_battle');
 }
 
 export async function setWatchStatus(
@@ -134,6 +134,13 @@ export async function onBattleReady(
   return listen<BattlefieldDto>('battle:ready', (event) => handler(event.payload));
 }
 
+export async function onBattleProgress(
+  handler: (payload: BattleProgressEvent) => void
+): Promise<UnlistenFn> {
+  if (!isTauri) return () => {};
+  return listen<BattleProgressEvent>('battle:progress', (event) => handler(event.payload));
+}
+
 export async function onToast(
   handler: (payload: ToastEvent) => void
 ): Promise<UnlistenFn> {
@@ -151,11 +158,6 @@ export async function onBattleEnded(
 export async function loadBattleResults(replayPath: string): Promise<BattleResultsDto> {
   requireTauri();
   return invoke<BattleResultsDto>('load_battle_results', { replayPath });
-}
-
-export async function scanGameData(): Promise<GameDataReportDto> {
-  requireTauri();
-  return invoke<GameDataReportDto>('scan_game_data');
 }
 
 export type WindowAction = 'minimize' | 'toggleMaximize' | 'close';

@@ -1,420 +1,18 @@
 {
-  "battleType": "RandomBattle",
-  "mapName": "断层线",
-  "startedAt": "2026-11-15T16:33:10",
-  "server": "ASIA",
+  "battleType": "pvp",
+  "mapName": "spaces/50_Gold_harbor",
+  "startedAt": "2026-11-15T16:27:18",
+  "server": "CN",
   "allies": [
     {
-      "accountId": 100001,
-      "name": "深海",
-      "clanTag": "APES",
-      "relation": "self",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540001,
-        "name": "Yamato",
-        "class": "BB",
-        "classLabel": "战列舰",
-        "tier": 10,
-        "nation": "japan"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 12480.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.584
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1780.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 118420.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 312.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.612
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 112540.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.571
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.564
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.558
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.589
-        }
-      },
-      "watchStatus": "positive",
-      "hidden": false
-    },
-    {
-      "accountId": 100002,
-      "name": "冰河",
-      "clanTag": "KAMI",
+      "accountId": 7048026624,
+      "name": "醉美不过",
+      "clanTag": "H-A",
       "relation": "ally",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540002,
-        "name": "Petropavlovsk",
-        "class": "CA",
-        "classLabel": "巡洋舰",
-        "tier": 10,
-        "nation": "ussr"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 9820.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.561
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1620.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 96400.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 418.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.578
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 92110.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.552
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.549
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.541
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.568
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 100003,
-      "name": "风铃",
-      "clanTag": "APES",
-      "relation": "ally",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540003,
-        "name": "Shimakaze",
-        "class": "DD",
-        "classLabel": "驱逐舰",
-        "tier": 10,
-        "nation": "japan"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 15320.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.472
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1310.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 58200.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 1064.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.441
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 54120.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.468
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.479
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.482
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.474
-        }
-      },
-      "watchStatus": "negative",
-      "hidden": false
-    },
-    {
-      "accountId": 100004,
-      "name": "白鲸",
-      "clanTag": "SEA",
-      "relation": "ally",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540004,
-        "name": "Gearing",
-        "class": "DD",
-        "classLabel": "驱逐舰",
-        "tier": 10,
-        "nation": "usa"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 7640.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.526
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1400.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 61400.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 236.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.54
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 62800.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.521
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.528
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.533
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.536
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 100005,
-      "name": "北风",
-      "clanTag": "KAMI",
-      "relation": "ally",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540005,
-        "name": "Halland",
-        "class": "DD",
-        "classLabel": "驱逐舰",
-        "tier": 10,
-        "nation": "europe"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 11200.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.548
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1480.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 66800.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 522.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.556
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 68100.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.54
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.537
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.544
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.551
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 100006,
-      "name": "孤狼",
-      "clanTag": "APES",
-      "relation": "ally",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540006,
-        "name": "Montana",
-        "class": "BB",
-        "classLabel": "战列舰",
-        "tier": 10,
-        "nation": "usa"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 22100.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.498
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1690.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 104800.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 1840.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.482
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 96300.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.491
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.504
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.51
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.512
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 100007,
-      "name": "苍蓝",
-      "clanTag": "SEA",
-      "relation": "ally",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540007,
-        "name": "Des Moines",
+        "id": 4273911792,
+        "name": "得梅因",
         "class": "CA",
         "classLabel": "巡洋舰",
         "tier": 10,
@@ -424,198 +22,265 @@
         "account": {
           "battles": {
             "state": "known",
-            "value": 8930.0
+            "value": 8884.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.553
+            "value": 0.4842413327330031
           },
           "avgExp": {
             "state": "known",
-            "value": 1710.0
+            "value": 988.9477712742008
           },
           "avgDmg": {
             "state": "known",
-            "value": 102300.0
+            "value": 52828.08307068888
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 604.0
+            "value": 137.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.564
+            "value": 0.4744525547445255
           },
           "avgDmg": {
             "state": "known",
-            "value": 108900.0
+            "value": 50876.70802919708
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.547
+          "value": 0.48438028645539644
         },
         "div2Winrate": {
           "state": "known",
-          "value": 0.551
+          "value": 0.4666666666666667
         },
         "div3Winrate": {
           "state": "known",
-          "value": 0.559
+          "value": 0.0
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.567
+          "value": 0.4823676899332854
         }
       },
       "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 100008,
-      "name": "铁锚",
-      "clanTag": "APES",
+      "accountId": 7055588570,
+      "name": "场均伤害一万八~",
+      "clanTag": "南通舰队",
       "relation": "ally",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540008,
-        "name": "Kremlin",
+        "id": 3340645584,
+        "name": "旅安 (黑)",
+        "class": "DD",
+        "classLabel": "驱逐舰",
+        "tier": 10,
+        "nation": "pan_asia"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 16531.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5201137257274212
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1193.0713810416792
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 80897.18184017905
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 667.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5562218890554723
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 49883.266866566715
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.520147628267183
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.3333333333333333
+        },
+        "div3Winrate": {
+          "state": "unavailable",
+          "value": null
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5273516304307011
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7048341013,
+      "name": "atomforce",
+      "clanTag": "COSCO",
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 4179507152,
+        "name": "果敢",
+        "class": "DD",
+        "classLabel": "驱逐舰",
+        "tier": 10,
+        "nation": "uk"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 16424.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5404895275207015
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1119.6405260594252
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 55445.60825621042
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 1673.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5355648535564853
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 49944.90675433353
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5404895275207015
+        },
+        "div2Winrate": {
+          "state": "unavailable",
+          "value": null
+        },
+        "div3Winrate": {
+          "state": "unavailable",
+          "value": null
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5395045927278582
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7052578380,
+      "name": "比龟慢的小兔子",
+      "clanTag": "KNSJD",
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 3445569264,
+        "name": "黑色风暴",
         "class": "BB",
         "classLabel": "战列舰",
         "tier": 10,
-        "nation": "ussr"
+        "nation": "italy"
       },
       "stats": {
         "account": {
           "battles": {
             "state": "known",
-            "value": 13450.0
+            "value": 10418.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.514
+            "value": 0.49779228258782876
           },
           "avgExp": {
             "state": "known",
-            "value": 1740.0
+            "value": 1099.5815895565368
           },
           "avgDmg": {
             "state": "known",
-            "value": 109600.0
+            "value": 75043.34805144941
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 782.0
+            "value": 247.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.509
+            "value": 0.4939271255060729
           },
           "avgDmg": {
             "state": "known",
-            "value": 105400.0
+            "value": 120426.91497975709
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.508
+          "value": 0.4977440721896899
         },
         "div2Winrate": {
           "state": "known",
-          "value": 0.516
+          "value": 1.0
         },
         "div3Winrate": {
-          "state": "known",
-          "value": 0.522
+          "state": "unavailable",
+          "value": null
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.529
+          "value": 0.4969961110689225
         }
       },
       "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 100009,
-      "name": "夜航",
-      "clanTag": "SEA",
+      "accountId": 7052203975,
+      "name": "三亚123456",
+      "clanTag": null,
       "relation": "ally",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540009,
-        "name": "Worcester",
-        "class": "CA",
-        "classLabel": "巡洋舰",
-        "tier": 10,
-        "nation": "usa"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 6780.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.537
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1650.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 98600.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 391.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.548
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 94200.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.532
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.536
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.541
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.54
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 100010,
-      "name": "雾岛",
-      "clanTag": "KAMI",
-      "relation": "ally",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540010,
-        "name": "Venezia",
+        "id": 3760109296,
+        "name": "那不勒斯",
         "class": "CA",
         "classLabel": "巡洋舰",
         "tier": 10,
@@ -625,131 +290,131 @@
         "account": {
           "battles": {
             "state": "known",
-            "value": 10560.0
+            "value": 3006.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.579
+            "value": 0.4820359281437126
           },
           "avgExp": {
             "state": "known",
-            "value": 1820.0
+            "value": 972.6467065868263
           },
           "avgDmg": {
             "state": "known",
-            "value": 121300.0
+            "value": 52360.584165003325
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 908.0
+            "value": 379.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.581
+            "value": 0.503957783641161
           },
           "avgDmg": {
             "state": "known",
-            "value": 126800.0
+            "value": 57257.2401055409
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.568
+          "value": 0.48294314381270903
         },
         "div2Winrate": {
           "state": "known",
-          "value": 0.574
+          "value": 0.3125
         },
         "div3Winrate": {
-          "state": "known",
-          "value": 0.562
+          "state": "unavailable",
+          "value": null
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.582
+          "value": 0.48685483265934953
         }
       },
       "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 100011,
-      "name": "雷电",
-      "clanTag": "SEA",
-      "relation": "ally",
-      "server": "ASIA",
+      "accountId": 7064438076,
+      "name": "用户_43255140057",
+      "clanTag": "626",
+      "relation": "self",
+      "server": "CN",
       "ship": {
-        "id": 3540011,
-        "name": "Alaska",
-        "class": "CA",
-        "classLabel": "巡洋舰",
-        "tier": 9,
-        "nation": "usa"
+        "id": 4179572688,
+        "name": "征服者",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "uk"
       },
       "stats": {
         "account": {
           "battles": {
             "state": "known",
-            "value": 18770.0
+            "value": 1217.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.486
+            "value": 0.5373870172555464
           },
           "avgExp": {
             "state": "known",
-            "value": 1520.0
+            "value": 1157.0476581758423
           },
           "avgDmg": {
             "state": "known",
-            "value": 87400.0
+            "value": 83404.10517666393
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 1326.0
+            "value": 58.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.475
+            "value": 0.5172413793103449
           },
           "avgDmg": {
             "state": "known",
-            "value": 81200.0
+            "value": 114741.68965517242
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.48
+          "value": 0.50661853188929
         },
         "div2Winrate": {
           "state": "known",
-          "value": 0.492
+          "value": 0.6021505376344086
         },
         "div3Winrate": {
           "state": "known",
-          "value": 0.487
+          "value": 0.6428571428571429
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.503
+          "value": 0.5206554040301241
         }
       },
       "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 100012,
-      "name": "隐者",
-      "clanTag": "SEA",
+      "accountId": 7051377631,
+      "name": "红烧茄子",
+      "clanTag": null,
       "relation": "ally",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540013,
-        "name": "U-2501",
+        "id": 3759585072,
+        "name": "U-4501",
         "class": "SS",
         "classLabel": "潜艇",
         "tier": 10,
@@ -758,605 +423,404 @@
       "stats": {
         "account": {
           "battles": {
-            "state": "hidden",
+            "state": "known",
+            "value": 4490.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5028953229398664
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 868.1209354120267
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 34735.32026726058
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 151.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.4768211920529801
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 26826.12582781457
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5029491833030852
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.5
+        },
+        "div3Winrate": {
+          "state": "unavailable",
+          "value": null
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.4977061587853033
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7049848384,
+      "name": "哈苏风灬",
+      "clanTag": "P_L_A",
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 4179572528,
+        "name": "大选帝侯",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 4447.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.4938160557679334
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 843.8228018889139
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 36502.39149988756
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 25.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.44
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 54147.64
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.4924611459058223
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.4673913043478261
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.6818181818181818
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.48824587981453427
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7049928081,
+      "name": "呆呆向前冲2017",
+      "clanTag": "Z1977",
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 3549869360,
+        "name": "鹰",
+        "class": "SS",
+        "classLabel": "潜艇",
+        "tier": 10,
+        "nation": "europe"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "unavailable",
             "value": null
           },
           "winrate": {
-            "state": "hidden",
+            "state": "unavailable",
             "value": null
           },
           "avgExp": {
-            "state": "hidden",
+            "state": "unavailable",
             "value": null
           },
           "avgDmg": {
-            "state": "hidden",
+            "state": "unavailable",
             "value": null
           }
         },
         "ship": {
           "battles": {
-            "state": "hidden",
+            "state": "unavailable",
             "value": null
           },
           "winrate": {
-            "state": "hidden",
+            "state": "unavailable",
             "value": null
           },
           "avgDmg": {
-            "state": "hidden",
+            "state": "unavailable",
             "value": null
           }
         },
         "soloWinrate": {
-          "state": "hidden",
+          "state": "unavailable",
           "value": null
         },
         "div2Winrate": {
-          "state": "hidden",
+          "state": "unavailable",
           "value": null
         },
         "div3Winrate": {
-          "state": "hidden",
+          "state": "unavailable",
           "value": null
         },
         "weightedWinrate": {
-          "state": "hidden",
+          "state": "unavailable",
           "value": null
         }
       },
       "watchStatus": "none",
-      "hidden": true
+      "hidden": false
+    },
+    {
+      "accountId": 7057689379,
+      "name": "shigre 233",
+      "clanTag": "YBZFL",
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 4074714832,
+        "name": "鳣",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "japan"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 7274.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5468792961231784
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1251.018971679956
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 88662.49078911191
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 817.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5385556915544676
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 128687.65361077111
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.549963530269876
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.4975728155339806
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.42857142857142855
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5466788361403243
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7048319670,
+      "name": "东皇帝钟",
+      "clanTag": "IN",
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 3676223184,
+        "name": "狤 (黑)",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "japan"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 10284.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5239206534422404
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1066.4391287436795
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 69741.02528199145
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 279.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.45878136200716846
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 62907.4229390681
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.522371250127982
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.5634743875278396
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.4852941176470588
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5102057011277645
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7050937131,
+      "name": "H先帝爷",
+      "clanTag": null,
+      "relation": "ally",
+      "server": "CN",
+      "ship": {
+        "id": 4074714928,
+        "name": "施里芬",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 9146.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5134485020774109
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1122.9120927181282
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 67967.928383993
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 256.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.50390625
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 79143.34765625
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5134691195795007
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.46153846153846156
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 1.0
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5115414224779479
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
     }
   ],
   "enemies": [
     {
-      "accountId": 200001,
-      "name": "寒鸦",
-      "clanTag": "WOLF",
+      "accountId": 7047862136,
+      "name": "碰上我是你的错",
+      "clanTag": "IMMO",
       "relation": "enemy",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540006,
-        "name": "Montana",
+        "id": 4179572464,
+        "name": "克里斯托弗·哥伦布",
         "class": "BB",
         "classLabel": "战列舰",
-        "tier": 10,
-        "nation": "usa"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 19870.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.502
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1650.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 101200.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 2010.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.511
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 99400.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.494
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.501
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.497
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.498
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200002,
-      "name": "赤城",
-      "clanTag": "WOLF",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540012,
-        "name": "Hakuryu",
-        "class": "CV",
-        "classLabel": "航母",
-        "tier": 10,
-        "nation": "japan"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 6120.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.551
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1880.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 131800.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 274.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.568
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 142600.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.542
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.531
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.528
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.538
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200003,
-      "name": "猫耳",
-      "clanTag": "NEKO",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540003,
-        "name": "Shimakaze",
-        "class": "DD",
-        "classLabel": "驱逐舰",
-        "tier": 10,
-        "nation": "japan"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 24310.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.468
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1280.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 54800.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 3140.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.432
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 51200.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.461
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.454
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.46
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.459
-        }
-      },
-      "watchStatus": "negative",
-      "hidden": false
-    },
-    {
-      "accountId": 200004,
-      "name": "月影",
-      "clanTag": "NEKO",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540002,
-        "name": "Petropavlovsk",
-        "class": "CA",
-        "classLabel": "巡洋舰",
-        "tier": 10,
-        "nation": "ussr"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 8760.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.534
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1580.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 92800.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 386.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.529
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 88400.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.528
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.534
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.53
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.532
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200005,
-      "name": "灰烬",
-      "clanTag": "WOLF",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540008,
-        "name": "Kremlin",
-        "class": "BB",
-        "classLabel": "战列舰",
-        "tier": 10,
-        "nation": "ussr"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 16780.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.489
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1660.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 103100.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 1240.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.478
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 98200.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.482
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.491
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.484
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.496
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200006,
-      "name": "银翼",
-      "clanTag": "NEKO",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540005,
-        "name": "Halland",
-        "class": "DD",
-        "classLabel": "驱逐舰",
-        "tier": 10,
-        "nation": "europe"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 9940.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.517
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1430.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 63200.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 468.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.522
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 64800.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.51
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.514
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.521
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.518
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200007,
-      "name": "猎手",
-      "clanTag": "WOLF",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540004,
-        "name": "Gearing",
-        "class": "DD",
-        "classLabel": "驱逐舰",
-        "tier": 10,
-        "nation": "usa"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 13220.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.495
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1370.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 59600.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 792.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.504
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 57400.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.489
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.496
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.492
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.488
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200008,
-      "name": "赤瞳",
-      "clanTag": "NEKO",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540007,
-        "name": "Des Moines",
-        "class": "CA",
-        "classLabel": "巡洋舰",
-        "tier": 10,
-        "nation": "usa"
-      },
-      "stats": {
-        "account": {
-          "battles": {
-            "state": "known",
-            "value": 7210.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.542
-          },
-          "avgExp": {
-            "state": "known",
-            "value": 1670.0
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 100400.0
-          }
-        },
-        "ship": {
-          "battles": {
-            "state": "known",
-            "value": 512.0
-          },
-          "winrate": {
-            "state": "known",
-            "value": 0.553
-          },
-          "avgDmg": {
-            "state": "known",
-            "value": 106800.0
-          }
-        },
-        "soloWinrate": {
-          "state": "known",
-          "value": 0.536
-        },
-        "div2Winrate": {
-          "state": "known",
-          "value": 0.54
-        },
-        "div3Winrate": {
-          "state": "known",
-          "value": 0.538
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.542
-        }
-      },
-      "watchStatus": "none",
-      "hidden": false
-    },
-    {
-      "accountId": 200009,
-      "name": "霜刃",
-      "clanTag": "WOLF",
-      "relation": "enemy",
-      "server": "ASIA",
-      "ship": {
-        "id": 3540010,
-        "name": "Venezia",
-        "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "italy"
       },
@@ -1364,131 +828,198 @@
         "account": {
           "battles": {
             "state": "known",
-            "value": 11080.0
+            "value": 8302.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.528
+            "value": 0.4873524451939292
           },
           "avgExp": {
             "state": "known",
-            "value": 1740.0
+            "value": 1022.699710913033
           },
           "avgDmg": {
             "state": "known",
-            "value": 114800.0
+            "value": 54135.074560346904
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 846.0
+            "value": 103.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.517
+            "value": 0.4368932038834951
           },
           "avgDmg": {
             "state": "known",
-            "value": 118200.0
+            "value": 90816.98058252427
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.521
+          "value": 0.48734939759036144
         },
         "div2Winrate": {
           "state": "known",
-          "value": 0.526
+          "value": 1.0
         },
         "div3Winrate": {
           "state": "known",
-          "value": 0.532
+          "value": 0.0
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.529
+          "value": 0.4772685282547127
         }
       },
       "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 200010,
-      "name": "夜莺",
-      "clanTag": "NEKO",
+      "accountId": 7048360970,
+      "name": "总有DD想害朕",
+      "clanTag": null,
       "relation": "enemy",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540009,
-        "name": "Worcester",
-        "class": "CA",
-        "classLabel": "巡洋舰",
+        "id": 4282267344,
+        "name": "芒",
+        "class": "DD",
+        "classLabel": "驱逐舰",
         "tier": 10,
-        "nation": "usa"
+        "nation": "japan"
       },
       "stats": {
         "account": {
           "battles": {
             "state": "known",
-            "value": 20140.0
+            "value": 17212.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.479
+            "value": 0.5128979781547758
           },
           "avgExp": {
             "state": "known",
-            "value": 1540.0
+            "value": 1070.15582151987
           },
           "avgDmg": {
             "state": "known",
-            "value": 91200.0
+            "value": 56237.194747850335
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 2680.0
+            "value": 2481.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.466
+            "value": 0.5388956066102378
           },
           "avgDmg": {
             "state": "known",
-            "value": 88400.0
+            "value": 50832.47924224103
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.472
+          "value": 0.5128979781547758
         },
         "div2Winrate": {
-          "state": "known",
-          "value": 0.468
+          "state": "unavailable",
+          "value": null
         },
         "div3Winrate": {
-          "state": "known",
-          "value": 0.475
+          "state": "unavailable",
+          "value": null
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.471
+          "value": 0.5180975038458682
         }
       },
-      "watchStatus": "cheater",
+      "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 200011,
-      "name": "雷霆",
-      "clanTag": "WOLF",
+      "accountId": 7048277618,
+      "name": "清林紫藤",
+      "clanTag": "渝都",
       "relation": "enemy",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540001,
-        "name": "Yamato",
+        "id": 3549869360,
+        "name": "鹰",
+        "class": "SS",
+        "classLabel": "潜艇",
+        "tier": 10,
+        "nation": "europe"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 8567.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5363604529006654
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1213.2985876035953
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 59336.49515583051
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 26.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.4230769230769231
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 55796.38461538462
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5361344537815126
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.5083682008368201
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.5790960451977402
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5260771956150223
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7063713661,
+      "name": "Yukkikaze",
+      "clanTag": "DOLLS",
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 4074714832,
+        "name": "鳣",
         "class": "BB",
         "classLabel": "战列舰",
         "tier": 10,
@@ -1498,64 +1029,399 @@
         "account": {
           "battles": {
             "state": "known",
-            "value": 15360.0
+            "value": 978.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.563
+            "value": 0.591002044989775
           },
           "avgExp": {
             "state": "known",
-            "value": 1790.0
+            "value": 1361.3098159509202
           },
           "avgDmg": {
             "state": "known",
-            "value": 116200.0
+            "value": 92904.57157464213
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 1142.0
+            "value": 163.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.574
+            "value": 0.5950920245398773
           },
           "avgDmg": {
             "state": "known",
-            "value": 119600.0
+            "value": 119485.94478527608
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.559
+          "value": 0.591002044989775
         },
         "div2Winrate": {
-          "state": "known",
-          "value": 0.564
+          "state": "unavailable",
+          "value": null
         },
         "div3Winrate": {
-          "state": "known",
-          "value": 0.558
+          "state": "unavailable",
+          "value": null
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.571
+          "value": 0.5918200408997956
         }
       },
       "watchStatus": "none",
       "hidden": false
     },
     {
-      "accountId": 200012,
-      "name": "白鸦",
-      "clanTag": "NEKO",
+      "accountId": 7063916774,
+      "name": "用户_59277676543",
+      "clanTag": "STS",
       "relation": "enemy",
-      "server": "ASIA",
+      "server": "CN",
       "ship": {
-        "id": 3540013,
-        "name": "U-2501",
+        "id": 4179539152,
+        "name": "临海",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "pan_asia"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 1150.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.4252173913043478
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 750.5930434782608
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 33904.153913043476
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 579.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.38860103626943004
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 38068.362694300515
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.4252173913043478
+        },
+        "div2Winrate": {
+          "state": "unavailable",
+          "value": null
+        },
+        "div3Winrate": {
+          "state": "unavailable",
+          "value": null
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.4178941202973643
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7049922091,
+      "name": "基洛级核2016版新驱逐舰",
+      "clanTag": null,
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 4074714928,
+        "name": "施里芬",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 6956.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.49137435307648075
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1003.8884416331225
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 53335.47239792984
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 381.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.49606299212598426
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 71891.8530183727
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.4912962163717451
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.5
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.6666666666666666
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.4922624804803145
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7048259454,
+      "name": "开船骑马打大火包",
+      "clanTag": null,
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 4074714832,
+        "name": "鳣",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "japan"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 14285.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5252362618130907
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1096.3912495624782
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 68734.62947147357
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 14.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 90257.85714285714
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5248349124318117
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.49673202614379086
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.575
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.5236954270349362
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7049636401,
+      "name": "魏武·挥鞭",
+      "clanTag": "HAM1",
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 3539908400,
+        "name": "不来梅",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "germany"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 9338.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.45245234525594347
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 973.7785393017776
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 52725.85928464339
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 59.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5254237288135594
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 78131.59322033898
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.46890785577425537
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.41531322505800466
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.44244105409153955
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.4737474726954368
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7048325134,
+      "name": "我去问问无",
+      "clanTag": null,
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 4179572720,
+        "name": "佛蒙特",
+        "class": "BB",
+        "classLabel": "战列舰",
+        "tier": 10,
+        "nation": "usa"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 7221.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5326132114665558
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1079.1096800997093
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 59093.43096524027
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 35.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.42857142857142855
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 93355.82857142857
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5335199440167949
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.3902439024390244
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.5142857142857142
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.520969811952458
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7048033553,
+      "name": "D.K桑",
+      "clanTag": "PANDA",
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 3759585072,
+        "name": "U-4501",
         "class": "SS",
         "classLabel": "潜艇",
         "tier": 10,
@@ -1565,50 +1431,184 @@
         "account": {
           "battles": {
             "state": "known",
-            "value": 5340.0
+            "value": 3930.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.506
+            "value": 0.47862595419847326
           },
           "avgExp": {
             "state": "known",
-            "value": 1260.0
+            "value": 963.5513994910941
           },
           "avgDmg": {
             "state": "known",
-            "value": 47800.0
+            "value": 60878.153944020356
           }
         },
         "ship": {
           "battles": {
             "state": "known",
-            "value": 214.0
+            "value": 282.0
           },
           "winrate": {
             "state": "known",
-            "value": 0.491
+            "value": 0.37943262411347517
           },
           "avgDmg": {
             "state": "known",
-            "value": 45200.0
+            "value": 18411.173758865247
           }
         },
         "soloWinrate": {
           "state": "known",
-          "value": 0.5
+          "value": 0.4787369493251846
         },
         "div2Winrate": {
           "state": "known",
-          "value": 0.504
+          "value": 0.3333333333333333
         },
         "div3Winrate": {
-          "state": "known",
-          "value": 0.512
+          "state": "unavailable",
+          "value": null
         },
         "weightedWinrate": {
           "state": "known",
-          "value": 0.506
+          "value": 0.45884054956685266
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7059651101,
+      "name": "七海娜娜",
+      "clanTag": "欧皇",
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 3655218960,
+        "name": "特隆普",
+        "class": "DD",
+        "classLabel": "驱逐舰",
+        "tier": 10,
+        "nation": "netherlands"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 1878.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.5053248136315229
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 1079.4179978700745
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 74753.38125665602
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 10.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.2
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 86875.7
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.5076169749727966
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.38235294117647056
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.5
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.4964694876223373
+        }
+      },
+      "watchStatus": "none",
+      "hidden": false
+    },
+    {
+      "accountId": 7048339115,
+      "name": "闪电悲哀",
+      "clanTag": "8T8",
+      "relation": "enemy",
+      "server": "CN",
+      "ship": {
+        "id": 3550394192,
+        "name": "布伦努斯",
+        "class": "CA",
+        "classLabel": "巡洋舰",
+        "tier": 10,
+        "nation": "france"
+      },
+      "stats": {
+        "account": {
+          "battles": {
+            "state": "known",
+            "value": 11082.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.48926186608915356
+          },
+          "avgExp": {
+            "state": "known",
+            "value": 952.6225410575709
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 44823.46399566865
+          }
+        },
+        "ship": {
+          "battles": {
+            "state": "known",
+            "value": 22.0
+          },
+          "winrate": {
+            "state": "known",
+            "value": 0.45454545454545453
+          },
+          "avgDmg": {
+            "state": "known",
+            "value": 85344.0
+          }
+        },
+        "soloWinrate": {
+          "state": "known",
+          "value": 0.4892703862660944
+        },
+        "div2Winrate": {
+          "state": "known",
+          "value": 0.49586776859504134
+        },
+        "div3Winrate": {
+          "state": "known",
+          "value": 0.4
+        },
+        "weightedWinrate": {
+          "state": "known",
+          "value": 0.48673574878348813
         }
       },
       "watchStatus": "none",
@@ -1618,21 +1618,21 @@
   "allyAggregate": {
     "players": 12,
     "validPlayers": 11,
-    "avgAccountWinrate": 0.5325454545454545,
-    "avgWeightedWinrate": 0.5409999999999999,
-    "avgBattles": 12459.09090909091,
-    "avgShipWinrate": 0.5350909090909092,
-    "avgShipDmg": 91133.63636363637
+    "avgAccountWinrate": 0.5130017858471675,
+    "avgWeightedWinrate": 0.5098280235632833,
+    "avgBattles": 8374.636363636364,
+    "avgShipWinrate": 0.49994818922078893,
+    "avgShipDmg": 72258.44694767923
   },
   "enemyAggregate": {
     "players": 12,
     "validPlayers": 12,
-    "avgAccountWinrate": 0.5145,
-    "avgWeightedWinrate": 0.5123333333333334,
-    "avgBattles": 13177.5,
-    "avgShipWinrate": 0.5120833333333333,
-    "avgShipDmg": 90016.66666666667
+    "avgAccountWinrate": 0.5023099265062262,
+    "avgWeightedWinrate": 0.49865653058738224,
+    "avgBattles": 7574.916666666667,
+    "avgShipWinrate": 0.4472162518791554,
+    "avgShipDmg": 73272.3464692991
   },
-  "outputText": "我方 账号 53.3% · 单船 53.5%  ｜  敌方 账号 51.4% · 单船 51.2%\n账号场均 12,459 / 13,178  ｜  单船场均伤害 91,134 / 90,017\n数据来源：Fixture · 仅供参考",
-  "dataSource": "Fixture"
+  "outputText": "我方 账号 51.3% · 单船 50.0%  ｜  敌方 账号 50.2% · 单船 44.7%\n账号场均 8,375 / 7,575  ｜  单船场均伤害 72,258 / 73,272\n数据来源：Vortex · 仅供参考",
+  "dataSource": "Vortex"
 }

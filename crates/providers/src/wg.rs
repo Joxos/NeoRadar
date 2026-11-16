@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use neoradar_application::{AppError, StatsProvider};
+use neoradar_application::{AppError, ProgressSink, StatsProvider};
 use neoradar_domain::{Battle, Participant, PlayerStats, Server, StatValue, WeightingConfig};
 
 use crate::common::{
@@ -32,19 +32,41 @@ pub struct WgOptions {
 pub struct WgPublicProvider {
     transport: Arc<dyn HttpTransport>,
     options: WgOptions,
+    progress: Option<ProgressSink>,
 }
 
 impl WgPublicProvider {
     pub fn new(transport: Arc<dyn HttpTransport>, options: WgOptions) -> Self {
-        Self { transport, options }
+        Self {
+            transport,
+            options,
+            progress: None,
+        }
+    }
+
+    #[must_use]
+    pub fn with_progress(mut self, progress: ProgressSink) -> Self {
+        self.progress = Some(progress);
+        self
+    }
+
+    fn report(&self, done: usize, total: usize) {
+        if let Some(progress) = &self.progress {
+            progress(done, total);
+        }
     }
 
     async fn enrich_inner(&self, mut battle: Battle) -> Result<Battle, ProviderError> {
         let primary = battle.server;
         let mut participants = std::mem::take(&mut battle.participants);
+        let total = participants.len();
+        if total > 0 {
+            self.report(0, total);
+        }
         let groups = group_participants(&participants, primary, self.options.secondary_server);
+        let mut done = 0;
         for (server, indices) in groups {
-            self.fetch_group(&mut participants, &indices, server)
+            self.fetch_group(&mut participants, &indices, server, &mut done, total)
                 .await?;
         }
         Ok(Battle {
@@ -58,6 +80,8 @@ impl WgPublicProvider {
         participants: &mut [Participant],
         indices: &[usize],
         server: Server,
+        done: &mut usize,
+        total: usize,
     ) -> Result<(), ProviderError> {
         for index in indices {
             participants[*index].server = server;
@@ -159,45 +183,45 @@ impl WgPublicProvider {
 
         for index in indices {
             let participant = &mut participants[*index];
-            if participant.is_hidden {
-                continue;
-            }
-            let Some(account_id) = participant.account_id else {
-                continue;
-            };
+            if !participant.is_hidden {
+                if let Some(account_id) = participant.account_id {
+                    let entry = if participant.ship.id > 0 {
+                        let ship_url = build_url(
+                            &base,
+                            "/ships/stats/",
+                            &[
+                                ("application_id", self.options.app_id.clone()),
+                                ("account_id", account_id.to_string()),
+                                ("ship_id", participant.ship.id.to_string()),
+                                ("extra", SHIP_EXTRA.to_string()),
+                                ("fields", SHIP_FIELDS.to_string()),
+                            ],
+                        )?;
+                        match self.transport.get_json(&ship_url).await {
+                            Ok(value) => envelope::<HashMap<String, Vec<ShipStatsEntry>>>(value)
+                                .ok()
+                                .flatten()
+                                .and_then(|data| {
+                                    data.get(&account_id.to_string())
+                                        .and_then(|entries| entries.first().cloned())
+                                }),
+                            Err(_) => None,
+                        }
+                    } else {
+                        None
+                    };
 
-            let entry = if participant.ship.id > 0 {
-                let ship_url = build_url(
-                    &base,
-                    "/ships/stats/",
-                    &[
-                        ("application_id", self.options.app_id.clone()),
-                        ("account_id", account_id.to_string()),
-                        ("ship_id", participant.ship.id.to_string()),
-                        ("extra", SHIP_EXTRA.to_string()),
-                        ("fields", SHIP_FIELDS.to_string()),
-                    ],
-                )?;
-                match self.transport.get_json(&ship_url).await {
-                    Ok(value) => envelope::<HashMap<String, Vec<ShipStatsEntry>>>(value)
-                        .ok()
-                        .flatten()
-                        .and_then(|data| {
-                            data.get(&account_id.to_string())
-                                .and_then(|entries| entries.first().cloned())
-                        }),
-                    Err(_) => None,
+                    apply_ship_stats(
+                        participant,
+                        entry.as_ref(),
+                        splits.get(index).copied(),
+                        &self.options.weighting,
+                    );
                 }
-            } else {
-                None
-            };
+            }
 
-            apply_ship_stats(
-                participant,
-                entry.as_ref(),
-                splits.get(index).copied(),
-                &self.options.weighting,
-            );
+            *done += 1;
+            self.report(*done, total);
         }
 
         Ok(())

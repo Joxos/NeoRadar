@@ -43,7 +43,7 @@ pub fn get_current_battle(state: State<'_, Arc<AppState>>) -> Option<Battlefield
 pub async fn refresh_battle(
     app: AppHandle,
     state: State<'_, Arc<AppState>>,
-) -> Result<BattlefieldDto, String> {
+) -> Result<Option<BattlefieldDto>, String> {
     let state = state.inner().clone();
     orchestrator::load_latest(&app, &state).await
 }
@@ -58,20 +58,13 @@ pub async fn load_battle(
     orchestrator::load_path(&app, &state, path.into()).await
 }
 
+/// Real CN battle captured from the local 15.10 client, enriched by Vortex.
+/// Regenerate with `cargo run -p neoradar --example generate_sample -- <replay>`.
+const SAMPLE_BATTLE: &str = include_str!("../../public/sample-battle.json");
+
 #[tauri::command]
-pub async fn load_sample_battle() -> Result<BattlefieldDto, String> {
-    use std::path::Path;
-
-    use neoradar_application::BattleIntake;
-    use neoradar_infrastructure::{SampleBattleSource, SampleStatsProvider};
-
-    let stats = SampleStatsProvider::new().map_err(|error| error.to_string())?;
-    let intake = BattleIntake::new(SampleBattleSource, stats, "Fixture");
-    let loaded = intake
-        .load(Path::new("sample://battle"))
-        .await
-        .map_err(|error| error.to_string())?;
-    Ok(BattlefieldDto::from_loaded(&loaded, "Fixture"))
+pub fn load_sample_battle() -> Result<BattlefieldDto, String> {
+    serde_json::from_str(SAMPLE_BATTLE).map_err(|error| format!("样例对局解析失败：{error}"))
 }
 
 #[tauri::command]
@@ -171,12 +164,13 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    async fn sample_command_returns_two_full_teams() {
-        let dto = load_sample_battle().await.expect("sample command");
+    async fn sample_command_returns_the_checked_in_real_battle() {
+        let dto = load_sample_battle().expect("sample command");
         assert_eq!(dto.allies.len(), 12);
         assert_eq!(dto.enemies.len(), 12);
-        assert!(dto.output_text.contains("数据来源：Fixture"));
-        assert_eq!(dto.ally_aggregate.valid_players, 11);
+        assert!(dto.output_text.contains("数据来源：Vortex"));
+        assert_eq!(dto.data_source, "Vortex");
+        assert!(dto.allies.iter().any(|player| player.relation == "self"));
     }
 
     #[test]

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use neoradar_application::{AppError, BattleIntake, StatsProvider};
+use neoradar_application::{AppError, BattleIntake, ProgressSink, StatsProvider};
 use neoradar_infrastructure::{FileBattleSource, latest_arena_file, resolve_server};
 use neoradar_providers::{
     FallbackStatsProvider, HttpTransport, ReqwestTransport, TransportOptions, VortexOptions,
@@ -21,16 +21,27 @@ struct BattleStateEvent {
     message: Option<String>,
 }
 
-pub async fn load_latest(app: &AppHandle, state: &Arc<AppState>) -> Result<BattlefieldDto, String> {
+#[derive(Clone, Serialize)]
+struct BattleProgressEvent {
+    stage: String,
+    done: usize,
+    total: usize,
+    message: String,
+}
+
+pub async fn load_latest(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+) -> Result<Option<BattlefieldDto>, String> {
     let settings = state.settings();
     if settings.game_path.trim().is_empty() {
         return Err("请先在设置中填写游戏路径。".into());
     }
     let replay_dir = Path::new(&settings.game_path).join("replays");
     let Some((file, _)) = latest_arena_file(&replay_dir) else {
-        return Err("回放目录中没有找到 tempArenaInfo.json。".into());
+        return Ok(None);
     };
-    load_path(app, state, file).await
+    load_path(app, state, file).await.map(Some)
 }
 
 pub async fn load_path(
@@ -42,14 +53,16 @@ pub async fn load_path(
         return Err("正在加载上一场对局，请稍候。".into());
     }
     emit_state(app, "loading", None);
+    emit_progress(app, "source", 0, 0, "正在读取战斗文件");
 
-    let result = load_once(state, &path).await;
+    let result = load_once(app, state, &path).await;
     state.loading.store(false, Ordering::SeqCst);
 
     match result {
         Ok(dto) => {
             state.set_current(Some(dto.clone()));
             let _ = app.emit("battle:ready", &dto);
+            emit_progress(app, "done", 0, 0, "战绩取回完成");
             emit_state(app, "ready", None);
             Ok(dto)
         }
@@ -60,7 +73,11 @@ pub async fn load_path(
     }
 }
 
-async fn load_once(state: &Arc<AppState>, path: &Path) -> Result<BattlefieldDto, String> {
+async fn load_once(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    path: &Path,
+) -> Result<BattlefieldDto, String> {
     let settings = state.settings();
     let server = resolve_server(&settings.server, &settings.game_path).map_err(|_| {
         "无法自动识别服务器。请打开设置手动选择服务器，或确认游戏路径。".to_string()
@@ -87,29 +104,51 @@ async fn load_once(state: &Arc<AppState>, path: &Path) -> Result<BattlefieldDto,
         secondary_server,
         weighting,
     };
+    let progress_app = app.clone();
+    let progress: ProgressSink = Arc::new(move |done, total| {
+        let message = if total > 0 {
+            format!("正在取回战绩 {done}/{total}")
+        } else {
+            "正在取回战绩".to_string()
+        };
+        emit_progress(&progress_app, "stats", done, total, &message);
+    });
 
     let api_type = settings.api_type.to_ascii_lowercase();
     let (provider, label): (Box<dyn StatsProvider>, &'static str) = match api_type.as_str() {
         "vortex" => (
-            Box::new(VortexProvider::new(transport.clone(), vortex_options)),
+            Box::new(
+                VortexProvider::new(transport.clone(), vortex_options)
+                    .with_progress(progress.clone()),
+            ),
             "Vortex",
         ),
         "wg" if !server.is_vortex_required() => (
-            Box::new(WgPublicProvider::new(transport.clone(), wg_options)),
+            Box::new(
+                WgPublicProvider::new(transport.clone(), wg_options)
+                    .with_progress(progress.clone()),
+            ),
             "WG Public",
         ),
         "wg" => (
-            Box::new(VortexProvider::new(transport.clone(), vortex_options)),
+            Box::new(
+                VortexProvider::new(transport.clone(), vortex_options)
+                    .with_progress(progress.clone()),
+            ),
             "Vortex",
         ),
         _ if server.is_vortex_required() => (
-            Box::new(VortexProvider::new(transport.clone(), vortex_options)),
+            Box::new(
+                VortexProvider::new(transport.clone(), vortex_options)
+                    .with_progress(progress.clone()),
+            ),
             "Vortex",
         ),
         _ => (
             Box::new(FallbackStatsProvider::new(
-                WgPublicProvider::new(transport.clone(), wg_options),
-                VortexProvider::new(transport, vortex_options),
+                WgPublicProvider::new(transport.clone(), wg_options)
+                    .with_progress(progress.clone()),
+                VortexProvider::new(transport, vortex_options).with_progress(progress.clone()),
             )),
             "WG Public",
         ),
@@ -139,6 +178,18 @@ fn emit_state(app: &AppHandle, phase: &str, message: Option<String>) {
         BattleStateEvent {
             phase: phase.to_string(),
             message,
+        },
+    );
+}
+
+fn emit_progress(app: &AppHandle, stage: &str, done: usize, total: usize, message: &str) {
+    let _ = app.emit(
+        "battle:progress",
+        BattleProgressEvent {
+            stage: stage.to_string(),
+            done,
+            total,
+            message: message.to_string(),
         },
     );
 }

@@ -144,5 +144,5 @@ Get-AppxPackage -Name Joxos.NeoApeRadar | Remove-AppxPackage
 
 - 自签证书未受信任时，双击 MSIX 会报“证书链不受信任”；按第 1 步信任。
 - 未签名 MSIX 无法安装（Windows 会拒绝包含 exe 的未签名包），必须先签名（或让 Store 签）。
-- 当前 skeleton 只加载内置样例；真实 replay / WG API 在下一阶段接入。
+- 当前真实 replay / WG Public / Vortex 链路已接入；样例对局来自真实回放，可用 `cargo run -p neoradar --example generate_sample -- <path-to.wowsreplay>` 重新生成。
 - `makeappx` 的 manifest 校验很严格；改动 XML 后先跑 `pack-msix.ps1 -SkipBuild` 验证。

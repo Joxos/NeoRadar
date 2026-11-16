@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use neoradar_application::{AppError, StatsProvider};
+use neoradar_application::{AppError, ProgressSink, StatsProvider};
 use neoradar_domain::{Battle, Participant, PlayerStats, Server, StatValue, WeightingConfig};
 
 use crate::common::{
@@ -24,19 +24,41 @@ pub struct VortexOptions {
 pub struct VortexProvider {
     transport: Arc<dyn HttpTransport>,
     options: VortexOptions,
+    progress: Option<ProgressSink>,
 }
 
 impl VortexProvider {
     pub fn new(transport: Arc<dyn HttpTransport>, options: VortexOptions) -> Self {
-        Self { transport, options }
+        Self {
+            transport,
+            options,
+            progress: None,
+        }
+    }
+
+    #[must_use]
+    pub fn with_progress(mut self, progress: ProgressSink) -> Self {
+        self.progress = Some(progress);
+        self
+    }
+
+    fn report(&self, done: usize, total: usize) {
+        if let Some(progress) = &self.progress {
+            progress(done, total);
+        }
     }
 
     async fn enrich_inner(&self, mut battle: Battle) -> Result<Battle, ProviderError> {
         let primary = battle.server;
         let mut participants = std::mem::take(&mut battle.participants);
+        let total = participants.len();
+        if total > 0 {
+            self.report(0, total);
+        }
         let groups = group_participants(&participants, primary, self.options.secondary_server);
+        let mut done = 0;
         for (server, indices) in groups {
-            self.fetch_group(&mut participants, &indices, server)
+            self.fetch_group(&mut participants, &indices, server, &mut done, total)
                 .await?;
         }
         Ok(Battle {
@@ -50,98 +72,127 @@ impl VortexProvider {
         participants: &mut [Participant],
         indices: &[usize],
         server: Server,
+        done: &mut usize,
+        total: usize,
     ) -> Result<(), ProviderError> {
         for index in indices {
             participants[*index].server = server;
         }
 
         let base = format!("https://vortex.{}", server.api_host());
-
         for index in indices {
-            let participant = &mut participants[*index];
-            if participant.name.trim().is_empty() || participant.name.starts_with(':') {
-                continue;
-            }
+            self.fetch_participant(&mut participants[*index], &base)
+                .await?;
+            *done += 1;
+            self.report(*done, total);
+        }
+        Ok(())
+    }
 
-            if participant.account_id.is_none() {
-                let search_url =
-                    segment_url(&base, &["api", "accounts", "search", &participant.name])?;
-                let value = self.transport.get_json(&search_url).await?;
-                let results = envelope::<Vec<SearchItem>>(value)?.unwrap_or_default();
-                if let Some(item) = results
-                    .iter()
-                    .find(|item| item.name == participant.name)
-                    .or_else(|| {
-                        results
-                            .iter()
-                            .find(|item| item.name.eq_ignore_ascii_case(&participant.name))
-                    })
-                {
-                    participant.account_id = Some(item.spa_id);
-                }
-            }
-
-            let Some(account_id) = participant.account_id else {
-                continue;
-            };
-
-            let account_url = segment_url(&base, &["api", "accounts", &account_id.to_string()])?;
-            let account_value = self.transport.get_json(&account_url).await?;
-            let accounts =
-                envelope::<HashMap<String, Option<Account>>>(account_value)?.unwrap_or_default();
-            let Some(Some(account)) = accounts.get(&account_id.to_string()) else {
-                continue;
-            };
-
-            if account.hidden.unwrap_or(false) {
-                participant.is_hidden = true;
-                participant.stats = PlayerStats::hidden();
-                continue;
-            }
-
-            let Some(split) = account
-                .statistics
-                .as_ref()
-                .and_then(|statistics| apply_account_stats(participant, statistics))
-            else {
-                continue;
-            };
-
-            let ship_id = participant.ship.id;
-            let entry = if ship_id > 0 {
-                let ship_url = segment_url(
-                    &base,
-                    &[
-                        "api",
-                        "accounts",
-                        &account_id.to_string(),
-                        "ships",
-                        &ship_id.to_string(),
-                        "pvp",
-                    ],
-                )?;
-                match self.transport.get_json(&ship_url).await {
-                    Ok(value) => envelope::<HashMap<String, Option<ShipData>>>(value)
-                        .ok()
-                        .flatten()
-                        .and_then(|data| {
-                            data.get(&account_id.to_string())
-                                .and_then(|entry| entry.as_ref())
-                                .and_then(|ship| ship.statistics.as_ref())
-                                .and_then(|statistics| statistics.get(&ship_id.to_string()))
-                                .and_then(|statistics| statistics.pvp.as_ref())
-                                .cloned()
-                        }),
-                    Err(_) => None,
-                }
-            } else {
-                None
-            };
-
-            apply_ship_stats(participant, entry.as_ref(), split, &self.options.weighting);
+    async fn fetch_participant(
+        &self,
+        participant: &mut Participant,
+        base: &str,
+    ) -> Result<(), ProviderError> {
+        if participant.name.trim().is_empty() || participant.name.starts_with(':') {
+            return Ok(());
         }
 
+        if participant.account_id.is_none() {
+            let search_url = segment_url(base, &["api", "accounts", "search", &participant.name])?;
+            let value = self.transport.get_json(&search_url).await?;
+            let results = envelope::<Vec<SearchItem>>(value)?.unwrap_or_default();
+            if let Some(item) = results
+                .iter()
+                .find(|item| item.name == participant.name)
+                .or_else(|| {
+                    results
+                        .iter()
+                        .find(|item| item.name.eq_ignore_ascii_case(&participant.name))
+                })
+            {
+                participant.account_id = Some(item.spa_id);
+            }
+        }
+
+        let Some(account_id) = participant.account_id else {
+            return Ok(());
+        };
+        self.apply_clan(participant, base, account_id).await;
+
+        let account_url = segment_url(base, &["api", "accounts", &account_id.to_string()])?;
+        let account_value = self.transport.get_json(&account_url).await?;
+        let accounts =
+            envelope::<HashMap<String, Option<Account>>>(account_value)?.unwrap_or_default();
+        let Some(Some(account)) = accounts.get(&account_id.to_string()) else {
+            return Ok(());
+        };
+
+        if account.hidden.unwrap_or(false) {
+            participant.is_hidden = true;
+            participant.stats = PlayerStats::hidden();
+            return Ok(());
+        }
+
+        let Some(split) = account
+            .statistics
+            .as_ref()
+            .and_then(|statistics| apply_account_stats(participant, statistics))
+        else {
+            return Ok(());
+        };
+
+        let ship_id = participant.ship.id;
+        let entry = if ship_id > 0 {
+            let ship_url = segment_url(
+                base,
+                &[
+                    "api",
+                    "accounts",
+                    &account_id.to_string(),
+                    "ships",
+                    &ship_id.to_string(),
+                    "pvp",
+                ],
+            )?;
+            match self.transport.get_json(&ship_url).await {
+                Ok(value) => envelope::<HashMap<String, Option<ShipData>>>(value)
+                    .ok()
+                    .flatten()
+                    .and_then(|data| {
+                        data.get(&account_id.to_string())
+                            .and_then(|entry| entry.as_ref())
+                            .and_then(|ship| ship.statistics.as_ref())
+                            .and_then(|statistics| statistics.get(&ship_id.to_string()))
+                            .and_then(|statistics| statistics.pvp.as_ref())
+                            .cloned()
+                    }),
+                Err(_) => None,
+            }
+        } else {
+            None
+        };
+
+        apply_ship_stats(participant, entry.as_ref(), split, &self.options.weighting);
         Ok(())
+    }
+
+    /// Vortex keeps clan membership on a separate endpoint. Without this call a
+    /// CN/RU roster has no clan tags at all, even though the client shows them.
+    async fn apply_clan(&self, participant: &mut Participant, base: &str, account_id: i64) {
+        let Ok(url) = segment_url(base, &["api", "accounts", &account_id.to_string(), "clans"])
+        else {
+            return;
+        };
+        let Ok(value) = self.transport.get_json(&url).await else {
+            return;
+        };
+        let Ok(Some(membership)) = envelope::<ClanMembership>(value) else {
+            return;
+        };
+        if let Some(tag) = membership.clan.and_then(|clan| clan.tag) {
+            participant.clan_tag = Some(tag);
+        }
     }
 }
 
@@ -245,6 +296,18 @@ struct VortexEnvelope<T> {
 struct SearchItem {
     spa_id: i64,
     name: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct ClanMembership {
+    #[serde(default)]
+    clan: Option<ClanSummary>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ClanSummary {
+    #[serde(default)]
+    tag: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

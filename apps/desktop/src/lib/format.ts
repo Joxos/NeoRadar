@@ -28,25 +28,33 @@ export function deltaLabel(delta: number | null): string {
   return `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} pt`;
 }
 
-export function wrClass(value: number | null | undefined): string {
-  return winrateColor(value) ? 'colored' : '';
-}
+/** Exact ApeRadar `ColorStyle=2` thresholds, highest band first. */
+const WINRATE_BANDS: ReadonlyArray<readonly [number, string]> = [
+  [65, '#A00DC5'],
+  [60, '#D042F3'],
+  [56, '#02C9B3'],
+  [54, '#318000'],
+  [52, '#44B300'],
+  [49, '#FFC71F'],
+  [47, '#FE7903'],
+  [0, '#FE0E00']
+];
 
-/** Exact ApeRadar `ColorStyle=2` thresholds. */
 export function winrateColor(value: number | null | undefined): string | null {
   if (value == null || Number.isNaN(value)) {
     return null;
   }
   const percent = value * 100;
-  if (percent > 65) return '#A00DC5';
-  if (percent > 60) return '#D042F3';
-  if (percent > 56) return '#02C9B3';
-  if (percent > 54) return '#318000';
-  if (percent > 52) return '#44B300';
-  if (percent > 49) return '#FFC71F';
-  if (percent > 47) return '#FE7903';
-  if (percent >= 0) return '#FE0E00';
+  for (const [threshold, color] of WINRATE_BANDS) {
+    if (percent > threshold || (threshold === 0 && percent >= 0)) {
+      return color;
+    }
+  }
   return null;
+}
+
+export function statColor(value: number | null | undefined): string {
+  return winrateColor(value) ?? 'var(--text-3)';
 }
 
 export function winrateTextColor(background: string): string {
@@ -56,6 +64,57 @@ export function winrateTextColor(background: string): string {
   const b = parseInt(hex.slice(4, 6), 16) / 255;
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return luminance > 0.52 ? '#101418' : '#F7F9FB';
+}
+
+export type TagKind = 'none' | 'ape' | 'unicum' | 'hidden';
+
+export interface PlayerTag {
+  kind: TagKind;
+  icon: string;
+  label: string;
+  background: string;
+  color: string;
+}
+
+const TAG_KINDS: Record<TagKind, { icon: string; label: string }> = {
+  none: { icon: '', label: '未分类' },
+  ape: { icon: '🐵', label: '下等马' },
+  unicum: { icon: '🏅', label: '上等马' },
+  hidden: { icon: '🚫', label: '隐藏战绩' }
+};
+
+const HIDDEN_TAG_BACKGROUND = '#6F7D8E';
+
+/** One tag definition shared by the roster, results and copy templates. */
+export function tagOf(player: PlayerDto): PlayerTag {
+  const winrate = known(player.stats.account.winrate);
+  const battles = known(player.stats.account.battles) ?? 0;
+  let kind: TagKind = 'none';
+  if (player.hidden) {
+    kind = 'hidden';
+  } else if (winrate != null && winrate * 100 <= 47) {
+    kind = 'ape';
+  } else if (winrate != null && winrate * 100 > 58 && battles >= 500) {
+    kind = 'unicum';
+  }
+
+  const background =
+    kind === 'hidden' ? HIDDEN_TAG_BACKGROUND : (winrateColor(winrate) ?? HIDDEN_TAG_BACKGROUND);
+  return {
+    kind,
+    ...TAG_KINDS[kind],
+    background,
+    color: winrateTextColor(background)
+  };
+}
+
+export function clanPrefix(player: PlayerDto): string {
+  return player.clanTag ? `[${player.clanTag}]` : '';
+}
+
+export function playerLabel(player: PlayerDto): string {
+  const clan = clanPrefix(player);
+  return clan ? `${clan} ${player.name}` : player.name;
 }
 
 /** Same sentence shape as ApeRadar's copy-player-statistics template, minus the promo line. */
@@ -83,16 +142,6 @@ const WATCH_LABELS: Record<WatchStatus, string> = {
   cheater: '作弊嫌疑'
 };
 
-const WATCH_ICONS: Record<WatchStatus, string> = {
-  none: '',
-  positive:
-    '<svg viewBox="0 0 16 16"><path d="M8 1.8 13 3v4.2c0 3.3-2.2 5.7-5 6.9-2.8-1.2-5-3.6-5-6.9V3l5-1.2z"/><path d="m5.6 7.8 1.6 1.6 3.2-3.2"/></svg>',
-  negative:
-    '<svg viewBox="0 0 16 16"><path d="M4 14V3M4 3h8l-2 3 2 3H4"/></svg>',
-  cheater:
-    '<svg viewBox="0 0 16 16"><path d="M8 2 14.6 13H1.4L8 2z"/><path d="M8 6v3.2M8 11.4v.2"/></svg>'
-};
-
 export function normalizeWatchStatus(status: string): WatchStatus {
   return status === 'positive' || status === 'negative' || status === 'cheater'
     ? status
@@ -103,24 +152,31 @@ export function watchLabel(status: string): string {
   return WATCH_LABELS[normalizeWatchStatus(status)];
 }
 
-export function watchIcon(status: string): string {
-  return WATCH_ICONS[normalizeWatchStatus(status)];
-}
-
 export function teamLabel(side: Side): string {
   return side === 'ally' ? '我方' : '敌方';
 }
 
+const BATTLE_TYPE_LABELS: Record<string, string> = {
+  pvp: '随机战',
+  RandomBattle: '随机战',
+  Ranked: '排位战',
+  RankedBattle: '排位战',
+  Cooperative: '联合作战',
+  ClanBattle: '军团战',
+  Brawl: '头等舱'
+};
+
 export function battleTypeLabel(value: string): string {
-  const labels: Record<string, string> = {
-    RandomBattle: '随机战',
-    Ranked: '排位战',
-    RankedBattle: '排位战',
-    Cooperative: '联合作战',
-    ClanBattle: '军团战',
-    Brawl: '头等舱'
-  };
-  return labels[value] ?? value;
+  return BATTLE_TYPE_LABELS[value] ?? value;
+}
+
+/** Replay metadata stores maps as `spaces/50_Gold_harbor`; show a human label. */
+export function mapLabel(value: string | null | undefined): string {
+  if (!value) {
+    return '未知地图';
+  }
+  const tail = value.split('/').pop() ?? value;
+  return tail.replace(/^\d+_/, '').replaceAll('_', ' ') || tail;
 }
 
 export function elapsedSince(startedAt: string | null, now: number): string {
@@ -139,20 +195,18 @@ export function elapsedSince(startedAt: string | null, now: number): string {
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(rest)}` : `${pad(minutes)}:${pad(rest)}`;
 }
 
-export function shipClassColor(shipClass: string): string {
-  const colors: Record<string, string> = {
-    BB: '#d9a25f',
-    CA: '#7fb2e5',
-    DD: '#7fd1a6',
-    CV: '#c792ea',
-    SS: '#9aa7b4'
-  };
-  return colors[shipClass] ?? '#9aa7b4';
-}
-
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '★'];
 
 export function tierLabel(tier: number): string {
   return ROMAN[tier - 1] ?? String(tier);
 }
 
+/** Local wall-clock time used by the activity log. */
+export function clockLabel(date: Date): string {
+  return date.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  });
+}

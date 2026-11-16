@@ -91,6 +91,8 @@ fn wg_routes(info_fixture: &'static str) -> Vec<(&'static str, &'static str)> {
 
 #[tokio::test]
 async fn wg_public_maps_account_clan_and_ship_statistics() {
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen_by_sink = seen.clone();
     let provider = WgPublicProvider::new(
         transport(wg_routes(include_str!("fixtures/wg_account_info.json"))),
         WgOptions {
@@ -98,7 +100,10 @@ async fn wg_public_maps_account_clan_and_ship_statistics() {
             secondary_server: None,
             weighting: WeightingConfig::default(),
         },
-    );
+    )
+    .with_progress(Arc::new(move |done, total| {
+        seen_by_sink.lock().unwrap().push((done, total));
+    }));
 
     let battle = provider.enrich(battle()).await.expect("enrich");
     let participant = &battle.participants[0];
@@ -111,6 +116,7 @@ async fn wg_public_maps_account_clan_and_ship_statistics() {
         (known(participant.stats.weighted_winrate).unwrap() - expected_weighted()).abs() < 1e-9
     );
     assert_eq!(participant.server, Server::Asia);
+    assert_eq!(*seen.lock().unwrap(), vec![(0, 1), (1, 1)]);
 }
 
 #[tokio::test]
@@ -134,7 +140,9 @@ async fn wg_hidden_profile_keeps_hidden_stats_and_skips_ship_lookup() {
 }
 
 #[tokio::test]
-async fn vortex_maps_search_account_and_ship_statistics() {
+async fn vortex_maps_search_account_clan_and_ship_statistics() {
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen_by_sink = seen.clone();
     let provider = VortexProvider::new(
         transport(vec![
             (
@@ -145,6 +153,7 @@ async fn vortex_maps_search_account_and_ship_statistics() {
                 "/ships/4281251536/pvp/",
                 include_str!("fixtures/vortex_ship_pvp.json"),
             ),
+            ("/clans/", include_str!("fixtures/vortex_clan.json")),
             (
                 "/api/accounts/2000257632/",
                 include_str!("fixtures/vortex_account.json"),
@@ -154,11 +163,15 @@ async fn vortex_maps_search_account_and_ship_statistics() {
             secondary_server: None,
             weighting: WeightingConfig::default(),
         },
-    );
+    )
+    .with_progress(Arc::new(move |done, total| {
+        seen_by_sink.lock().unwrap().push((done, total));
+    }));
 
     let battle = provider.enrich(battle()).await.expect("enrich");
     let participant = &battle.participants[0];
     assert_eq!(participant.account_id, Some(2_000_257_632));
+    assert_eq!(participant.clan_tag.as_deref(), Some("TST"));
     assert_eq!(known(participant.stats.account.battles), Some(160.0));
     assert!((known(participant.stats.account.winrate).unwrap() - 0.525).abs() < 1e-9);
     assert!(known(participant.stats.account.avg_exp).is_some());
@@ -166,6 +179,7 @@ async fn vortex_maps_search_account_and_ship_statistics() {
     assert!(
         (known(participant.stats.weighted_winrate).unwrap() - expected_weighted()).abs() < 1e-9
     );
+    assert_eq!(*seen.lock().unwrap(), vec![(0, 1), (1, 1)]);
 }
 
 #[tokio::test]

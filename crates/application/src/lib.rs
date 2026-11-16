@@ -1,8 +1,14 @@
 use std::path::Path;
+use std::sync::Arc;
 
 use async_trait::async_trait;
 use neoradar_domain::{Battle, Battlefield, DEFAULT_TEMPLATE, render_output};
 use thiserror::Error;
+
+/// Optional progress callback shared by the statistics providers. `done`/`total`
+/// count participants, so the shell can render a real progress bar instead of
+/// guessing. The callback must stay cheap: providers call it after every player.
+pub type ProgressSink = Arc<dyn Fn(usize, usize) + Send + Sync>;
 
 #[derive(Debug, Error)]
 pub enum AppError {

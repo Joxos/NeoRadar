@@ -3,15 +3,13 @@
 
   import BalancePanel from './lib/components/BalancePanel.svelte';
   import DetailCard from './lib/components/DetailCard.svelte';
-  import GameDataPanel from './lib/components/GameDataPanel.svelte';
-  import OutputConsole from './lib/components/OutputConsole.svelte';
   import PlayerMenu from './lib/components/PlayerMenu.svelte';
   import ResultsPanel from './lib/components/ResultsPanel.svelte';
   import SettingsPanel from './lib/components/SettingsPanel.svelte';
   import TeamTable from './lib/components/TeamTable.svelte';
   import TitleBar from './lib/components/TitleBar.svelte';
   import Toast from './lib/components/Toast.svelte';
-  import { elapsedSince, formatPlayerStats } from './lib/format';
+  import { clockLabel, elapsedSince, formatPlayerStats, mapLabel } from './lib/format';
   import {
     copyText,
     getCurrentBattle,
@@ -20,21 +18,23 @@
     loadBattle,
     loadBattleResults,
     loadSampleBattle,
+    onBattleEnded,
+    onBattleProgress,
     onBattleReady,
     onBattleState,
-    onBattleEnded,
     onToast,
     pickReplay,
     refreshBattle,
     saveSettings,
-    scanGameData,
     setWatchStatus
   } from './lib/ipc';
   import type {
     BattlePhase,
+    BattleProgressEvent,
     BattleResultsDto,
     BattlefieldDto,
-    GameDataReportDto,
+    LogEntry,
+    LogLevel,
     PlayerDto,
     SettingsDto,
     Side
@@ -44,6 +44,8 @@
   let settings = $state<SettingsDto | null>(null);
   let phase = $state<BattlePhase>('idle');
   let error = $state<string | null>(null);
+  let progress = $state<BattleProgressEvent | null>(null);
+  let logs = $state<LogEntry[]>([]);
   let theme = $state<'dark' | 'light'>('dark');
   let now = $state(Date.now());
   let hover = $state<{ player: PlayerDto; side: Side; rect: DOMRect } | null>(null);
@@ -52,13 +54,14 @@
   let results = $state<BattleResultsDto | null>(null);
   let resultsOpen = $state(false);
   let resultTab = $state<'overview' | 'team' | 'personal' | 'economy'>('overview');
-  let gameData = $state<GameDataReportDto | null>(null);
-  let gameDataOpen = $state(false);
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   let unlisten: Array<() => void> = [];
+  let logSeq = 0;
+  let loadedKey = '';
 
   const elapsed = $derived(battle ? elapsedSince(battle.startedAt, now) : '—');
+  const needsSetup = $derived(settings !== null && !settings.gamePath);
 
   const detailPosition = $derived.by(() => {
     if (!hover) return null;
@@ -92,9 +95,11 @@
       now = Date.now();
     }, 1000);
 
+    pushLog('info', '应用已启动');
     void (async () => {
       unlisten.push(await onBattleState(handleBattleState));
       unlisten.push(await onBattleReady(handleBattleReady));
+      unlisten.push(await onBattleProgress(handleBattleProgress));
       unlisten.push(await onBattleEnded(handleBattleEnded));
       unlisten.push(await onToast(handleToast));
       await bootstrap(params);
@@ -103,10 +108,12 @@
       }
       if (params.get('menu') === '1' && battle?.allies[0]) {
         menu = { player: battle.allies[0], x: 360, y: 190 };
-      }    })();
+      }
+    })();
 
     return () => {
       clearInterval(timer);
+      if (toastTimer) clearTimeout(toastTimer);
       for (const stop of unlisten) stop();
       unlisten = [];
     };
@@ -117,25 +124,51 @@
     localStorage.setItem('neoradar-theme', theme);
   });
 
+  function pushLog(level: LogLevel, message: string): void {
+    logs.push({
+      id: ++logSeq,
+      time: clockLabel(new Date()),
+      level,
+      message
+    });
+    if (logs.length > 200) {
+      logs.splice(0, logs.length - 200);
+    }
+  }
+
   async function bootstrap(params: URLSearchParams): Promise<void> {
+    pushLog('info', '正在读取设置');
     try {
       settings = await getSettings();
+      pushLog('success', '设置已载入');
     } catch (cause) {
-      error = message(cause);
+      const text = message(cause);
+      error = text;
       phase = 'error';
+      pushLog('error', `设置读取失败：${text}`);
       return;
     }
 
     if (!isTauri) {
+      if (params.get('setup') === '0') {
+        settings = { ...settings, gamePath: 'preview' };
+      }
       if (params.get('empty') === '1') {
         phase = 'idle';
+        pushLog('info', '预览：空对局布局');
         return;
       }
+      phase = 'loading';
+      progress = { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
       try {
         applyBattle(await loadSampleBattle());
+        pushLog('info', '浏览器预览：使用样例对局');
       } catch (cause) {
-        error = message(cause);
+        const text = message(cause);
+        error = text;
         phase = 'error';
+        progress = null;
+        pushLog('error', text);
       }
       if (params.get('results') === '1') {
         try {
@@ -146,47 +179,38 @@
           notify(`样例结算加载失败：${message(cause)}`);
         }
       }
-      if (params.get('gamedata') === '1') {
-        try {
-          const response = await fetch('/sample-game-data.json');
-          gameData = (await response.json()) as GameDataReportDto;
-          gameDataOpen = true;
-        } catch (cause) {
-          notify(`样例游戏数据加载失败：${message(cause)}`);
-        }
-      }
       return;
     }
 
     if (!settings.gamePath) {
       phase = 'idle';
+      pushLog('warn', '尚未设置游戏目录，等待配置');
       return;
     }
 
     const current = await getCurrentBattle().catch(() => null);
     if (current) {
       applyBattle(current);
+      pushLog('info', '已恢复当前对局');
       return;
     }
 
-    phase = 'loading';
-    try {
-      applyBattle(await refreshBattle());
-    } catch (cause) {
-      const text = message(cause);
-      if (text.includes('正在加载')) {
-        phase = 'loading';
-        return;
-      }
-      error = text;
-      phase = 'error';
-    }
+    await refresh();
   }
 
   function applyBattle(dto: BattlefieldDto): void {
+    const key = `${dto.startedAt ?? ''}|${dto.mapName ?? ''}|${dto.allies.length}v${dto.enemies.length}|${dto.allies[0]?.name ?? ''}`;
+    if (key !== loadedKey) {
+      loadedKey = key;
+      pushLog(
+        'success',
+        `对局已载入：${mapLabel(dto.mapName)} · ${dto.allies.length}v${dto.enemies.length} · ${dto.dataSource}`
+      );
+    }
     battle = dto;
     phase = 'ready';
     error = null;
+    progress = null;
     results = null;
     resultsOpen = false;
   }
@@ -195,12 +219,41 @@
     if (payload.phase === 'loading') {
       phase = 'loading';
       error = null;
+      progress ??= { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
     } else if (payload.phase === 'error') {
       phase = 'error';
-      if (payload.message) error = payload.message;
+      progress = null;
+      if (payload.message) {
+        error = payload.message;
+        pushLog('error', payload.message);
+      }
     } else if (payload.phase === 'ready') {
       phase = 'ready';
       error = null;
+      progress = null;
+    }
+  }
+
+  function handleBattleProgress(payload: BattleProgressEvent): void {
+    if (payload.stage === 'done') {
+      progress = null;
+      return;
+    }
+    progress = payload;
+    if (payload.stage !== 'stats' || payload.total === 0) {
+      return;
+    }
+    if (payload.done === 0) {
+      pushLog('info', `开始取回 ${payload.total} 名玩家战绩`);
+      return;
+    }
+    if (payload.done >= payload.total) {
+      pushLog('success', '战绩取回完成');
+      return;
+    }
+    const step = Math.max(1, Math.ceil(payload.total / 4));
+    if (payload.done % step === 0) {
+      pushLog('info', payload.message);
     }
   }
 
@@ -212,6 +265,7 @@
     if (!battle) return;
     phase = 'ended';
     const name = payload.replayPath.split(/[\\/]/).pop() ?? '回放';
+    pushLog('success', `战斗结束：${name}`);
     notify(`战斗结束：${name}`);
     void loadResults(payload.replayPath);
   }
@@ -220,12 +274,18 @@
     try {
       results = await loadBattleResults(replayPath);
       resultsOpen = true;
+      pushLog('success', '战斗结算已生成');
     } catch (cause) {
-      notify(`结算数据读取失败：${message(cause)}`);
+      const text = message(cause);
+      pushLog('error', `结算数据读取失败：${text}`);
+      notify(`结算数据读取失败：${text}`);
     }
   }
 
   function handleToast(payload: { level: string; message: string }): void {
+    const level: LogLevel =
+      payload.level === 'error' ? 'error' : payload.level === 'warn' ? 'warn' : 'info';
+    pushLog(level, payload.message);
     notify(payload.message);
   }
 
@@ -247,10 +307,29 @@
       await previewSample();
       return;
     }
+    if (!settings?.gamePath) {
+      phase = 'idle';
+      error = null;
+      progress = null;
+      pushLog('warn', '尚未设置游戏目录');
+      notify('请先在设置中填写游戏路径');
+      return;
+    }
     error = null;
     phase = 'loading';
+    progress = { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
+    pushLog('info', '开始加载最近对局');
     try {
-      applyBattle(await refreshBattle());
+      const dto = await refreshBattle();
+      if (dto) {
+        applyBattle(dto);
+      } else {
+        battle = null;
+        phase = 'idle';
+        error = null;
+        progress = null;
+        pushLog('info', '未检测到 tempArenaInfo，等待对局');
+      }
     } catch (cause) {
       const text = message(cause);
       if (text.includes('正在加载')) {
@@ -259,15 +338,26 @@
       }
       error = text;
       phase = 'error';
+      progress = null;
+      pushLog('error', text);
       notify(text);
     }
   }
 
   async function previewSample(): Promise<void> {
+    phase = 'loading';
+    error = null;
+    progress = { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
+    pushLog('info', '载入样例对局');
     try {
       applyBattle(await loadSampleBattle());
     } catch (cause) {
-      notify(message(cause));
+      const text = message(cause);
+      error = text;
+      phase = 'error';
+      progress = null;
+      pushLog('error', text);
+      notify(text);
     }
   }
 
@@ -276,11 +366,16 @@
       const path = await pickReplay();
       if (!path) return;
       phase = 'loading';
+      error = null;
+      progress = { stage: 'source', done: 0, total: 0, message: '正在读取回放文件' };
+      pushLog('info', `打开回放：${path.split(/[\\/]/).pop() ?? path}`);
       applyBattle(await loadBattle(path));
     } catch (cause) {
       const text = message(cause);
       error = text;
       phase = 'error';
+      progress = null;
+      pushLog('error', text);
       notify(text);
     }
   }
@@ -290,6 +385,7 @@
       const saved = await saveSettings(next);
       settings = saved;
       settingsOpen = false;
+      pushLog('success', '设置已保存');
       notify('设置已保存');
       if (saved.gamePath && !battle) {
         void refresh();
@@ -310,21 +406,6 @@
     settingsOpen = true;
   }
 
-  async function openGameData(): Promise<void> {
-    if (!settings?.gamePath) {
-      notify('请先在设置中填写游戏路径');
-      return;
-    }
-    settingsOpen = false;
-    notify('正在读取游戏数据…');
-    try {
-      gameData = await scanGameData();
-      gameDataOpen = true;
-    } catch (cause) {
-      notify(`游戏数据读取失败：${message(cause)}`);
-    }
-  }
-
   function handleAction(action: string): void {
     if (action === 'refresh') {
       void refresh();
@@ -334,16 +415,6 @@
       openSettings();
     } else if (action === 'screenshot') {
       notify('截图将在下一阶段接入');
-    }
-  }
-
-  async function copyOutput(): Promise<void> {
-    if (!battle) return;
-    try {
-      await copyText(battle.outputText);
-      notify('已复制输出文本');
-    } catch (cause) {
-      notify(message(cause));
     }
   }
 
@@ -379,7 +450,9 @@
         negative: '已标记负向关注',
         cheater: '已标记作弊嫌疑'
       };
-      notify(labels[next] ?? '已更新关注');
+      const label = labels[next] ?? '已更新关注';
+      pushLog('info', `${player.name}：${label}`);
+      notify(label);
     } catch (cause) {
       notify(message(cause));
     }
@@ -391,6 +464,7 @@
     menu = null;
     try {
       await copyText(formatPlayerStats(current.player));
+      pushLog('info', `已复制 ${current.player.name} 的战绩`);
       notify('已复制玩家战绩');
     } catch (cause) {
       notify(message(cause));
@@ -402,7 +476,7 @@
   }
 </script>
 
-<div class="app" data-settings-open={settingsOpen} data-phase={phase}>
+<div class="app" data-phase={phase}>
   <TitleBar
     {theme}
     {battle}
@@ -415,79 +489,39 @@
   />
 
   <main class="workspace">
-    {#if battle}
-      <TeamTable
-        players={battle.allies}
-        side="ally"
-        aggregate={battle.allyAggregate}
-        onhover={onRowHover}
-        onmenu={onRowMenu}
-        onleave={onRowLeave}
+    <TeamTable
+      players={battle?.allies ?? null}
+      side="ally"
+      aggregate={battle?.allyAggregate ?? null}
+      onhover={onRowHover}
+      onmenu={onRowMenu}
+      onleave={onRowLeave}
+    />
+    <aside class="analysis">
+      <BalancePanel
+        {battle}
+        {phase}
+        {progress}
+        {logs}
+        hasResults={results !== null}
+        {needsSetup}
+        {error}
+        onresults={() => (resultsOpen = true)}
+        onretry={() => void refresh()}
+        onopen={() => void openReplay()}
+        onsetup={openSettings}
+        onsample={() => void previewSample()}
       />
-      <aside class="analysis">
-        <BalancePanel
-          allies={battle.allies}
-          enemies={battle.enemies}
-          allyAggregate={battle.allyAggregate}
-          enemyAggregate={battle.enemyAggregate}
-          mapName={battle.mapName}
-          battleType={battle.battleType}
-          dataSource={battle.dataSource}
-        />
-      </aside>
-      <TeamTable
-        players={battle.enemies}
-        side="enemy"
-        aggregate={battle.enemyAggregate}
-        onhover={onRowHover}
-        onmenu={onRowMenu}
-        onleave={onRowLeave}
-      />
-    {:else}
-      <div class="empty-state">
-        <div class="empty-card">
-          {#if phase === 'loading'}
-            <span class="empty-kicker">NeoApeRadar · Loading</span>
-            <h1>正在取回战绩</h1>
-            <p>正在请求公开战绩并计算双方战力，请稍候。</p>
-          {:else if phase === 'error'}
-            <span class="empty-kicker">Load Failed</span>
-            <h1>本场加载失败</h1>
-            <p>{error ?? '未知错误'}</p>
-            <div class="empty-actions">
-              <button class="copy-btn" onclick={() => void refresh()}>重试</button>
-              <button class="ghost-btn" onclick={openSettings}>打开设置</button>
-            </div>
-          {:else if !settings?.gamePath}
-            <span class="empty-kicker">First Run</span>
-            <h1>先设置游戏路径</h1>
-            <p>选择 World of Warships 根目录（包含 replays 文件夹），之后会自动检测每场对局。</p>
-            <div class="empty-actions">
-              <button class="copy-btn" onclick={openSettings}>打开设置</button>
-              <button class="ghost-btn" onclick={() => void previewSample()}>载入样例</button>
-            </div>
-          {:else}
-            <span class="empty-kicker">Waiting</span>
-            <h1>等待战斗开始</h1>
-            <p>正在监听 replays 目录。进入对局后会自动加载，也可以手动刷新或打开回放文件。</p>
-            <div class="empty-actions">
-              <button class="copy-btn" onclick={() => void refresh()}>刷新</button>
-              <button class="ghost-btn" onclick={() => void openReplay()}>打开回放</button>
-              <button class="ghost-btn" onclick={openSettings}>设置</button>
-            </div>
-          {/if}
-        </div>
-      </div>
-    {/if}
+    </aside>
+    <TeamTable
+      players={battle?.enemies ?? null}
+      side="enemy"
+      aggregate={battle?.enemyAggregate ?? null}
+      onhover={onRowHover}
+      onmenu={onRowMenu}
+      onleave={onRowLeave}
+    />
   </main>
-
-  <OutputConsole
-    text={battle?.outputText ?? ''}
-    chunked={settings?.outputChunk ?? false}
-    hasResults={results !== null}
-    onresults={() => (resultsOpen = true)}
-    oncopy={() => void copyOutput()}
-  />
 </div>
 
 {#if hover && detailPosition}
@@ -515,12 +549,7 @@
     settings={settings}
     onsave={saveSettingsAction}
     onclose={() => (settingsOpen = false)}
-    onscan={openGameData}
   />
-{/if}
-
-{#if gameDataOpen && gameData}
-  <GameDataPanel report={gameData} onclose={() => (gameDataOpen = false)} />
 {/if}
 
 {#if resultsOpen && results}

@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use neoradar_application::LoadedBattle;
 use neoradar_domain::{
@@ -7,7 +7,7 @@ use neoradar_domain::{
 };
 use neoradar_infrastructure::BattleResults;
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattlefieldDto {
     pub battle_type: String,
@@ -57,7 +57,7 @@ impl BattlefieldDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AggregateDto {
     pub players: usize,
@@ -83,7 +83,7 @@ impl AggregateDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerDto {
     pub account_id: Option<i64>,
@@ -113,7 +113,7 @@ impl PlayerDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleResultsDto {
     pub winner_team_id: Option<u32>,
@@ -126,7 +126,7 @@ pub struct BattleResultsDto {
     pub economy: Option<BattleEconomyDto>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleEconomyDto {
     pub credits: f64,
@@ -136,7 +136,7 @@ pub struct BattleEconomyDto {
     pub credits_compensation: f64,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleResultPlayerDto {
     pub account_id: i64,
@@ -255,7 +255,7 @@ impl ShipDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShipDto {
     pub id: i64,
@@ -266,7 +266,7 @@ pub struct ShipDto {
     pub nation: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerStatsDto {
     pub account: AccountDto,
@@ -290,7 +290,7 @@ impl PlayerStatsDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountDto {
     pub battles: StatDto,
@@ -310,7 +310,7 @@ impl AccountDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShipStatsDto {
     pub battles: StatDto,
@@ -328,7 +328,7 @@ impl ShipStatsDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatDto {
     pub state: String,
@@ -354,7 +354,7 @@ impl StatDto {
     }
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppInfoDto {
     pub version: String,

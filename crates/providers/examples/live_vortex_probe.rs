@@ -46,11 +46,12 @@ fn main() {
         let enriched = provider.enrich(battle).await.expect("CN Vortex request");
         let player = &enriched.participants[0];
         println!(
-            "account_id={:?} battles={:?} winrate={:?} hidden={}",
+            "account_id={:?} battles={:?} winrate={:?} hidden={} clan={:?}",
             player.account_id,
             player.stats.account.battles,
             player.stats.account.winrate,
-            player.is_hidden
+            player.is_hidden,
+            player.clan_tag
         );
         println!(
             "ship battles={:?} winrate={:?} dmg={:?}",

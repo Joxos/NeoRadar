@@ -1,17 +1,17 @@
 <script lang="ts">
+  import { X } from '@lucide/svelte';
+
   import { pickDirectory } from '../ipc';
   import type { SettingsDto } from '../types';
 
   let {
     settings,
     onsave,
-    onclose,
-    onscan
+    onclose
   }: {
     settings: SettingsDto;
     onsave: (draft: SettingsDto) => Promise<void>;
     onclose: () => void;
-    onscan?: () => void;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -49,7 +49,7 @@
       <h2 id="settings-title">设置</h2>
     </div>
     <button class="icon-btn" aria-label="关闭设置" onclick={onclose}>
-      <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+      <X size={16} strokeWidth={1.6} />
     </button>
   </header>
 
@@ -134,38 +134,6 @@
           <span>请求间隔（毫秒）</span>
           <input type="number" min="0" max="2000" step="10" bind:value={draft.requestDelayMs} />
         </label>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h3>输出文本</h3>
-      <div class="settings-grid">
-        <label class="field full">
-          <span>模板</span>
-          <textarea bind:value={draft.outputTemplate} spellcheck="false" rows="5"></textarea>
-          <small>可用标签：{'{AllyAvgAccountWinrate}'}、{'{AllyAvgShipWinrate}'}、{'{AllyAvgBattles}'}、{'{AllyAvgShipDmg}'}、{'{DataSource}'} 等；玩家战绩在右键菜单复制。</small>
-        </label>
-
-        <div class="field checkbox-field">
-          <span>分段</span>
-          <label class="checkbox-row">
-            <input type="checkbox" bind:checked={draft.outputChunk} />
-            <span>每 140 字符插入空行</span>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h3>游戏数据</h3>
-      <div class="settings-grid">
-        <div class="field full">
-          <span>从游戏安装目录读取（仅展示）</span>
-          <div class="path-row">
-            <button class="ghost-btn" onclick={onscan} disabled={!onscan}>扫描游戏数据</button>
-          </div>
-          <small>读取 game_info.xml、本地化 global.mo、scripts.zip；只展示扫描结果，不修改内置船只目录与结算字段。</small>
-        </div>
       </div>
     </section>
   </div>
