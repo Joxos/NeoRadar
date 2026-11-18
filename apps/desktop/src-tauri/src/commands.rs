@@ -54,10 +54,17 @@ pub async fn load_battle(
 /// Real CN battle captured from the local 15.10 client, enriched by Vortex.
 /// Regenerate with `cargo run -p neoradar --example generate_sample -- <replay>`.
 const SAMPLE_BATTLE: &str = include_str!("../../public/sample-battle.json");
+const SAMPLE_RESULTS: &str = include_str!("../../public/sample-results.json");
 
 #[tauri::command]
 pub fn load_sample_battle() -> Result<BattlefieldDto, String> {
     serde_json::from_str(SAMPLE_BATTLE).map_err(|error| format!("样例对局解析失败：{error}"))
+}
+
+/// The settlement of the checked-in sample, so the sample demo can settle too.
+#[tauri::command]
+pub fn load_sample_results() -> Result<BattleResultsDto, String> {
+    serde_json::from_str(SAMPLE_RESULTS).map_err(|error| format!("样例结算解析失败：{error}"))
 }
 
 #[tauri::command]

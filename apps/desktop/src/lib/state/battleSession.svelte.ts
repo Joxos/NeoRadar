@@ -7,6 +7,7 @@ import {
   loadBattle,
   loadBattleResults,
   loadSampleBattle,
+  loadSampleResults,
   onBattleEnded,
   onBattleProgress,
   onBattleReady,
@@ -83,7 +84,10 @@ export class BattleSession {
     this.#alive = true;
     this.log.push('info', '应用已启动');
     this.#timer = setInterval(() => {
-      this.now = Date.now();
+      // The clock freezes once the battle has ended.
+      if (this.phase !== 'ended') {
+        this.now = Date.now();
+      }
     }, 1000);
     void this.#run(options, afterBootstrap);
   }
@@ -265,10 +269,12 @@ export class BattleSession {
     this.#progressCompleted = false;
   }
 
-  async #loadResults(replayPath: string): Promise<void> {
+  async #loadResults(replayPath: string, open = true): Promise<void> {
     try {
       this.results = await loadBattleResults(replayPath);
-      this.resultsOpen = true;
+      if (open) {
+        this.resultsOpen = true;
+      }
       this.log.push('success', '战斗结算已生成', 'results');
       void refreshGameAssets(this.battle, this.results);
     } catch (cause) {
@@ -329,6 +335,10 @@ export class BattleSession {
     this.log.push('info', '载入样例对局', 'preview');
     try {
       this.#applyBattle(await loadSampleBattle());
+      if (isTauri) {
+        // The checked-in sample demo pairs with the checked-in settlement.
+        this.results = await loadSampleResults();
+      }
     } catch (cause) {
       const text = errorMessage(cause);
       this.error = text;
@@ -351,6 +361,11 @@ export class BattleSession {
       this.progress = { stage: 'source', done: 0, total: 0, message: '正在读取回放文件' };
       this.log.push('info', `打开回放：${path.split(/[\\/]/).pop() ?? path}`, 'load');
       this.#applyBattle(await loadBattle(path));
+      if (path.toLowerCase().endsWith('.wowsreplay')) {
+        // A completed replay carries its settlement: load it silently so the
+        // 结算 button appears (historical demos used to have no entry point).
+        void this.#loadResults(path, false);
+      }
     } catch (cause) {
       const text = errorMessage(cause);
       this.error = text;

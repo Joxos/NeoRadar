@@ -171,7 +171,7 @@
           >
           <div class="player-cell">
             {#if player.clanTag}<span class="clan" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
-            <span class="player-name">{player.name}</span>
+            <span class="player-name" class:hollow-name={!player.isAlive}>{player.name}</span>
             {#if target.watchStatus !== 'none'}
               <span class="watch-dot {target.watchStatus}" title={watchLabel(target.watchStatus)}></span>
             {/if}

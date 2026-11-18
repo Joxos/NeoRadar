@@ -117,18 +117,7 @@
     y={roster.menu.y}
     onselect={(status) => roster.selectWatch(status)}
     oncopy={() => roster.copyStats()}
-    onaccount={() => roster.openAccount()}
     onclose={() => roster.closeMenu()}
-  />
-{/if}
-
-{#if roster.account}
-  <button class="player-menu-backdrop" aria-label="关闭账号数据" onclick={() => roster.closeAccount()}></button>
-  <DetailCard
-    player={roster.account}
-    side={roster.account.relation === 'enemy' ? 'enemy' : 'ally'}
-    left={(window.innerWidth - 326) / 2}
-    top={(window.innerHeight - 230) / 2}
   />
 {/if}
 

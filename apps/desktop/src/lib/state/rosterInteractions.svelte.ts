@@ -26,8 +26,6 @@ const VIEWPORT_PADDING = 16;
 export class RosterInteractions {
   hover = $state<HoveredRow | null>(null);
   menu = $state<PlayerMenuState | null>(null);
-  /** Pinned account-data card opened from the context menu. */
-  account = $state<PlayerDto | null>(null);
 
   detailPosition = $derived.by(() => {
     const current = this.hover;
@@ -80,24 +78,10 @@ export class RosterInteractions {
     this.menu = null;
   }
 
-  openAccount = (): void => {
-    const current = this.menu;
-    if (!current) {
-      return;
-    }
-    this.menu = null;
-    this.account = current.player;
-  };
-
-  closeAccount(): void {
-    this.account = null;
-  }
-
   /** Closes any roster layer, e.g. before opening settings. */
   dismiss(): void {
     this.menu = null;
     this.hover = null;
-    this.account = null;
   }
 
   selectWatch = (status: string): void => {

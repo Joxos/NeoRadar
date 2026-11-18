@@ -30,6 +30,7 @@ pub fn run() {
             commands::refresh_battle,
             commands::load_battle,
             commands::load_sample_battle,
+            commands::load_sample_results,
             commands::set_watch_status,
             commands::load_battle_results,
             commands::load_game_assets,

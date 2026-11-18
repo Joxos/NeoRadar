@@ -138,7 +138,7 @@
             </div>
             <div class="card-player">
               {#if card.player.clanTag}<span class="clan" style:color={clanColorStyle(card.player.clanColor)}>[{card.player.clanTag}]</span>{/if}
-              {card.player.name}
+              <span class:hollow-name={sunk}>{card.player.name}</span>
             </div>
             <div class="card-damage">
               {intText(card.damage)}

@@ -8,7 +8,6 @@
     y,
     onselect,
     oncopy,
-    onaccount,
     onclose
   }: {
     player: PlayerDto;
@@ -16,12 +15,11 @@
     y: number;
     onselect: (status: string) => void;
     oncopy: () => void;
-    onaccount: () => void;
     onclose: () => void;
   } = $props();
 
   const left = $derived(Math.max(8, Math.min(x, window.innerWidth - 236)));
-  const top = $derived(Math.max(8, Math.min(y, window.innerHeight - 372)));
+  const top = $derived(Math.max(8, Math.min(y, window.innerHeight - 330)));
   const disabled = $derived(player.accountId === null);
 </script>
 
@@ -42,7 +40,6 @@
   </button>
   <div class="player-menu-sep"></div>
   <button role="menuitem" onclick={oncopy}>复制战绩</button>
-  <button role="menuitem" onclick={onaccount}>账号</button>
   <div class="player-menu-sep"></div>
   <button role="menuitem" class="player-menu-cancel" onclick={onclose}>关闭菜单</button>
 </div>

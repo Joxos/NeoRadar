@@ -784,13 +784,14 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .ghost-btn:disabled { opacity: 0.5; cursor: default; }
 .copy-btn:disabled { opacity: 0.55; cursor: default; }
 
-/* Sunk ships: name rendered as dark fill with a white drop shadow, the same
-   treatment as the client's `$FontColorAlmostBlack` + `$FontDropShadowWhite`.
-   Shared by the team report and the detailed report cards; the doubled class
-   outranks the components' own `.ship-name`/`.card-name` colors. */
+/* Sunk ships: name rendered as true hollow letters (see-through fill with a
+   thin light edge), matching the client's look. Shared by the team report
+   and the detailed report cards; the doubled class outranks the components'
+   own `.ship-name`/`.card-name`/`.player-name` colors. */
 span.hollow-name.hollow-name {
-  color: #0f141a;
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.85), 0 0 5px rgba(255, 255, 255, 0.45);
+  color: transparent;
+  -webkit-text-stroke: 0.7px rgba(226, 238, 246, 0.75);
+  text-shadow: none;
 }
 
 /* ---------- player watch menu ---------- */.player-menu-backdrop {

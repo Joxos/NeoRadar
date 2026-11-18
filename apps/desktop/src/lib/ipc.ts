@@ -36,6 +36,11 @@ export async function loadSampleBattle(): Promise<BattlefieldDto> {
   return invoke<BattlefieldDto>('load_sample_battle');
 }
 
+/** The settlement paired with the sample battle. */
+export async function loadSampleResults(): Promise<BattleResultsDto> {
+  return invoke<BattleResultsDto>('load_sample_results');
+}
+
 export async function loadBattle(path: string): Promise<BattlefieldDto> {
   requireTauri();
   return invoke<BattlefieldDto>('load_battle', { path });
