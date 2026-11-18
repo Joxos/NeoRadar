@@ -1,0 +1,183 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 22:28:21",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "47_Sleeping_Giant",
+  "mapId": 29,
+  "mapName": "spaces/47_Sleeping_Giant",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PGSC110-Hindenburg",
+  "playersPerTeam": 12,
+  "scenario": "domination_4point",
+  "scenarioConfigId": 321,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 537557634,
+      "name": "YPS丨一水木头",
+      "relation": 1,
+      "shipId": 4179572688
+    },
+    {
+      "id": 766870,
+      "name": "重生之海猴玩战舰世界变窝批",
+      "relation": 1,
+      "shipId": 4273911792
+    },
+    {
+      "id": 723478,
+      "name": "芜湖小朱",
+      "relation": 2,
+      "shipId": 4074714928
+    },
+    {
+      "id": 537428765,
+      "name": "Time_Lord_C",
+      "relation": 1,
+      "shipId": 4074714832
+    },
+    {
+      "id": 537454371,
+      "name": "卡尔-迪梅菲",
+      "relation": 2,
+      "shipId": 3539941072
+    },
+    {
+      "id": 537456678,
+      "name": "一舰霜寒十四州",
+      "relation": 2,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537556525,
+      "name": "一点配三边天天吃海鲜",
+      "relation": 1,
+      "shipId": 4074649040
+    },
+    {
+      "id": 877744,
+      "name": "｜大炮巨舰｜",
+      "relation": 2,
+      "shipId": 3666786288
+    },
+    {
+      "id": 537793846,
+      "name": "用户_34512101103",
+      "relation": 1,
+      "shipId": 4075730768
+    },
+    {
+      "id": 537635127,
+      "name": "北卡我不怕",
+      "relation": 2,
+      "shipId": 4179507152
+    },
+    {
+      "id": 537833405,
+      "name": "天河局座",
+      "relation": 1,
+      "shipId": 3760141776
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4179539760
+    },
+    {
+      "id": 537428799,
+      "name": "2b250",
+      "relation": 1,
+      "shipId": 4065212112
+    },
+    {
+      "id": 537777092,
+      "name": "苏南水师提督",
+      "relation": 2,
+      "shipId": 4065212112
+    },
+    {
+      "id": 537568839,
+      "name": "跟我玩 你还嫩点",
+      "relation": 1,
+      "shipId": 4178523856
+    },
+    {
+      "id": 566092,
+      "name": "种花家兔兔的大国梦",
+      "relation": 1,
+      "shipId": 4277090288
+    },
+    {
+      "id": 537750233,
+      "name": "浅墨丶苍穹",
+      "relation": 1,
+      "shipId": 4284429648
+    },
+    {
+      "id": 723420,
+      "name": "G不穿秋裤",
+      "relation": 2,
+      "shipId": 4277090288
+    },
+    {
+      "id": 839012,
+      "name": "wortha",
+      "relation": 2,
+      "shipId": 4179539920
+    },
+    {
+      "id": 938600,
+      "name": "急了瓦拉",
+      "relation": 2,
+      "shipId": 4178524144
+    },
+    {
+      "id": 537439981,
+      "name": "红丨龙0996",
+      "relation": 2,
+      "shipId": 3749623504
+    },
+    {
+      "id": 129512,
+      "name": "钢铁莱茵-幽灵",
+      "relation": 2,
+      "shipId": 4180588272
+    },
+    {
+      "id": 586743,
+      "name": "先锋队李哥2",
+      "relation": 2,
+      "shipId": 4276041424
+    },
+    {
+      "id": 1279353,
+      "name": "壹个怪蜀黍",
+      "relation": 1,
+      "shipId": 3519985392
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW003_Cloudy",
+      "PCOW002_Storm"
+    ]
+  }
+}

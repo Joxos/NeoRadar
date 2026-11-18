@@ -52,6 +52,7 @@ pub async fn load_path(
     if state.loading.swap(true, Ordering::SeqCst) {
         return Err("正在加载上一场对局，请稍候。".into());
     }
+    log::info!(target: "load", "loading {}", path.display());
     emit_state(app, "loading", None);
     emit_progress(app, "source", 0, 0, "正在读取战斗文件");
 
@@ -60,6 +61,14 @@ pub async fn load_path(
 
     match result {
         Ok(dto) => {
+            log::info!(
+                target: "load",
+                "loaded {}v{} · {} · {}",
+                dto.allies.len(),
+                dto.enemies.len(),
+                dto.map_name.as_deref().unwrap_or("unknown map"),
+                dto.data_source
+            );
             state.set_current(Some(dto.clone()));
             let _ = app.emit("battle:ready", &dto);
             emit_progress(app, "done", 0, 0, "战绩取回完成");
@@ -67,6 +76,7 @@ pub async fn load_path(
             Ok(dto)
         }
         Err(message) => {
+            log::error!(target: "load", "{message}");
             emit_state(app, "error", Some(message.clone()));
             Err(message)
         }
@@ -155,6 +165,7 @@ async fn load_once(
     };
 
     let source = FileBattleSource::new(server, state.catalog.clone(), settings.ship_language());
+    log::info!(target: "provider", "using {label} · server={}", server.code());
     let intake = BattleIntake::new(source, provider, label)
         .with_template(settings.output_template.clone())
         .with_watchlist(state.watchlist.clone())

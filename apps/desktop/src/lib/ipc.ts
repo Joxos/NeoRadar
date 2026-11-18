@@ -10,8 +10,9 @@ import type {
   BattleResultsDto,
   BattleStateEvent,
   BattlefieldDto,
-  SettingsDto,
-  ToastEvent
+  GameAssetsDto,
+  GameAssetsRequest,
+  SettingsDto
 } from './types';
 
 export const isTauri =
@@ -141,13 +142,6 @@ export async function onBattleProgress(
   return listen<BattleProgressEvent>('battle:progress', (event) => handler(event.payload));
 }
 
-export async function onToast(
-  handler: (payload: ToastEvent) => void
-): Promise<UnlistenFn> {
-  if (!isTauri) return () => {};
-  return listen<ToastEvent>('toast', (event) => handler(event.payload));
-}
-
 export async function onBattleEnded(
   handler: (payload: BattleEndedEvent) => void
 ): Promise<UnlistenFn> {
@@ -158,6 +152,12 @@ export async function onBattleEnded(
 export async function loadBattleResults(replayPath: string): Promise<BattleResultsDto> {
   requireTauri();
   return invoke<BattleResultsDto>('load_battle_results', { replayPath });
+}
+
+/** Unpacks the battle's game-owned assets from the client install. */
+export async function loadGameAssets(request: GameAssetsRequest): Promise<GameAssetsDto> {
+  requireTauri();
+  return invoke<GameAssetsDto>('load_game_assets', { request });
 }
 
 export type WindowAction = 'minimize' | 'toggleMaximize' | 'close';

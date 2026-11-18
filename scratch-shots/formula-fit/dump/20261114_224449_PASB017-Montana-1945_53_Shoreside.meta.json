@@ -1,0 +1,182 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 22:44:49",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "53_Shoreside",
+  "mapId": 33,
+  "mapName": "spaces/53_Shoreside",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PASB017-Montana-1945",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 366,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 537911723,
+      "name": "小李菜刀6",
+      "relation": 1,
+      "shipId": 3676223184
+    },
+    {
+      "id": 537670789,
+      "name": "红尘璃月情百味",
+      "relation": 1,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537959817,
+      "name": "老虎戏狮子",
+      "relation": 1,
+      "shipId": 3760141776
+    },
+    {
+      "id": 1113362,
+      "name": "梦幻寻缥缈",
+      "relation": 2,
+      "shipId": 4178458416
+    },
+    {
+      "id": 537938499,
+      "name": "红海先锋",
+      "relation": 2,
+      "shipId": 4179539152
+    },
+    {
+      "id": 537556384,
+      "name": "巡洋舰の咏叹调",
+      "relation": 2,
+      "shipId": 4179507152
+    },
+    {
+      "id": 898981,
+      "name": "低头輕吻",
+      "relation": 1,
+      "shipId": 4178457808
+    },
+    {
+      "id": 537438763,
+      "name": "CC_Y1FAN",
+      "relation": 2,
+      "shipId": 4074715088
+    },
+    {
+      "id": 537741619,
+      "name": "风尘浊酒醉无忧~",
+      "relation": 2,
+      "shipId": 4179539376
+    },
+    {
+      "id": 537072438,
+      "name": "海战大帝777",
+      "relation": 1,
+      "shipId": 4178524112
+    },
+    {
+      "id": 956089,
+      "name": "战舰世界第一怂",
+      "relation": 2,
+      "shipId": 3550394192
+    },
+    {
+      "id": 537801915,
+      "name": "独醉花绮罗号",
+      "relation": 1,
+      "shipId": 4179572560
+    },
+    {
+      "id": 899645,
+      "name": "百分之百红",
+      "relation": 1,
+      "shipId": 4179506480
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4277090288
+    },
+    {
+      "id": 586051,
+      "name": "h99999999",
+      "relation": 2,
+      "shipId": 4178458320
+    },
+    {
+      "id": 612297,
+      "name": "054A型安阳护卫舰",
+      "relation": 1,
+      "shipId": 3655251952
+    },
+    {
+      "id": 779729,
+      "name": "二打一什么的最喜欢了",
+      "relation": 2,
+      "shipId": 4276041424
+    },
+    {
+      "id": 687587,
+      "name": "妹妹你冲前头",
+      "relation": 2,
+      "shipId": 4283381488
+    },
+    {
+      "id": 484972,
+      "name": "fghfghfg_2021",
+      "relation": 2,
+      "shipId": 3760141776
+    },
+    {
+      "id": 776573,
+      "name": "炮锚弹壳",
+      "relation": 1,
+      "shipId": 4179572688
+    },
+    {
+      "id": 537750256,
+      "name": "RE_7048069058",
+      "relation": 2,
+      "shipId": 4277090288
+    },
+    {
+      "id": 1027313,
+      "name": "尹 红 新 月",
+      "relation": 1,
+      "shipId": 4178458416
+    },
+    {
+      "id": 1084921,
+      "name": "无事溜达勿喷",
+      "relation": 1,
+      "shipId": 3760109008
+    },
+    {
+      "id": 594685,
+      "name": "用户_56357759398",
+      "relation": 2,
+      "shipId": 4074714928
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW004_Snowstorm"
+    ]
+  }
+}

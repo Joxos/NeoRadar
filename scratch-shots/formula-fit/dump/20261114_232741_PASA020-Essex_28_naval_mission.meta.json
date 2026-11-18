@@ -1,0 +1,182 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 23:27:41",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "28_naval_mission",
+  "mapId": 17,
+  "mapName": "spaces/28_naval_mission",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PASA020-Essex",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 203,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 537723008,
+      "name": "是月半子啊",
+      "relation": 1,
+      "shipId": 4178524144
+    },
+    {
+      "id": 612481,
+      "name": "乄EDI靈厶",
+      "relation": 1,
+      "shipId": 4283381488
+    },
+    {
+      "id": 731522,
+      "name": "洛晴肖丷",
+      "relation": 2,
+      "shipId": 4178524144
+    },
+    {
+      "id": 537702918,
+      "name": "海陆空大闸蟹",
+      "relation": 2,
+      "shipId": 4283381488
+    },
+    {
+      "id": 1122828,
+      "name": "钢铁长城_CN",
+      "relation": 2,
+      "shipId": 4272862928
+    },
+    {
+      "id": 537889429,
+      "name": "雷默影纤",
+      "relation": 1,
+      "shipId": 3361650480
+    },
+    {
+      "id": 818719,
+      "name": "主炮分叉这一块",
+      "relation": 1,
+      "shipId": 4276041712
+    },
+    {
+      "id": 952736,
+      "name": "用户哥大战海王",
+      "relation": 2,
+      "shipId": 3760109296
+    },
+    {
+      "id": 537428898,
+      "name": "在光明与黑暗的彼方",
+      "relation": 1,
+      "shipId": 4178523952
+    },
+    {
+      "id": 537832227,
+      "name": "☯牧野鷹揚☯",
+      "relation": 1,
+      "shipId": 4283381488
+    },
+    {
+      "id": 538186279,
+      "name": "黑金乂氧化铟锡",
+      "relation": 2,
+      "shipId": 4178523856
+    },
+    {
+      "id": 537557672,
+      "name": "融化装甲",
+      "relation": 1,
+      "shipId": 3740219088
+    },
+    {
+      "id": 537635132,
+      "name": "东风破杀",
+      "relation": 2,
+      "shipId": 3655317296
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4273977328
+    },
+    {
+      "id": 537825604,
+      "name": "凝聚丶Pis",
+      "relation": 2,
+      "shipId": 4179539728
+    },
+    {
+      "id": 653568,
+      "name": "0o糯米圆子o0",
+      "relation": 1,
+      "shipId": 4272862928
+    },
+    {
+      "id": 632400,
+      "name": "PMC-404",
+      "relation": 1,
+      "shipId": 3760109264
+    },
+    {
+      "id": 586071,
+      "name": "mojiangshuying",
+      "relation": 2,
+      "shipId": 3761190704
+    },
+    {
+      "id": 1122656,
+      "name": "魔术师杨威莉",
+      "relation": 2,
+      "shipId": 4179539408
+    },
+    {
+      "id": 778978,
+      "name": "恶豹突击队",
+      "relation": 2,
+      "shipId": 3540989136
+    },
+    {
+      "id": 537833446,
+      "name": "III醉三秋III",
+      "relation": 1,
+      "shipId": 3969824208
+    },
+    {
+      "id": 537969647,
+      "name": "游龙戏水丶",
+      "relation": 2,
+      "shipId": 4283381488
+    },
+    {
+      "id": 1077362,
+      "name": "死蝶樱舞",
+      "relation": 1,
+      "shipId": 4284397328
+    },
+    {
+      "id": 753783,
+      "name": "用户_18017293120",
+      "relation": 2,
+      "shipId": 4180587728
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW001_Sunny"
+    ],
+    "1": [
+      "PCOW005_Evening"
+    ]
+  }
+}

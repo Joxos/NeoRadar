@@ -1,0 +1,182 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 23:37:34",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "53_Shoreside",
+  "mapId": 33,
+  "mapName": "spaces/53_Shoreside",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PRSA108-Pobeda",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 366,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 537904896,
+      "name": "你说什么我都不听-开摆就完事",
+      "relation": 2,
+      "shipId": 3552524080
+    },
+    {
+      "id": 538056333,
+      "name": "北海之怒",
+      "relation": 2,
+      "shipId": 3542071248
+    },
+    {
+      "id": 1267544,
+      "name": "最后一发炮弹送给你吧",
+      "relation": 2,
+      "shipId": 4179015120
+    },
+    {
+      "id": 538246744,
+      "name": "用户_79060879205",
+      "relation": 1,
+      "shipId": 4282333168
+    },
+    {
+      "id": 538087066,
+      "name": "打锤子飞机",
+      "relation": 1,
+      "shipId": 4292818736
+    },
+    {
+      "id": 538164463,
+      "name": "啤酒烧鸭辣子鸡",
+      "relation": 2,
+      "shipId": 3750705136
+    },
+    {
+      "id": 1206947,
+      "name": "用户_81557749168",
+      "relation": 2,
+      "shipId": 3750705136
+    },
+    {
+      "id": 1710375,
+      "name": "無可眷戀",
+      "relation": 2,
+      "shipId": 4284397328
+    },
+    {
+      "id": 1078952,
+      "name": "黑猫菩萨泠泠泠",
+      "relation": 2,
+      "shipId": 3762206512
+    },
+    {
+      "id": 538001196,
+      "name": "王牌搓澡师",
+      "relation": 1,
+      "shipId": 3550361328
+    },
+    {
+      "id": 538000829,
+      "name": "迷路不麋鹿丶",
+      "relation": 2,
+      "shipId": 4282267344
+    },
+    {
+      "id": 537869502,
+      "name": "女子   石更",
+      "relation": 1,
+      "shipId": 4179539152
+    },
+    {
+      "id": 1356111,
+      "name": "北斗星轨",
+      "relation": 1,
+      "shipId": 3751753520
+    },
+    {
+      "id": 537897553,
+      "name": "无忧公主殿下",
+      "relation": 1,
+      "shipId": 4181637072
+    },
+    {
+      "id": 1367512,
+      "name": "迷糊兔倒大霉",
+      "relation": 1,
+      "shipId": 3761190640
+    },
+    {
+      "id": 537843165,
+      "name": "海洋那么大我想去转转",
+      "relation": 1,
+      "shipId": 3539384016
+    },
+    {
+      "id": 538381918,
+      "name": "Miyano Shiho",
+      "relation": 1,
+      "shipId": 4272895696
+    },
+    {
+      "id": 537887975,
+      "name": "文能挂机送队友武能飞奔送人头",
+      "relation": 2,
+      "shipId": 4076812240
+    },
+    {
+      "id": 538322152,
+      "name": "我有鹿岛的本子",
+      "relation": 2,
+      "shipId": 4076255216
+    },
+    {
+      "id": 537935599,
+      "name": "极爱少女夜爱子非鱼",
+      "relation": 1,
+      "shipId": 3751753552
+    },
+    {
+      "id": 1303656,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4181702096
+    },
+    {
+      "id": 538015858,
+      "name": "狸猫不吃猫粮",
+      "relation": 2,
+      "shipId": 4181669680
+    },
+    {
+      "id": 987252,
+      "name": "ADINTEL",
+      "relation": 1,
+      "shipId": 4181112272
+    },
+    {
+      "id": 538172153,
+      "name": "愤怒de靓仔",
+      "relation": 2,
+      "shipId": 3540989136
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW004_Snowstorm"
+    ]
+  }
+}

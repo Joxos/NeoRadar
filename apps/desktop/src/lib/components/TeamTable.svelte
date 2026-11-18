@@ -2,6 +2,7 @@
   import { Flag, ShieldCheck, TriangleAlert } from '@lucide/svelte';
 
   import {
+    clanColorStyle,
     known,
     num,
     pct,
@@ -112,7 +113,7 @@
           </span>
           <span class="who">
             <span class="line1">
-              {#if player.clanTag}<span class="clan">[{player.clanTag}]</span>{/if}
+              {#if player.clanTag}<span class="clan" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
               <span class="pname">{player.name}</span>
               {#if player.relation === 'self'}<span class="self-chip">你</span>{/if}
               {#if player.watchStatus !== 'none'}

@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 use chrono::NaiveDateTime;
 
 use crate::battle::{Battle, Participant, Server};
@@ -26,14 +28,16 @@ pub struct Battlefield {
 }
 
 impl Battlefield {
-    /// Keep the roster order exactly as it is in `tempArenaInfo.json`: that is
-    /// the order the game itself uses (divisions stay together and the teams
-    /// read left-to-right). Do not re-sort here.
+    /// The roster order of the original ApeRadar (its default
+    /// `SortPlayersByShipTypeAndShipTierAndWinrateDescending`): ship class,
+    /// then tier descending, then account winrate descending.
     pub fn from_battle(battle: Battle) -> Self {
-        let (allies, enemies): (Vec<_>, Vec<_>) = battle
+        let (mut allies, mut enemies): (Vec<_>, Vec<_>) = battle
             .participants
             .into_iter()
             .partition(|participant| participant.relation.is_ally());
+        allies.sort_by(aperadar_order);
+        enemies.sort_by(aperadar_order);
 
         let ally_aggregate = aggregate(&allies);
         let enemy_aggregate = aggregate(&enemies);
@@ -49,6 +53,30 @@ impl Battlefield {
             enemy_aggregate,
         }
     }
+}
+
+/// Ship class ascending, tier descending, account winrate descending; players
+/// with unknown statistics sort last inside their class.
+fn aperadar_order(left: &Participant, right: &Participant) -> Ordering {
+    fn winrate(participant: &Participant) -> f64 {
+        participant
+            .stats
+            .account
+            .winrate
+            .known()
+            .unwrap_or(f64::NEG_INFINITY)
+    }
+
+    left.ship
+        .class
+        .rank()
+        .cmp(&right.ship.class.rank())
+        .then(right.ship.tier.cmp(&left.ship.tier))
+        .then(
+            winrate(right)
+                .partial_cmp(&winrate(left))
+                .unwrap_or(Ordering::Equal),
+        )
 }
 
 fn aggregate(team: &[Participant]) -> TeamAggregate {
@@ -139,7 +167,7 @@ mod tests {
     }
 
     #[test]
-    fn teams_keep_the_in_game_roster_order() {
+    fn teams_follow_the_original_aperadar_order() {
         let battle = Battle {
             battle_type: "RandomBattle".into(),
             map_name: Some("Thunder".into()),
@@ -166,7 +194,8 @@ mod tests {
             .iter()
             .map(|participant| participant.name.as_str())
             .collect();
-        assert_eq!(ally_names, vec!["dd", "bb", "ca-top", "ca-mid"]);
+        // class (BB < CA < DD), then tier descending, then winrate descending
+        assert_eq!(ally_names, vec!["bb", "ca-top", "ca-mid", "dd"]);
         assert_eq!(battlefield.enemies.len(), 1);
         assert_eq!(battlefield.ally_aggregate.players, 4);
         assert_eq!(battlefield.ally_aggregate.valid_players, 4);
@@ -175,6 +204,29 @@ mod tests {
             Some((0.50 + 0.48 + 0.60 + 0.55) / 4.0)
         );
         assert_eq!(battlefield.ally_aggregate.avg_ship_dmg, Some(50_000.0));
+    }
+
+    #[test]
+    fn same_class_and_tier_falls_back_to_winrate() {
+        let battle = Battle {
+            battle_type: "RandomBattle".into(),
+            map_name: None,
+            started_at: None,
+            server: Server::Asia,
+            participants: vec![
+                participant("low", Relation::Ally, ShipClass::Cruiser, 10, Some(0.42)),
+                participant("hidden", Relation::Ally, ShipClass::Cruiser, 10, None),
+                participant("high", Relation::Ally, ShipClass::Cruiser, 10, Some(0.61)),
+            ],
+        };
+
+        let battlefield = Battlefield::from_battle(battle);
+        let ally_names: Vec<_> = battlefield
+            .allies
+            .iter()
+            .map(|participant| participant.name.as_str())
+            .collect();
+        assert_eq!(ally_names, vec!["high", "low", "hidden"]);
     }
 
     #[test]

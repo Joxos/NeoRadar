@@ -1,0 +1,77 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 21:49:19",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "PCVE055",
+  "filtersByShipConfigName": {},
+  "gameMode": 14,
+  "gameType": "EventBattle",
+  "gameTypeGameParamId": 4237142960,
+  "mapBorder": null,
+  "mapDisplayName": "e15_Bermuda_Triangle_2",
+  "mapId": 50,
+  "mapName": "spaces/e15_Bermuda_Triangle_2",
+  "matchGroup": "event",
+  "name": "7x7",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PXSC999-Siegfried-1510",
+  "playersPerTeam": 7,
+  "scenario": "BER_2_convoys_SP_1",
+  "scenarioConfigId": 460,
+  "scenarioUiCategoryId": 2,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 537072452,
+      "name": "z12837086",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 280549,
+      "name": "冯斯托洛夫斯基",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 879084,
+      "name": "tianwua",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 711659,
+      "name": "喵的一声妄想",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 537793324,
+      "name": "用户_27605341438",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 641747,
+      "name": "学长会武术",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 3247355152
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ]
+  }
+}

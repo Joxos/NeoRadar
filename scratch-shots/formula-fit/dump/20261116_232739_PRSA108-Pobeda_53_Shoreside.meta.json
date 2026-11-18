@@ -1,0 +1,179 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 23:27:39",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 15,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "53_Shoreside",
+  "mapId": 33,
+  "mapName": "spaces/53_Shoreside",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PRSA108-Pobeda",
+  "playersPerTeam": 12,
+  "scenario": "armsrace",
+  "scenarioConfigId": 372,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 1035650,
+      "name": "Fdu大鹏展翅",
+      "relation": 1,
+      "shipId": 3751687984
+    },
+    {
+      "id": 538006659,
+      "name": "同志们冲啊我掩护",
+      "relation": 2,
+      "shipId": 3761190608
+    },
+    {
+      "id": 537787151,
+      "name": "RE_7048140092",
+      "relation": 2,
+      "shipId": 4181603536
+    },
+    {
+      "id": 538135826,
+      "name": "米达2011",
+      "relation": 1,
+      "shipId": 4180621136
+    },
+    {
+      "id": 1404441,
+      "name": "Ju87G-1斯图卡",
+      "relation": 2,
+      "shipId": 3542038512
+    },
+    {
+      "id": 1335962,
+      "name": "旧巷乄竹叶青",
+      "relation": 1,
+      "shipId": 3540957008
+    },
+    {
+      "id": 538268062,
+      "name": "MapleTS007",
+      "relation": 1,
+      "shipId": 3761125104
+    },
+    {
+      "id": 1352867,
+      "name": "飞鸟自渡",
+      "relation": 1,
+      "shipId": 4181669872
+    },
+    {
+      "id": 1219754,
+      "name": "巨浪！巨浪！",
+      "relation": 2,
+      "shipId": 4180555568
+    },
+    {
+      "id": 537815471,
+      "name": "一炮满城桃花开",
+      "relation": 2,
+      "shipId": 4075763408
+    },
+    {
+      "id": 1590706,
+      "name": "莱因哈特93",
+      "relation": 1,
+      "shipId": 4077828080
+    },
+    {
+      "id": 537987636,
+      "name": "打县城救大嫂",
+      "relation": 2,
+      "shipId": 3751786192
+    },
+    {
+      "id": 537908918,
+      "name": "EDFSS",
+      "relation": 1,
+      "shipId": 4282333168
+    },
+    {
+      "id": 1402819,
+      "name": "大头头不大",
+      "relation": 1,
+      "shipId": 4284430032
+    },
+    {
+      "id": 1378758,
+      "name": "快速反应支队99式王牌坦克手",
+      "relation": 2,
+      "shipId": 4286527472
+    },
+    {
+      "id": 538381906,
+      "name": "伈醉ren未醒",
+      "relation": 1,
+      "shipId": 3540989264
+    },
+    {
+      "id": 1164451,
+      "name": "WWS建瞻子",
+      "relation": 2,
+      "shipId": 4182685424
+    },
+    {
+      "id": 1449686,
+      "name": "豆腐花巅峰时刻",
+      "relation": 1,
+      "shipId": 4284430032
+    },
+    {
+      "id": 538148056,
+      "name": "钢铁肥覃",
+      "relation": 2,
+      "shipId": 3720263664
+    },
+    {
+      "id": 972889,
+      "name": "天使的老公",
+      "relation": 2,
+      "shipId": 4276041040
+    },
+    {
+      "id": 1144667,
+      "name": "给你肚子就过穿",
+      "relation": 2,
+      "shipId": 4182718416
+    },
+    {
+      "id": 1196520,
+      "name": "心陌丶南尘",
+      "relation": 1,
+      "shipId": 4181637104
+    },
+    {
+      "id": 1303656,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4181702096
+    },
+    {
+      "id": 538060794,
+      "name": "罐装冰丶",
+      "relation": 2,
+      "shipId": 3425613520
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ]
+  }
+}

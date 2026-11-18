@@ -7,13 +7,17 @@ rust-version.workspace = true
 
 [dependencies]
 async-trait.workspace = true
+base64 = "0.22"
 chrono.workspace = true
+flate2 = "1"
 neoradar-application = { path = "../application" }
 neoradar-domain = { path = "../domain" }
+pickled = "=2.0.0-alpha9"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 wows_replays = "0.1.11"
+wowsunpack = { version = "0.4", default-features = false }
 
 [dev-dependencies]
 tempfile.workspace = true

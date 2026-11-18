@@ -1,0 +1,186 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 15:50:42",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "20_NE_two_brothers",
+  "mapId": 13,
+  "mapName": "spaces/20_NE_two_brothers",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PRSA106-Serov",
+  "playersPerTeam": 12,
+  "scenario": "domination_4point",
+  "scenarioConfigId": 163,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 538193412,
+      "name": "用户_95173938678",
+      "relation": 2,
+      "shipId": 4184815344
+    },
+    {
+      "id": 885766,
+      "name": "库嘞猛擦~哪都大",
+      "relation": 2,
+      "shipId": 4183799760
+    },
+    {
+      "id": 538204424,
+      "name": "用户_27144197760",
+      "relation": 1,
+      "shipId": 4280170480
+    },
+    {
+      "id": 538085513,
+      "name": "用户_86085535059",
+      "relation": 1,
+      "shipId": 4284430032
+    },
+    {
+      "id": 537882380,
+      "name": "法罗群岛",
+      "relation": 2,
+      "shipId": 4077860816
+    },
+    {
+      "id": 1050538,
+      "name": "用户_81368352853",
+      "relation": 2,
+      "shipId": 3669964624
+    },
+    {
+      "id": 1102639,
+      "name": "可爱的小白菜vip",
+      "relation": 2,
+      "shipId": 4289640432
+    },
+    {
+      "id": 960176,
+      "name": "用户_20973197603",
+      "relation": 2,
+      "shipId": 4184749808
+    },
+    {
+      "id": 1252019,
+      "name": "多看看书aa_2020",
+      "relation": 1,
+      "shipId": 3732879312
+    },
+    {
+      "id": 538060598,
+      "name": "用户_43952967160",
+      "relation": 2,
+      "shipId": 4280170480
+    },
+    {
+      "id": 537959362,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4183799248
+    },
+    {
+      "id": 1245508,
+      "name": "恶魔也哭泣",
+      "relation": 1,
+      "shipId": 3732879312
+    },
+    {
+      "id": 537897417,
+      "name": "风中孤狼2",
+      "relation": 1,
+      "shipId": 4278138160
+    },
+    {
+      "id": 538080077,
+      "name": "坦战忠魂",
+      "relation": 1,
+      "shipId": 4184749264
+    },
+    {
+      "id": 538028755,
+      "name": "用户_26167137960",
+      "relation": 1,
+      "shipId": 4184782672
+    },
+    {
+      "id": 1521878,
+      "name": "临海追疯",
+      "relation": 1,
+      "shipId": 4078843600
+    },
+    {
+      "id": 538068826,
+      "name": "菩提无樹",
+      "relation": 1,
+      "shipId": 3765385168
+    },
+    {
+      "id": 992351,
+      "name": "FletcherOIdsix",
+      "relation": 2,
+      "shipId": 3743365072
+    },
+    {
+      "id": 1513056,
+      "name": "成都赵老师护卫舰",
+      "relation": 1,
+      "shipId": 3769513264
+    },
+    {
+      "id": 538121580,
+      "name": "用户_85068507602",
+      "relation": 1,
+      "shipId": 4182685680
+    },
+    {
+      "id": 1116913,
+      "name": "南方树叶321",
+      "relation": 2,
+      "shipId": 4182652208
+    },
+    {
+      "id": 1412854,
+      "name": "用户_94281394485",
+      "relation": 2,
+      "shipId": 4183701200
+    },
+    {
+      "id": 1360508,
+      "name": "亚丝娜love",
+      "relation": 2,
+      "shipId": 3732879312
+    },
+    {
+      "id": 538060543,
+      "name": "用户_49705900865",
+      "relation": 2,
+      "shipId": 4182685488
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW008_Morning"
+    ],
+    "2": [
+      "PCOW010_Rain_Logic",
+      "PCOW003_Cloudy"
+    ]
+  }
+}

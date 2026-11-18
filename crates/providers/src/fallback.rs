@@ -26,11 +26,17 @@ impl StatsProvider for FallbackStatsProvider {
     async fn enrich(&self, battle: Battle) -> Result<Battle, AppError> {
         match self.primary.enrich(battle.clone()).await {
             Ok(result) => Ok(result),
-            Err(primary_error) => self.fallback.enrich(battle).await.map_err(|fallback_error| {
-                AppError::Stats(format!(
-                    "primary source failed: {primary_error}; fallback source failed: {fallback_error}"
-                ))
-            }),
+            Err(primary_error) => {
+                log::warn!(
+                    target: "provider",
+                    "primary source failed ({primary_error}); trying fallback"
+                );
+                self.fallback.enrich(battle).await.map_err(|fallback_error| {
+                    AppError::Stats(format!(
+                        "primary source failed: {primary_error}; fallback source failed: {fallback_error}"
+                    ))
+                })
+            }
         }
     }
 }

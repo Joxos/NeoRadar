@@ -1,0 +1,183 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 16:37:10",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "42_Neighbors",
+  "mapId": 25,
+  "mapName": "spaces/42_Neighbors",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PRSA108-Pobeda",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 274,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 538193664,
+      "name": "大中舰队",
+      "relation": 2,
+      "shipId": 4284430032
+    },
+    {
+      "id": 1139205,
+      "name": "放S1的沉沦丶",
+      "relation": 1,
+      "shipId": 4183799792
+    },
+    {
+      "id": 1443336,
+      "name": "仁慈的清水君",
+      "relation": 2,
+      "shipId": 4281284304
+    },
+    {
+      "id": 1353738,
+      "name": "用户_16761775343",
+      "relation": 2,
+      "shipId": 4282333168
+    },
+    {
+      "id": 537961868,
+      "name": "yuyunlizhiqun",
+      "relation": 1,
+      "shipId": 4284430032
+    },
+    {
+      "id": 990734,
+      "name": "用户_80671130666",
+      "relation": 1,
+      "shipId": 4282333168
+    },
+    {
+      "id": 538022927,
+      "name": "我的用户名不好记",
+      "relation": 1,
+      "shipId": 4181669840
+    },
+    {
+      "id": 537996945,
+      "name": "天王盖地虎_stern",
+      "relation": 2,
+      "shipId": 4282333168
+    },
+    {
+      "id": 1205138,
+      "name": "用户_83546979754",
+      "relation": 2,
+      "shipId": 4181702448
+    },
+    {
+      "id": 537841430,
+      "name": "用户_04920491505",
+      "relation": 1,
+      "shipId": 4077828080
+    },
+    {
+      "id": 983454,
+      "name": "用户_43701544945",
+      "relation": 1,
+      "shipId": 4183701200
+    },
+    {
+      "id": 538287523,
+      "name": "S4vior",
+      "relation": 1,
+      "shipId": 4183766480
+    },
+    {
+      "id": 537928744,
+      "name": "别打我呀！！！",
+      "relation": 1,
+      "shipId": 4076255216
+    },
+    {
+      "id": 1329326,
+      "name": "薛定谔的滑膛炮",
+      "relation": 2,
+      "shipId": 3743365072
+    },
+    {
+      "id": 538080571,
+      "name": "dtom12",
+      "relation": 2,
+      "shipId": 4255037136
+    },
+    {
+      "id": 537959362,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4181702096
+    },
+    {
+      "id": 538240464,
+      "name": "凌乱派掌门",
+      "relation": 2,
+      "shipId": 4078843344
+    },
+    {
+      "id": 1551955,
+      "name": "用户_88704603846",
+      "relation": 1,
+      "shipId": 4282333168
+    },
+    {
+      "id": 992348,
+      "name": "用户_80750131988",
+      "relation": 2,
+      "shipId": 4183799792
+    },
+    {
+      "id": 875497,
+      "name": "用户_32673083457",
+      "relation": 2,
+      "shipId": 4076255216
+    },
+    {
+      "id": 537861758,
+      "name": "用户_10203030208",
+      "relation": 1,
+      "shipId": 4181669712
+    },
+    {
+      "id": 891773,
+      "name": "流光幻影之龙的传人",
+      "relation": 1,
+      "shipId": 4181636528
+    },
+    {
+      "id": 1479038,
+      "name": "雪落春生",
+      "relation": 2,
+      "shipId": 4181669840
+    },
+    {
+      "id": 538060543,
+      "name": "用户_49705900865",
+      "relation": 2,
+      "shipId": 4182685488
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW003_Cloudy",
+      "PCOW006_Storm_Logic"
+    ]
+  }
+}

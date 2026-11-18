@@ -1,0 +1,185 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 23:43:48",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "56_AngelWings",
+  "mapId": 36,
+  "mapName": "spaces/56_AngelWings",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PASA020-Essex",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 393,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 745606,
+      "name": "无敌爆炸牛",
+      "relation": 2,
+      "shipId": 3331274160
+    },
+    {
+      "id": 537072391,
+      "name": "花话世界",
+      "relation": 2,
+      "shipId": 3750705136
+    },
+    {
+      "id": 537850893,
+      "name": "月牙台上",
+      "relation": 1,
+      "shipId": 3342775504
+    },
+    {
+      "id": 537428890,
+      "name": "就是闹炸天",
+      "relation": 1,
+      "shipId": 4274992432
+    },
+    {
+      "id": 883744,
+      "name": "装甲区炸了",
+      "relation": 1,
+      "shipId": 3530470832
+    },
+    {
+      "id": 830755,
+      "name": "程小烦不烦",
+      "relation": 2,
+      "shipId": 4075763408
+    },
+    {
+      "id": 537589668,
+      "name": "0endlesswaltz0",
+      "relation": 1,
+      "shipId": 3761190608
+    },
+    {
+      "id": 537607592,
+      "name": "彼得潘的哀思",
+      "relation": 2,
+      "shipId": 4274926928
+    },
+    {
+      "id": 828458,
+      "name": "大圆脸piupiu",
+      "relation": 1,
+      "shipId": 3761190704
+    },
+    {
+      "id": 537405447,
+      "name": "往事在心钟",
+      "relation": 1,
+      "shipId": 4065212112
+    },
+    {
+      "id": 592685,
+      "name": "二桶爱打粗鲁炮",
+      "relation": 2,
+      "shipId": 4274992464
+    },
+    {
+      "id": 537833396,
+      "name": "月光光照大船",
+      "relation": 2,
+      "shipId": 3750705136
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4273977328
+    },
+    {
+      "id": 537557185,
+      "name": "香香的董老师",
+      "relation": 2,
+      "shipId": 3760109264
+    },
+    {
+      "id": 711619,
+      "name": "布雷戈利乐翻天24",
+      "relation": 2,
+      "shipId": 4076746448
+    },
+    {
+      "id": 606791,
+      "name": "Captain_喵",
+      "relation": 1,
+      "shipId": 3751753552
+    },
+    {
+      "id": 839154,
+      "name": "丶两包辣条丶",
+      "relation": 2,
+      "shipId": 4076778960
+    },
+    {
+      "id": 1185748,
+      "name": "用户_33363831180",
+      "relation": 2,
+      "shipId": 4179605200
+    },
+    {
+      "id": 551256,
+      "name": "薇姿rocky",
+      "relation": 1,
+      "shipId": 3331274160
+    },
+    {
+      "id": 537545842,
+      "name": "自愿加入舰坦世界",
+      "relation": 1,
+      "shipId": 4076779344
+    },
+    {
+      "id": 904052,
+      "name": "最爱的荷羽",
+      "relation": 2,
+      "shipId": 3751753552
+    },
+    {
+      "id": 537873526,
+      "name": "是苏酥不是酥苏",
+      "relation": 2,
+      "shipId": 4181636944
+    },
+    {
+      "id": 882428,
+      "name": "心欢易醉·明月飞来花下睡",
+      "relation": 1,
+      "shipId": 4181603632
+    },
+    {
+      "id": 537562494,
+      "name": "陌生的吴某某",
+      "relation": 1,
+      "shipId": 4276041712
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW001_Sunny"
+    ],
+    "1": [
+      "PCOW005_Evening"
+    ],
+    "2": [
+      "PCOW011_Night"
+    ]
+  }
+}

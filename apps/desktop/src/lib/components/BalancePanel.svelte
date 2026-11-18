@@ -218,12 +218,10 @@
     <header class="log-head">
       <span class="log-title">日志</span>
       <span class="micro">RUN LOG</span>
-      <span class="log-count">{logs.length}</span>
     </header>
     <div class="log-list" bind:this={logList} role="log" aria-live="polite">
-      {#each logs as entry (entry.id)}
+      {#each logs as entry, index (index)}
         <div class="log-entry {entry.level}">
-          <time>{entry.time}</time>
           <span class="log-level"></span>
           <span class="log-message">{entry.message}</span>
         </div>

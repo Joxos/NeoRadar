@@ -1,0 +1,186 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "15.11.2026 16:11:35",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "35_NE_north_winter",
+  "mapId": 20,
+  "mapName": "spaces/35_NE_north_winter",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PBSB110-Conqueror",
+  "playersPerTeam": 12,
+  "scenario": "domination_4point",
+  "scenarioConfigId": 226,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 803593,
+      "name": "自由的呆毛",
+      "relation": 1,
+      "shipId": 4179572464
+    },
+    {
+      "id": 537871118,
+      "name": "扭起来一发入魂",
+      "relation": 1,
+      "shipId": 4281219056
+    },
+    {
+      "id": 809615,
+      "name": "海 之 神 之 世 界",
+      "relation": 1,
+      "shipId": 3759585072
+    },
+    {
+      "id": 1280016,
+      "name": "飞翔的森林狼",
+      "relation": 2,
+      "shipId": 4284429616
+    },
+    {
+      "id": 537681425,
+      "name": "Single_2021",
+      "relation": 1,
+      "shipId": 3550394352
+    },
+    {
+      "id": 537949970,
+      "name": "RE_7050244336",
+      "relation": 1,
+      "shipId": 3655218960
+    },
+    {
+      "id": 537580440,
+      "name": "用户_83587921708",
+      "relation": 1,
+      "shipId": 4273977328
+    },
+    {
+      "id": 537810212,
+      "name": "业火三灾、",
+      "relation": 2,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537685928,
+      "name": "AWP~BBBBBBBoom",
+      "relation": 2,
+      "shipId": 3760142288
+    },
+    {
+      "id": 776241,
+      "name": "Flanker.",
+      "relation": 2,
+      "shipId": 3759585072
+    },
+    {
+      "id": 537572530,
+      "name": "会员制餐厅厨师淳平",
+      "relation": 2,
+      "shipId": 4179539408
+    },
+    {
+      "id": 537902607,
+      "name": "潜依默化",
+      "relation": 2,
+      "shipId": 3550361584
+    },
+    {
+      "id": 1013565,
+      "name": "御道|灬",
+      "relation": 2,
+      "shipId": 4282267344
+    },
+    {
+      "id": 1265860,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4179572688
+    },
+    {
+      "id": 537650373,
+      "name": "你不用管技术关的",
+      "relation": 2,
+      "shipId": 4074714928
+    },
+    {
+      "id": 538034122,
+      "name": "银河の落九川",
+      "relation": 1,
+      "shipId": 3760109296
+    },
+    {
+      "id": 537809483,
+      "name": "冰城流浪号",
+      "relation": 1,
+      "shipId": 3760076496
+    },
+    {
+      "id": 849488,
+      "name": "不太懂了",
+      "relation": 2,
+      "shipId": 4282267344
+    },
+    {
+      "id": 718043,
+      "name": "ahwjlzr",
+      "relation": 1,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537958880,
+      "name": "金色沙滩龍骑士",
+      "relation": 2,
+      "shipId": 4179539728
+    },
+    {
+      "id": 538010601,
+      "name": "清风拂山岗，明月照大冮。",
+      "relation": 2,
+      "shipId": 4179572688
+    },
+    {
+      "id": 279789,
+      "name": "DeathNote裁决者",
+      "relation": 1,
+      "shipId": 3969857328
+    },
+    {
+      "id": 1296495,
+      "name": "小小山头猪",
+      "relation": 1,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537910141,
+      "name": "longtzer",
+      "relation": 2,
+      "shipId": 3550459216
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW008_Morning"
+    ],
+    "1": [
+      "PCOW011_Night"
+    ],
+    "2": [
+      "PCOW008_Morning",
+      "PCOW011_Night"
+    ]
+  }
+}

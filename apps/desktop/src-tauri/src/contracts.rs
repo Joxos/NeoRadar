@@ -2,10 +2,12 @@ use serde::{Deserialize, Serialize};
 
 use neoradar_application::LoadedBattle;
 use neoradar_domain::{
-    AccountStats, Battlefield, Participant, PlayerStats, ShipInfo, ShipStats, StatValue,
-    TeamAggregate,
+    AccountStats, Battlefield, MarkOfExcellence, Participant, PlayerStats, ShipInfo, ShipStats,
+    StatValue, TeamAggregate,
 };
-use neoradar_infrastructure::BattleResults;
+use neoradar_infrastructure::{
+    BattleAchievement, BattleEconomy, BattleResultPlayer, BattleResults, SelfReport,
+};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -89,6 +91,9 @@ pub struct PlayerDto {
     pub account_id: Option<i64>,
     pub name: String,
     pub clan_tag: Option<String>,
+    pub clan_color: Option<i64>,
+    pub mastery_sign: Option<String>,
+    pub mark_of_excellence: Option<MarkOfExcellence>,
     pub relation: String,
     pub server: String,
     pub ship: ShipDto,
@@ -103,6 +108,9 @@ impl PlayerDto {
             account_id: participant.account_id,
             name: participant.name.clone(),
             clan_tag: participant.clan_tag.clone(),
+            clan_color: participant.clan_color,
+            mastery_sign: participant.mastery_sign.clone(),
+            mark_of_excellence: participant.mark_of_excellence.clone(),
             relation: participant.relation.code().to_string(),
             server: participant.server.code().to_string(),
             ship: ShipDto::from_ship(&participant.ship),
@@ -116,24 +124,23 @@ impl PlayerDto {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleResultsDto {
+    pub account_id: i64,
     pub winner_team_id: Option<u32>,
     pub duration_sec: Option<u32>,
+    /// Battle start as a Unix timestamp (seconds).
+    pub start_time: Option<i64>,
+    pub finish_reason: Option<u32>,
+    pub game_mode: Option<u32>,
     pub won: Option<bool>,
     pub self_team_id: Option<u32>,
     pub map_name: Option<String>,
     pub battle_type: Option<String>,
     pub players: Vec<BattleResultPlayerDto>,
-    pub economy: Option<BattleEconomyDto>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BattleEconomyDto {
-    pub credits: f64,
-    pub credits_penalty: f64,
-    pub exp_penalty: f64,
-    pub exp: f64,
-    pub credits_compensation: f64,
+    /// Detailed-report data. Interactions and the killer reference
+    /// `players[*].accountId`; the UI joins them with the roster above.
+    pub self_report: Option<SelfReport>,
+    /// Fully derived Credits & XP page (both premium columns).
+    pub economy: Option<BattleEconomy>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -142,13 +149,20 @@ pub struct BattleResultPlayerDto {
     pub account_id: i64,
     pub name: String,
     pub clan_tag: Option<String>,
+    /// Server-side clan tag color, joined in from the live roster when known.
+    pub clan_color: Option<i64>,
+    pub mastery_sign: Option<String>,
+    pub mark_of_excellence: Option<MarkOfExcellence>,
     pub team_id: u32,
     pub ally: bool,
     pub self_player: bool,
     pub ship: ShipDto,
     pub damage: f64,
     pub kills: f64,
+    /// `exp` includes the win bonus in this client build; the team report
+    /// shows this value.
     pub exp: f64,
+    /// `raw_exp` is the pre-bonus value used by the personal/economy pages.
     pub raw_exp: f64,
     pub is_alive: bool,
     pub max_health: f64,
@@ -158,6 +172,8 @@ pub struct BattleResultPlayerDto {
     pub capture_points: f64,
     pub dropped_capture_points: f64,
     pub scouting_damage: f64,
+    pub planes_killed: f64,
+    pub achievements: Vec<BattleAchievement>,
 }
 
 impl BattleResultsDto {
@@ -167,78 +183,128 @@ impl BattleResultsDto {
         catalog: &neoradar_infrastructure::ShipCatalog,
         language: neoradar_domain::ShipNameLanguage,
     ) -> Self {
-        let self_account = current.and_then(|battlefield| {
-            battlefield
-                .allies
-                .iter()
-                .chain(battlefield.enemies.iter())
-                .find(|player| player.relation == "self")
-                .and_then(|player| player.account_id)
-        });
-        let self_team_id = self_account.and_then(|account_id| {
-            results
-                .players
-                .iter()
-                .find(|player| player.account_id == account_id)
-                .map(|player| player.team_id)
-        });
+        let self_account = results.account_id;
+        let self_team_id = results
+            .players
+            .iter()
+            .find(|player| player.account_id == self_account)
+            .map(|player| player.team_id);
         let won = match (results.winner_team_id, self_team_id) {
             (Some(winner), Some(team)) => Some(winner == team),
             _ => None,
         };
-        let map_name = current.and_then(|battlefield| battlefield.map_name.clone());
-        let battle_type = current.map(|battlefield| battlefield.battle_type.clone());
+        let map_name = results
+            .map_name
+            .clone()
+            .or_else(|| current.and_then(|battlefield| battlefield.map_name.clone()));
+        let battle_type = results
+            .battle_type
+            .clone()
+            .or_else(|| current.map(|battlefield| battlefield.battle_type.clone()));
+
+        // The replay has no clan color / mastery / MoE; join them in from the
+        // live roster (the same providers that feed the main screen).
+        let roster_extras: std::collections::HashMap<
+            i64,
+            (Option<i64>, Option<String>, Option<MarkOfExcellence>),
+        > = current
+            .map(|battlefield| {
+                battlefield
+                    .allies
+                    .iter()
+                    .chain(battlefield.enemies.iter())
+                    .filter_map(|player| {
+                        player.account_id.map(|id| {
+                            (
+                                id,
+                                (
+                                    player.clan_color,
+                                    player.mastery_sign.clone(),
+                                    player.mark_of_excellence.clone(),
+                                ),
+                            )
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
 
         let players = results
             .players
             .into_iter()
             .map(|player| {
-                let ship = catalog
-                    .lookup(player.ship_id, language)
-                    .unwrap_or_else(|| ShipInfo::unknown(player.ship_id));
-                let ally = self_team_id
-                    .map(|team| player.team_id == team)
-                    .unwrap_or(player.team_id == 0);
-                BattleResultPlayerDto {
-                    account_id: player.account_id,
-                    name: player.name,
-                    clan_tag: player.clan_tag,
-                    team_id: player.team_id,
-                    ally,
-                    self_player: Some(player.account_id) == self_account,
-                    ship: ShipDto::from_ship(&ship),
-                    damage: player.damage,
-                    kills: player.kills,
-                    exp: player.exp,
-                    raw_exp: player.raw_exp,
-                    is_alive: player.is_alive,
-                    max_health: player.max_health,
-                    remained_hp: player.remained_hp,
-                    life_time_sec: player.life_time_sec,
-                    distance: player.distance,
-                    capture_points: player.capture_points,
-                    dropped_capture_points: player.dropped_capture_points,
-                    scouting_damage: player.scouting_damage,
-                }
+                map_player(
+                    player,
+                    &roster_extras,
+                    self_account,
+                    self_team_id,
+                    catalog,
+                    language,
+                )
             })
             .collect();
 
         Self {
+            account_id: self_account,
             winner_team_id: results.winner_team_id,
             duration_sec: results.duration_sec,
+            start_time: results.start_time,
+            finish_reason: results.finish_reason,
+            game_mode: results.game_mode,
             won,
             self_team_id,
             map_name,
             battle_type,
             players,
-            economy: results.economy.map(|economy| BattleEconomyDto {
-                credits: economy.credits,
-                credits_penalty: economy.credits_penalty,
-                exp_penalty: economy.exp_penalty,
-                exp: economy.exp,
-                credits_compensation: economy.credits_compensation,
-            }),
+            self_report: results.self_report,
+            economy: results.economy,
         }
+    }
+}
+
+fn map_player(
+    player: BattleResultPlayer,
+    roster_extras: &std::collections::HashMap<
+        i64,
+        (Option<i64>, Option<String>, Option<MarkOfExcellence>),
+    >,
+    self_account: i64,
+    self_team_id: Option<u32>,
+    catalog: &neoradar_infrastructure::ShipCatalog,
+    language: neoradar_domain::ShipNameLanguage,
+) -> BattleResultPlayerDto {
+    let ship = catalog
+        .lookup(player.ship_id, language)
+        .unwrap_or_else(|| ShipInfo::unknown(player.ship_id));
+    let ally = self_team_id
+        .map(|team| player.team_id == team)
+        .unwrap_or(player.team_id == 0);
+    let extras = roster_extras.get(&player.account_id).cloned();
+    BattleResultPlayerDto {
+        account_id: player.account_id,
+        name: player.name,
+        clan_tag: player.clan_tag,
+        clan_color: extras.as_ref().and_then(|extra| extra.0),
+        mastery_sign: extras.as_ref().and_then(|extra| extra.1.clone()),
+        mark_of_excellence: extras.and_then(|extra| extra.2),
+        team_id: player.team_id,
+        ally,
+        self_player: player.account_id == self_account,
+        ship: ShipDto::from_ship(&ship),
+        damage: player.damage,
+        kills: player.kills,
+        exp: player.exp,
+        raw_exp: player.raw_exp,
+        is_alive: player.is_alive,
+        max_health: player.max_health,
+        remained_hp: player.remained_hp,
+        life_time_sec: player.life_time_sec,
+        distance: player.distance,
+        capture_points: player.capture_points,
+        dropped_capture_points: player.dropped_capture_points,
+        scouting_damage: player.scouting_damage,
+        planes_killed: player.planes_killed,
+        achievements: player.achievements,
     }
 }
 
@@ -319,11 +385,11 @@ pub struct ShipStatsDto {
 }
 
 impl ShipStatsDto {
-    fn from_ship(ship: &ShipStats) -> Self {
+    fn from_ship(stats: &ShipStats) -> Self {
         Self {
-            battles: StatDto::from_stat(&ship.battles),
-            winrate: StatDto::from_stat(&ship.winrate),
-            avg_dmg: StatDto::from_stat(&ship.avg_dmg),
+            battles: StatDto::from_stat(&stats.battles),
+            winrate: StatDto::from_stat(&stats.winrate),
+            avg_dmg: StatDto::from_stat(&stats.avg_dmg),
         }
     }
 }
@@ -366,9 +432,33 @@ mod tests {
     use neoradar_domain::{
         Battle, Battlefield, Participant, Relation, Server, ShipClass, ShipInfo, ShipNameLanguage,
     };
-    use neoradar_infrastructure::{BattleEconomy, BattleResultPlayer, BattleResults, ShipCatalog};
+    use neoradar_infrastructure::{BattleResultPlayer, BattleResults, ShipCatalog};
 
     use super::*;
+
+    fn player(account_id: i64, name: &str, team_id: u32, ship_id: i64) -> BattleResultPlayer {
+        BattleResultPlayer {
+            account_id,
+            name: name.into(),
+            clan_tag: Some("TEST".into()),
+            team_id,
+            ship_id,
+            damage: 100_000.0,
+            kills: 2.0,
+            exp: 2_000.0,
+            raw_exp: 1_500.0,
+            is_alive: true,
+            max_health: 50_000.0,
+            remained_hp: 25_000.0,
+            life_time_sec: 700.0,
+            distance: 80_000.0,
+            capture_points: 2.0,
+            dropped_capture_points: 0.0,
+            scouting_damage: 10_000.0,
+            planes_killed: 1.0,
+            achievements: Vec::new(),
+        }
+    }
 
     #[test]
     fn maps_results_to_self_team_win_and_catalog_ship() {
@@ -380,17 +470,14 @@ mod tests {
             tier: 8,
             nation: "netherlands".into(),
         };
-        let enemy_ship = ShipInfo {
-            id: 3_248_404_240,
-            name: "Statenland".into(),
-            class: ShipClass::Cruiser,
-            tier: 8,
-            nation: "netherlands".into(),
-        };
-        let mut self_player =
-            Participant::new("self", Relation::SelfPlayer, self_ship, Server::Asia);
+        let mut self_player = Participant::new(
+            "self",
+            Relation::SelfPlayer,
+            self_ship.clone(),
+            Server::Asia,
+        );
         self_player.account_id = Some(42);
-        let mut enemy = Participant::new("enemy", Relation::Enemy, enemy_ship, Server::Asia);
+        let mut enemy = Participant::new("enemy", Relation::Enemy, self_ship, Server::Asia);
         enemy.account_id = Some(43);
         let battlefield = Battlefield::from_battle(Battle {
             battle_type: "RandomBattle".into(),
@@ -402,55 +489,20 @@ mod tests {
         let current = BattlefieldDto::from_battlefield(&battlefield, "", "Fixture");
 
         let results = BattleResults {
+            account_id: 42,
             winner_team_id: Some(0),
             duration_sec: Some(700),
+            start_time: Some(1_700_000_000),
+            finish_reason: Some(13),
+            game_mode: Some(7),
+            map_name: Some("spaces/46_Estuary".into()),
+            battle_type: Some("RandomBattle".into()),
             players: vec![
-                BattleResultPlayer {
-                    account_id: 42,
-                    name: "self".into(),
-                    clan_tag: None,
-                    team_id: 0,
-                    ship_id: 3_248_404_240,
-                    damage: 100_000.0,
-                    kills: 2.0,
-                    exp: 2_000.0,
-                    raw_exp: 1_500.0,
-                    is_alive: true,
-                    max_health: 50_000.0,
-                    remained_hp: 25_000.0,
-                    life_time_sec: 700.0,
-                    distance: 80_000.0,
-                    capture_points: 2.0,
-                    dropped_capture_points: 0.0,
-                    scouting_damage: 10_000.0,
-                },
-                BattleResultPlayer {
-                    account_id: 43,
-                    name: "enemy".into(),
-                    clan_tag: None,
-                    team_id: 1,
-                    ship_id: 3_248_404_240,
-                    damage: 50_000.0,
-                    kills: 0.0,
-                    exp: 1_000.0,
-                    raw_exp: 800.0,
-                    is_alive: false,
-                    max_health: 40_000.0,
-                    remained_hp: 0.0,
-                    life_time_sec: 500.0,
-                    distance: 60_000.0,
-                    capture_points: 0.0,
-                    dropped_capture_points: 0.0,
-                    scouting_damage: 5_000.0,
-                },
+                player(42, "self", 0, 3_248_404_240),
+                player(43, "enemy", 1, 3_248_404_240),
             ],
-            economy: Some(BattleEconomy {
-                credits: 200_000.0,
-                credits_penalty: 0.0,
-                exp_penalty: 0.0,
-                exp: 1_800.0,
-                credits_compensation: 0.0,
-            }),
+            self_report: None,
+            economy: None,
         };
         let dto = BattleResultsDto::from_results(
             results,
@@ -459,20 +511,61 @@ mod tests {
             ShipNameLanguage::ZhCn,
         );
 
+        assert_eq!(dto.account_id, 42);
         assert_eq!(dto.won, Some(true));
         assert_eq!(dto.self_team_id, Some(0));
+        assert_eq!(dto.map_name.as_deref(), Some("spaces/46_Estuary"));
+        assert_eq!(dto.battle_type.as_deref(), Some("RandomBattle"));
         assert!(dto.players[0].ally);
         assert!(dto.players[0].self_player);
         assert_eq!(dto.players[0].ship.name, "斯塔滕兰");
         assert!(!dto.players[1].ally);
-        assert!(!dto.players[1].is_alive);
-        assert_eq!(dto.players[0].max_health, 50_000.0);
-        assert_eq!(dto.players[0].scouting_damage, 10_000.0);
-        assert_eq!(
-            dto.economy.as_ref().map(|economy| economy.credits),
-            Some(200_000.0)
+        assert!(!dto.players[1].self_player);
+        assert_eq!(dto.players[0].planes_killed, 1.0);
+        assert_eq!(dto.players[0].raw_exp, 1_500.0);
+    }
+
+    #[test]
+    fn falls_back_to_the_current_battle_map_when_metadata_is_missing() {
+        let catalog = ShipCatalog::bundled().expect("catalog");
+        let ship = ShipInfo {
+            id: 3_248_404_240,
+            name: "Statenland".into(),
+            class: ShipClass::Cruiser,
+            tier: 8,
+            nation: "netherlands".into(),
+        };
+        let mut self_player =
+            Participant::new("self", Relation::SelfPlayer, ship.clone(), Server::Asia);
+        self_player.account_id = Some(42);
+        let battlefield = Battlefield::from_battle(Battle {
+            battle_type: "pvp".into(),
+            map_name: Some("spaces/46_Estuary".into()),
+            started_at: None,
+            server: Server::Asia,
+            participants: vec![self_player],
+        });
+        let current = BattlefieldDto::from_battlefield(&battlefield, "", "Fixture");
+        let results = BattleResults {
+            account_id: 42,
+            winner_team_id: Some(0),
+            duration_sec: None,
+            start_time: None,
+            finish_reason: None,
+            game_mode: None,
+            map_name: None,
+            battle_type: None,
+            players: vec![player(42, "self", 0, 3_248_404_240)],
+            self_report: None,
+            economy: None,
+        };
+        let dto = BattleResultsDto::from_results(
+            results,
+            Some(&current),
+            &catalog,
+            ShipNameLanguage::ZhCn,
         );
-        assert_eq!(dto.map_name, None);
-        assert_eq!(dto.battle_type.as_deref(), Some("RandomBattle"));
+        assert_eq!(dto.map_name.as_deref(), Some("spaces/46_Estuary"));
+        assert_eq!(dto.battle_type.as_deref(), Some("pvp"));
     }
 }

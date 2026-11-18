@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-17",
+  "source": {
+    "dumps": "D:\\source\\dsh\\NeoApeRadar\\scratch-shots\\formula-fit\\dump",
+    "battles": 30,
+    "players": 629,
+    "pve_battles": 5,
+    "pve_rows": 35,
+    "pvp_battles": 25,
+    "pvp_rows": 594
+  },
+  "targets": {
+    "raw_exp": "playersPublicInfo[415]; base XP before the 1.5x win multiplier",
+    "exp": "playersPublicInfo[416]; equals raw_exp for losers and 1.5*raw_exp for winners (verified 629/629)",
+    "init_credits": "privateDataList[7][0]; recorder only, 30 rows"
+  },
+  "verification": {
+    "interaction_parent_sum_matches_438": true,
+    "interaction_checks": "837 players",
+    "kill_count_matches": true,
+    "kill_checks": "837 players",
+    "exp_raw_ratio": {
+      "winners": 332,
+      "losers": 297,
+      "bad_winners": 0,
+      "bad_losers": 0,
+      "max_dev": 0.0
+    },
+    "private_exp_equals_exp": true,
+    "weapon_sum_matches_damage": true,
+    "damage_target_sum_matches": true,
+    "humans": 629,
+    "recorder_credit_rows": 30
+  },
+  "xp": {
+    "pvp": {
+      "recommended": "NNLS (non-negative coefficients, CV baseline); see recommended_nnls",
+      "recommended_nnls": {
+        "formula": "raw_exp = c0 + c_high*share_high + c_same*share_same + c_low*share_low + c_bt*bt_mean + c_kills*kills + c_cap*cap + c_def*defence + c_spot*scouting + c_pl*planes + c_life*life + c_won*won + class_adj",
+        "coefficients": {
+          "const": -94.96945275099097,
+          "share_high": 305.762688830451,
+          "share_same": 261.840996725101,
+          "share_low": 219.7475794033079,
+          "bt_mean": 34.91108636016432,
+          "kills": 37.65027780228409,
+          "cap": 2.1623513478870136,
+          "defence": 0.5832813760123693,
+          "scouting": 0.0026028661106087757,
+          "planes": 8.395536606248474,
+          "alive": 0.0,
+          "life": 0.06332902839463139,
+          "won": 86.85405689948003,
+          "is_BB": 127.09725054618283,
+          "is_CA": 134.07509175044808,
+          "is_DD": 106.35721556166702,
+          "is_SS": 262.88381546107
+        },
+        "class_adj_cv_baseline": {
+          "BB": 127.09725054618283,
+          "CA": 134.07509175044808,
+          "DD": 106.35721556166702,
+          "SS": 262.88381546107,
+          "CV": 0.0
+        },
+        "cv_lobo": {
+          "r2": 0.8923188259690754,
+          "mae": 77.9452420069584,
+          "rmse": 102.60914322746927,
+          "bias": -0.9959814003426128,
+          "n": 594
+        },
+        "n": 594,
+        "battles": 25
+      },
+      "ols_reference": {
+        "formula": "raw_exp = c0 + c_high*share_high + c_same*share_same + c_low*share_low + c_bt*bt_mean + c_kills*kills + c_cap*cap + c_def*defence + c_spot*scouting + c_pl*planes + c_alive*alive + c_life*life + c_won*won + class_adj",
+        "coefficients": {
+          "const": 165.60894015553177,
+          "share_high": 305.4230512143713,
+          "share_same": 261.7867986560298,
+          "share_low": 218.8406656080863,
+          "bt_mean": 34.86608571821443,
+          "kills": 38.014295807492395,
+          "cap": 2.165859754883469,
+          "defence": 0.5603162072653365,
+          "scouting": 0.0026101030003702493,
+          "planes": 8.344507661585794,
+          "alive": -11.005005824573582,
+          "life": 0.07477313602369158,
+          "won": 90.28443793801384,
+          "is_BB": -138.23317229569528,
+          "is_CA": -130.58550091545095,
+          "is_DD": -158.35009345470266,
+          "is_CV": -264.664259232954
+        },
+        "class_adj_ss_baseline": {
+          "BB": -138.23317229569528,
+          "CA": -130.58550091545095,
+          "DD": -158.35009345470266,
+          "CV": -264.664259232954,
+          "SS": 0.0
+        },
+        "bootstrap_95": {
+          "const": {
+            "median": 165.08719640137707,
+            "lo": 68.88057639586712,
+            "hi": 320.9559414755995
+          },
+          "share_high": {
+            "median": 305.26409263131563,
+            "lo": 271.47436280973733,
+            "hi": 340.59925359653283
+          },
+          "share_same": {
+            "median": 261.98834021285614,
+            "lo": 245.22022877710037,
+            "hi": 278.3020839536801
+          },
+          "share_low": {
+            "median": 218.87465609093238,
+            "lo": 198.31386916761826,
+            "hi": 240.9090960236148
+          },
+          "bt_mean": {
+            "median": 34.81092527166466,
+            "lo": 20.491944064941762,
+            "hi": 43.966798084207625
+          },
+          "kills": {
+            "median": 37.690398356161,
+            "lo": 29.12901608831377,
+            "hi": 46.910448845558086
+          },
+          "cap": {
+            "median": 2.1690481152939247,
+            "lo": 1.7045742000085342,
+            "hi": 2.53215316331614
+          },
+          "defence": {
+            "median": 0.560460425531083,
+            "lo": 0.122535985080959,
+            "hi": 1.087755292944246
+          },
+          "scouting": {
+            "median": 0.002598078201720944,
+            "lo": 0.002113627412954552,
+            "hi": 0.003132432013016576
+          },
+          "planes": {
+            "median": 8.387424263960568,
+            "lo": 7.01968806154454,
+            "hi": 10.126093369196418
+          },
+          "alive": {
+            "median": -9.818736828429689,
+            "lo": -34.278014565250345,
+            "hi": 13.777557768916136
+          },
+          "life": {
+            "median": 0.07354686274971069,
+            "lo": 0.022401876388366007,
+            "hi": 0.12107993987787041
+          },
+          "won": {
+            "median": 91.1158770826212,
+            "lo": 53.96531901276723,
+            "hi": 131.9911748410146
+          },
+          "is_BB": {
+            "median": -137.38505208106224,
+            "lo": -185.6599993905498,
+            "hi": -91.13739764577232
+          },
+          "is_CA": {
+            "median": -129.12901908335135,
+            "lo": -180.88648951046594,
+            "hi": -81.83979366170203
+          },
+          "is_DD": {
+            "median": -156.22643510589998,
+            "lo": -212.83299243375242,
+            "hi": -102.45685650284925
+          },
+          "is_CV": {
+            "median": -263.4440126209745,
+            "lo": -334.74081691147904,
+            "hi": -202.235853266719
+          }
+        },
+        "cv_lobo": {
+          "r2": 0.8921258735568899,
+          "mae": 78.11231806320937,
+          "rmse": 102.7010340364586,
+          "bias": -0.9776084307644544,
+          "n": 594
+        },
+        "n": 594,
+        "battles": 25
+      },
+      "feature_definitions": {
+        "share_high": "sum over targets with target_tier > own_tier of damage_to_target / target_max_health",
+        "share_same": "sum over targets with target_tier == own_tier of damage_to_target / target_max_health",
+        "share_low": "sum over targets with target_tier < own_tier of damage_to_target / target_max_health",
+        "bt_mean": "mean ship_tier of all human players in the battle (battle-tier proxy)",
+        "kills": "playersPublicInfo[32] ships_killed",
+        "cap": "playersPublicInfo[426] cp_capture_points",
+        "defence": "playersPublicInfo[427] cp_dropped_points",
+        "scouting": "playersPublicInfo[424] scouting_damage",
+        "planes": "playersPublicInfo[292] + [293]",
+        "life": "playersPublicInfo[22] life_time seconds",
+        "alive": "playersPublicInfo[21] 0/1 (OLS only; NNLS sets it to 0)",
+        "won": "1 if own team == commonList[3]",
+        "class_adj": "empirical ship-class adjustment; in OLS SS is baseline, in NNLS CV is baseline"
+      }
+    },
+    "pve": {
+      "formula": "raw_exp = c0 + c_share*share_total",
+      "note": "approximate; 5 battles / 35 rows, all wins, event mode; bot classes/tiers unknown",
+      "coefficients": {
+        "const": 543.9910649224952,
+        "share_total": 67.00734012714747
+      },
+      "cv_lobo": {
+        "r2": 0.9260935472891336,
+        "mae": 53.38183184361202,
+        "rmse": 68.00739992204274,
+        "bias": 0.17098910000985856,
+        "n": 35
+      },
+      "per_battle": {
+        "0": {
+          "n": 7,
+          "raw_mean": 1123.2857142857142,
+          "pred_mean": 1133.082828118661,
+          "bias": -9.797113832946723,
+          "mae": 43.469918874999834
+        },
+        "1": {
+          "n": 7,
+          "raw_mean": 1171.142857142857,
+          "pred_mean": 1152.6736537358595,
+          "bias": 18.46920340699759,
+          "mae": 27.835243148106493
+        },
+        "2": {
+          "n": 7,
+          "raw_mean": 1013.7142857142857,
+          "pred_mean": 1085.3218921600976,
+          "bias": -71.60760644581158,
+          "mae": 71.60760644581158
+        },
+        "3": {
+          "n": 7,
+          "raw_mean": 965.4285714285714,
+          "pred_mean": 962.8694411658265,
+          "bias": 2.5591302627448647,
+          "mae": 24.340868916609907
+        },
+        "4": {
+          "n": 7,
+          "raw_mean": 1278.142857142857,
+          "pred_mean": 1217.7664705338436,
+          "bias": 60.37638660901343,
+          "mae": 67.22470262929244
+        }
+      }
+    },
+    "combined_mode_specific": {
+      "r2": 0.8972868196175603,
+      "mae": 76.73621787610935,
+      "rmse": 101.08388468605145,
+      "bias": -0.9136960085433081,
+      "n": 629,
+      "pvp": {
+        "r2": 0.8921258735568899,
+        "mae": 78.11231806320937,
+        "rmse": 102.7010340364586,
+        "bias": -0.9776084307644544,
+        "n": 594
+      },
+      "pve": {
+        "r2": 0.9260935472891336,
+        "mae": 53.38183184361202,
+        "rmse": 68.00739992204274,
+        "bias": 0.17098910000985856,
+        "n": 35
+      }
+    }
+  },
+  "credits": {
+    "pvp": {
+      "formula": "init_credits = c0 + c_share*share_total + c_tier*ship_tier",
+      "coefficients": {
+        "const": -60296.82980829731,
+        "share_total": 54405.51725582607,
+        "self_tier": 13803.189090258711
+      },
+      "bootstrap_95": {
+        "const": {
+          "median": -57268.579076502705,
+          "lo": -135709.07054239072,
+          "hi": -68.60719784573159
+        },
+        "share_total": {
+          "median": 53839.68454970086,
+          "lo": 36426.9586385171,
+          "hi": 77583.75547640664
+        },
+        "self_tier": {
+          "median": 13643.438423621785,
+          "lo": 5379.334245118335,
+          "hi": 22735.480094098475
+        }
+      },
+      "cv_lobo": {
+        "r2": 0.702980845401104,
+        "mae": 21126.71474472576,
+        "rmse": 27395.75994584506,
+        "bias": -72.83893585512415,
+        "n": 25
+      },
+      "n": 25
+    },
+    "pve": {
+      "formula": "init_credits = c0 + c_share*share_total",
+      "coefficients": {
+        "const": 67657.40832725952,
+        "share_total": 22609.42187969938
+      },
+      "bootstrap_95": {
+        "const": {
+          "median": 65947.09214905214,
+          "lo": 47584.022441941626,
+          "hi": 171826.24566170797
+        },
+        "share_total": {
+          "median": 22765.51105025833,
+          "lo": 11579.627650233695,
+          "hi": 26521.110346291905
+        }
+      },
+      "cv_lobo": {
+        "r2": 0.9505263564418904,
+        "mae": 14665.26205468888,
+        "rmse": 17612.542522511427,
+        "bias": -5000.793705832783,
+        "n": 5
+      },
+      "n": 5
+    },
+    "all_mode_split": {
+      "formula": "init_credits = c0 + c_pvp*share_pvp + c_pve*share_pve",
+      "coefficients": {
+        "const": 51185.34041843771,
+        "share_pvp": 63738.68540467886,
+        "share_pve": 24231.344930078238
+      },
+      "bootstrap_95": {
+        "const": {
+          "median": 50303.73518460203,
+          "lo": 30415.293443823597,
+          "hi": 72105.07810813257
+        },
+        "share_pvp": {
+          "median": 64058.16055392615,
+          "lo": 42610.017840290784,
+          "hi": 85583.71141123607
+        },
+        "share_pve": {
+          "median": 24362.301716169623,
+          "lo": 22009.536460519936,
+          "hi": 27441.386079294956
+        }
+      },
+      "cv_lobo": {
+        "r2": 0.846000670010358,
+        "mae": 21218.503053209788,
+        "rmse": 29743.111481988282,
+        "bias": -309.01776370910085,
+        "n": 30
+      }
+    },
+    "xp_linked_check": {
+      "pvp_raw_exp": {
+        "features": [
+          "raw_exp"
+        ],
+        "cv": {
+          "r2": 0.882169757619414,
+          "mae": 14769.508625637704,
+          "rmse": 17255.18058463592,
+          "bias": 96.20766371815117,
+          "n": 25
+        },
+        "coef": {
+          "const": -37720.16036283067,
+          "raw_exp": 199.7559604926075
+        }
+      },
+      "pve_raw_exp": {
+        "features": [
+          "raw_exp"
+        ],
+        "cv": {
+          "r2": 0.9556429259872248,
+          "mae": 15292.391975322284,
+          "rmse": 16676.94713157225,
+          "bias": -4911.657776241877,
+          "n": 5
+        },
+        "coef": {
+          "const": -82912.96382774852,
+          "raw_exp": 305.15224110817184
+        }
+      },
+      "all_raw_exp_pve": {
+        "features": [
+          "raw_exp",
+          "pve"
+        ],
+        "cv": {
+          "r2": 0.9200995144833376,
+          "mae": 17766.655558171875,
+          "rmse": 21424.05587853287,
+          "bias": -171.24742669267823,
+          "n": 30
+        },
+        "coef": {
+          "const": -54469.402209840904,
+          "raw_exp": 219.76126583756286,
+          "pve": 69243.71409166927
+        }
+      }
+    },
+    "identifiability": "30 recorder rows, 1 per battle; only share and ship tier are stable. Adding kills/cap/defence does not improve LOBO CV and their coefficients are unstable; treat them as unidentified. All credit numbers are approximate."
+  },
+  "hypotheses": {
+    "target_class": {
+      "verdict": "not supported as an independent factor",
+      "evidence": "share-by-class CV R2 0.8844 vs 0.8861 for a single share_total; adding class shares to the final model lowers CV R2 0.8921 -> 0.8900 and only 6/25 folds improve (mean dMSE +208). Class-share coefficients are flat (BB 240.8, CA 243.2, DD 252.7, CV 189.6, SS 273.4 in the self_tier version) once HP share is used."
+    },
+    "target_tier": {
+      "verdict": "supported (relative tier), magnitude/absolute-vs-relative uncertain",
+      "evidence": "share_high/same/low coefficients 305.4/261.8/218.8 XP per full-HP share (95% CI 271-341 / 245-278 / 198-241). Replacing share_total with relative-tier groups raises LOBO R2 0.8861 -> 0.8921, MAE 81.2 -> 78.1, 22/25 folds better. Absolute target-tier groups are slightly worse (R2 0.8851); relative vs absolute mean dMSE -684 (18/25). Self tier and target tier are collinear, so the exact tier scale cannot be pinned down."
+    },
+    "damage_share_vs_raw_damage": {
+      "verdict": "strongly supported",
+      "evidence": "same controls: raw damage R2 0.8355 / MAE 99.1; damage/target-max-HP share R2 0.8861 / MAE 81.2; mean dMSE -4952, 23/25 folds better. Per-class raw-damage coefficients (DD 0.0121 vs BB 0.0029 XP/damage) are an HP-size artefact: after dividing by target HP the class coefficients become ~241/243/253/190/273."
+    },
+    "kill_10pct": {
+      "verdict": "roughly consistent, not exactly identifiable; HP-proportional form not supported",
+      "evidence": "Flat model kill coef 38-40 XP vs 10% of share value 24.8 XP (gap +15.2, 95% CI +5.0..+25.0). Killed/surviving split: share_killed 225.3, share_surv 255.5, kills 50.6; net premium = kills + killed - surv = 20.4 XP (95% CI -3.3..45.4), i.e. 80% of the 10% reference 25.5 XP; with self_tier control net = 23.9 (CI -0.1..49.3). kill_hp_10 adds no CV (0.8861 -> 0.8856 together with kills) and its coefficient is ~0.0056, not the damage/share coefficient. Data are consistent with a kill worth roughly 10% of one full-HP share, but a flat kill reward and a 10%-of-HP reward cannot be separated; a literal HP-linear kill term is rejected."
+    }
+  },
+  "notes": [
+    "raw_exp is pre-win; do NOT multiply raw_exp by 1.5 for winners when validating, use exp only for display.",
+    "The +90 XP 'won' coefficient in raw_exp is a team-performance proxy: adding team_damage_ratio reduces it to ~10 XP and improves LOBO R2 to 0.906. It is not the 1.5x win multiplier.",
+    "PvE event mode has a different, much flatter share coefficient (~67 XP per full HP share vs ~262 in PvP); do not reuse the PvP formula for PvE.",
+    "Ship-class adjustments are empirical and likely mix class economy, spotting/plane mechanics and unrewarded/shield damage; they are not a published server formula.",
+    "Adding weapon-mix fractions lowers CV R2 0.8921 -> 0.8899; shield damage exists only in PvE and does not improve the PvE fit (0.9261 -> 0.9133). Neither is included in the recommended formula.",
+    "Credits are only approximated: 30 rows, 1 per battle; kills/cap/defence signs are unstable.",
+    "The NNLS variant has all non-negative feature coefficients, a negative intercept (-95), and LOBO R2 0.8923 / MAE 77.9, so it is the recommended implementation."
+  ]
+}

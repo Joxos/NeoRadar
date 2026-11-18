@@ -1,0 +1,182 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 23:49:27",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 11,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "28_naval_mission",
+  "mapId": 17,
+  "mapName": "spaces/28_naval_mission",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PBSB110-Conqueror",
+  "playersPerTeam": 12,
+  "scenario": "domination_2point",
+  "scenarioConfigId": 204,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 538060802,
+      "name": "我玛卡巴卡有15个之窗",
+      "relation": 1,
+      "shipId": 3445536208
+    },
+    {
+      "id": 537989910,
+      "name": "深海拆迁办",
+      "relation": 2,
+      "shipId": 3760142160
+    },
+    {
+      "id": 1322779,
+      "name": "子书牧戌丶",
+      "relation": 1,
+      "shipId": 4276041424
+    },
+    {
+      "id": 538097948,
+      "name": "快让我来一发",
+      "relation": 1,
+      "shipId": 4276041424
+    },
+    {
+      "id": 538055071,
+      "name": "怅恨水来水长东",
+      "relation": 2,
+      "shipId": 3340678352
+    },
+    {
+      "id": 537957152,
+      "name": "渡红尘、",
+      "relation": 1,
+      "shipId": 4283381488
+    },
+    {
+      "id": 537897639,
+      "name": "在你后面小心",
+      "relation": 2,
+      "shipId": 4178523952
+    },
+    {
+      "id": 1102876,
+      "name": "风起黄昏",
+      "relation": 1,
+      "shipId": 4283381488
+    },
+    {
+      "id": 1106503,
+      "name": "临安初雨128",
+      "relation": 2,
+      "shipId": 3760076496
+    },
+    {
+      "id": 1276076,
+      "name": "旋转的Hina",
+      "relation": 2,
+      "shipId": 3539908400
+    },
+    {
+      "id": 538190652,
+      "name": "用户_95745982991",
+      "relation": 2,
+      "shipId": 4179604944
+    },
+    {
+      "id": 537948615,
+      "name": "InAnimalWorld",
+      "relation": 2,
+      "shipId": 4282267344
+    },
+    {
+      "id": 537526219,
+      "name": "奥肯伯爵",
+      "relation": 2,
+      "shipId": 4283381488
+    },
+    {
+      "id": 959825,
+      "name": "先锋萧别离",
+      "relation": 1,
+      "shipId": 4284397328
+    },
+    {
+      "id": 1387220,
+      "name": "海色相伴",
+      "relation": 1,
+      "shipId": 4282267344
+    },
+    {
+      "id": 538098774,
+      "name": "文巨巨特特特",
+      "relation": 2,
+      "shipId": 3760141776
+    },
+    {
+      "id": 1513820,
+      "name": "枫叶之落尘",
+      "relation": 1,
+      "shipId": 4282267344
+    },
+    {
+      "id": 538015847,
+      "name": "推進の王維娜",
+      "relation": 2,
+      "shipId": 4178458416
+    },
+    {
+      "id": 1303656,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4179572688
+    },
+    {
+      "id": 538168679,
+      "name": "用户_28578714575",
+      "relation": 2,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537978989,
+      "name": "Kingwinder",
+      "relation": 1,
+      "shipId": 4178458320
+    },
+    {
+      "id": 1034350,
+      "name": "小讨厌号",
+      "relation": 1,
+      "shipId": 3655317296
+    },
+    {
+      "id": 538001009,
+      "name": "马航930",
+      "relation": 2,
+      "shipId": 4283381488
+    },
+    {
+      "id": 538169590,
+      "name": "绪山真寻酱",
+      "relation": 1,
+      "shipId": 4178523952
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW001_Sunny"
+    ],
+    "1": [
+      "PCOW005_Evening"
+    ]
+  }
+}

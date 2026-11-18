@@ -1,0 +1,186 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 16:54:28",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "55_Seychelles",
+  "mapId": 35,
+  "mapName": "spaces/55_Seychelles",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PRSA108-Pobeda",
+  "playersPerTeam": 12,
+  "scenario": "domination_4point",
+  "scenarioConfigId": 390,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 937153,
+      "name": "钢铁风云之勇者无敌",
+      "relation": 2,
+      "shipId": 4077795024
+    },
+    {
+      "id": 954378,
+      "name": "浮生如梦。",
+      "relation": 1,
+      "shipId": 4286527472
+    },
+    {
+      "id": 538099601,
+      "name": "Jazz_AAA",
+      "relation": 2,
+      "shipId": 4181112272
+    },
+    {
+      "id": 1205138,
+      "name": "用户_83546979754",
+      "relation": 2,
+      "shipId": 4181702448
+    },
+    {
+      "id": 538169364,
+      "name": "摸到就跑",
+      "relation": 2,
+      "shipId": 4276041040
+    },
+    {
+      "id": 1281839,
+      "name": "子弹头暴",
+      "relation": 1,
+      "shipId": 4259264496
+    },
+    {
+      "id": 1222960,
+      "name": "丨丨焱丨丨",
+      "relation": 1,
+      "shipId": 3763222224
+    },
+    {
+      "id": 1068977,
+      "name": "花FLOWER-",
+      "relation": 1,
+      "shipId": 4076255216
+    },
+    {
+      "id": 538080571,
+      "name": "dtom12",
+      "relation": 2,
+      "shipId": 4255037136
+    },
+    {
+      "id": 1132221,
+      "name": "woxiangta123",
+      "relation": 1,
+      "shipId": 4276041008
+    },
+    {
+      "id": 537874625,
+      "name": "灰白漩涡",
+      "relation": 1,
+      "shipId": 4183209424
+    },
+    {
+      "id": 537959362,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4181702096
+    },
+    {
+      "id": 537918024,
+      "name": "别瞄了 给我开炮",
+      "relation": 1,
+      "shipId": 4285445840
+    },
+    {
+      "id": 538206292,
+      "name": "用户_24561216726",
+      "relation": 2,
+      "shipId": 4267685872
+    },
+    {
+      "id": 537828821,
+      "name": "_Megumi Kato",
+      "relation": 2,
+      "shipId": 4288624336
+    },
+    {
+      "id": 538045272,
+      "name": "萌新~信浓！大饱小饱",
+      "relation": 1,
+      "shipId": 4277057328
+    },
+    {
+      "id": 537898717,
+      "name": "用户_88496282351",
+      "relation": 2,
+      "shipId": 4078352368
+    },
+    {
+      "id": 1200607,
+      "name": "V战狂V",
+      "relation": 1,
+      "shipId": 4284430032
+    },
+    {
+      "id": 1294953,
+      "name": "破浪052D",
+      "relation": 1,
+      "shipId": 4267685872
+    },
+    {
+      "id": 538158570,
+      "name": "岸上老水手",
+      "relation": 2,
+      "shipId": 4286494416
+    },
+    {
+      "id": 538267761,
+      "name": "Fire-Crying",
+      "relation": 1,
+      "shipId": 4076779216
+    },
+    {
+      "id": 1423989,
+      "name": "用户_18063651470",
+      "relation": 2,
+      "shipId": 4077860656
+    },
+    {
+      "id": 1070569,
+      "name": "用户_03849916174",
+      "relation": 2,
+      "shipId": 3741234992
+    },
+    {
+      "id": 537753080,
+      "name": "用户_59401017600",
+      "relation": 2,
+      "shipId": 4286527472
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW005_Evening"
+    ],
+    "2": [
+      "PCOW026_Rain",
+      "PCOW003_Cloudy"
+    ]
+  }
+}

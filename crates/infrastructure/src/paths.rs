@@ -20,7 +20,3 @@ pub fn settings_file() -> PathBuf {
 pub fn watchlist_file() -> PathBuf {
     user_data_dir().join("watchlist.json")
 }
-
-pub fn screenshot_dir() -> PathBuf {
-    user_data_dir().join("screenshots")
-}

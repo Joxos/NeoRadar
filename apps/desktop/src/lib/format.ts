@@ -112,6 +112,11 @@ export function clanPrefix(player: PlayerDto): string {
   return player.clanTag ? `[${player.clanTag}]` : '';
 }
 
+/** Clan tag color as sent by the game server (`clanExtended.color`). */
+export function clanColorStyle(color: number | null | undefined): string | undefined {
+  return color == null ? undefined : `#${(color >>> 0).toString(16).padStart(6, '0')}`;
+}
+
 export function playerLabel(player: PlayerDto): string {
   const clan = clanPrefix(player);
   return clan ? `${clan} ${player.name}` : player.name;
@@ -199,14 +204,4 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '★
 
 export function tierLabel(tier: number): string {
   return ROMAN[tier - 1] ?? String(tier);
-}
-
-/** Local wall-clock time used by the activity log. */
-export function clockLabel(date: Date): string {
-  return date.toLocaleTimeString('zh-CN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  });
 }

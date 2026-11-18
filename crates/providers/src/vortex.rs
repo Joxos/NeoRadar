@@ -7,7 +7,9 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use neoradar_application::{AppError, ProgressSink, StatsProvider};
-use neoradar_domain::{Battle, Participant, PlayerStats, Server, StatValue, WeightingConfig};
+use neoradar_domain::{
+    Battle, MarkOfExcellence, MoeMark, Participant, PlayerStats, Server, StatValue, WeightingConfig,
+};
 
 use crate::common::{
     ProviderError, SplitData, average, group_participants, known, parse_value, segment_url,
@@ -141,9 +143,16 @@ impl VortexProvider {
         else {
             return Ok(());
         };
+        if let Some(sign) = account
+            .statistics
+            .as_ref()
+            .and_then(|statistics| statistics.mastery_sign.clone())
+        {
+            participant.mastery_sign = Some(sign);
+        }
 
         let ship_id = participant.ship.id;
-        let entry = if ship_id > 0 {
+        let ship_entry = if ship_id > 0 {
             let ship_url = segment_url(
                 base,
                 &[
@@ -164,7 +173,6 @@ impl VortexProvider {
                             .and_then(|entry| entry.as_ref())
                             .and_then(|ship| ship.statistics.as_ref())
                             .and_then(|statistics| statistics.get(&ship_id.to_string()))
-                            .and_then(|statistics| statistics.pvp.as_ref())
                             .cloned()
                     }),
                 Err(_) => None,
@@ -173,7 +181,20 @@ impl VortexProvider {
             None
         };
 
-        apply_ship_stats(participant, entry.as_ref(), split, &self.options.weighting);
+        if let Some(entry) = &ship_entry {
+            if let Some(sign) = &entry.mastery_sign {
+                participant.mastery_sign = Some(sign.clone());
+            }
+            if let Some(value) = &entry.mark_of_excellence {
+                participant.mark_of_excellence = parse_moe_mark(value);
+            }
+        }
+        apply_ship_stats(
+            participant,
+            ship_entry.as_ref().and_then(|entry| entry.pvp.as_ref()),
+            split,
+            &self.options.weighting,
+        );
         Ok(())
     }
 
@@ -190,8 +211,11 @@ impl VortexProvider {
         let Ok(Some(membership)) = envelope::<ClanMembership>(value) else {
             return;
         };
-        if let Some(tag) = membership.clan.and_then(|clan| clan.tag) {
-            participant.clan_tag = Some(tag);
+        if let Some(clan) = membership.clan {
+            if let Some(tag) = clan.tag {
+                participant.clan_tag = Some(tag);
+            }
+            participant.clan_color = clan.color;
         }
     }
 }
@@ -308,6 +332,9 @@ struct ClanMembership {
 struct ClanSummary {
     #[serde(default)]
     tag: Option<String>,
+    /// Server-side tag color (`clanExtended.color` in the client), e.g. 11776947.
+    #[serde(default)]
+    color: Option<i64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -328,6 +355,9 @@ struct Statistics {
     pvp_div2: Option<Stats>,
     #[serde(default)]
     pvp_div3: Option<Stats>,
+    /// Mastery badge sign name (`No_Sign`, `Sign_1`, ...).
+    #[serde(default)]
+    mastery_sign: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Clone, Default)]
@@ -348,15 +378,88 @@ struct ShipData {
     statistics: Option<HashMap<String, ShipStatistics>>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 struct ShipStatistics {
     #[serde(default)]
     pvp: Option<Stats>,
+    #[serde(default)]
+    mastery_sign: Option<String>,
+    /// Marks of Excellence; parsed tolerantly below because only empty samples
+    /// (`{"personal": {}, "division": {}}`) could be verified from live data.
+    #[serde(default)]
+    mark_of_excellence: Option<serde_json::Value>,
+}
+
+/// `mark_of_excellence.personal|division` -> the client's mark entity fields
+/// (`grade`, `percent`, `battlesLeft`, `receivedDate`). Both an object and a
+/// grade-keyed map of objects are accepted; anything else parses to `None`.
+fn parse_moe_mark(value: &serde_json::Value) -> Option<MarkOfExcellence> {
+    fn mark(value: &serde_json::Value) -> Option<MoeMark> {
+        let object = if value.is_object() && value.get("grade").is_some() {
+            value.clone()
+        } else {
+            value
+                .as_object()?
+                .values()
+                .find(|item| item.is_object())?
+                .clone()
+        };
+        let get = |keys: &[&str]| {
+            keys.iter()
+                .find_map(|key| object.get(*key).cloned())
+                .and_then(|value| {
+                    value
+                        .as_f64()
+                        .or_else(|| value.as_i64().map(|value| value as f64))
+                })
+        };
+        let grade = get(&["grade"])?;
+        Some(MoeMark {
+            grade: grade as i64,
+            percent: get(&["percent"]),
+            battles_left: get(&["battles_left", "battlesLeft"]).map(|value| value as i64),
+            received_date: get(&["received_date", "receivedDate"]).map(|value| value as i64),
+        })
+    }
+
+    let personal = value.get("personal").and_then(mark);
+    let division = value
+        .get("division")
+        .or_else(|| value.get("group"))
+        .and_then(mark);
+    (personal.is_some() || division.is_some()).then_some(MarkOfExcellence { personal, division })
 }
 
 #[async_trait]
 impl StatsProvider for VortexProvider {
     async fn enrich(&self, battle: Battle) -> Result<Battle, AppError> {
         self.enrich_inner(battle).await.map_err(AppError::from)
+    }
+}
+
+#[cfg(test)]
+mod moe_tests {
+    use super::*;
+
+    #[test]
+    fn parses_marks_from_object_and_keyed_shapes() {
+        let value: Value = serde_json::json!({
+            "personal": {"grade": 2, "percent": 75.5, "battles_left": 10, "received_date": 1700000000},
+            "division": {}
+        });
+        let marks = parse_moe_mark(&value).expect("personal mark");
+        let personal = marks.personal.expect("personal");
+        assert_eq!(personal.grade, 2);
+        assert_eq!(personal.percent, Some(75.5));
+        assert_eq!(personal.battles_left, Some(10));
+        assert_eq!(personal.received_date, Some(1_700_000_000));
+        assert!(marks.division.is_none());
+
+        let keyed: Value = serde_json::json!({"personal": {"2": {"grade": 2, "battlesLeft": 3}}, "division": {"1": {"grade": 1}}});
+        let marks = parse_moe_mark(&keyed).expect("keyed marks");
+        assert_eq!(marks.personal.expect("personal").battles_left, Some(3));
+        assert_eq!(marks.division.expect("division").grade, 1);
+
+        assert!(parse_moe_mark(&serde_json::json!({"personal": {}, "division": {}})).is_none());
     }
 }

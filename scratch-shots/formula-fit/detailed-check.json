@@ -1,0 +1,966 @@
+{
+ "battle": "20261116_235536_PBSB110-Conqueror_46_Estuary.json",
+ "checks": [
+  {
+   "page": "top",
+   "name": "受伤敌舰数",
+   "expected": 6,
+   "actual": 6,
+   "rule": "interactions 父字段伤害 >0 的敌人数",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "6 舰伤害合计",
+   "expected": 131688,
+   "actual": 131688,
+   "rule": "父字段伤害求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#1 伤害",
+   "expected": 37305,
+   "actual": 37305,
+   "rule": "interactions[7059126562] 父字段求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#1 玩家",
+   "expected": "菲菲公主的五星骑士",
+   "actual": "菲菲公主的五星骑士",
+   "rule": "playersPublicInfo[1]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#1 军团",
+   "expected": "BHG",
+   "actual": "BHG",
+   "rule": "playersPublicInfo[3]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#2 伤害",
+   "expected": 29359,
+   "actual": 29359,
+   "rule": "interactions[7048401300] 父字段求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#2 玩家",
+   "expected": "梵影刀锋",
+   "actual": "梵影刀锋",
+   "rule": "playersPublicInfo[1]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#2 军团",
+   "expected": "RY",
+   "actual": "RY",
+   "rule": "playersPublicInfo[3]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#3 伤害",
+   "expected": 28084,
+   "actual": 28084,
+   "rule": "interactions[7048570374] 父字段求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#3 玩家",
+   "expected": "好人是我000",
+   "actual": "好人是我000",
+   "rule": "playersPublicInfo[1]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#3 军团",
+   "expected": "重庆舰队",
+   "actual": "重庆舰队",
+   "rule": "playersPublicInfo[3]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#4 伤害",
+   "expected": 26434,
+   "actual": 26434,
+   "rule": "interactions[7050584406] 父字段求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#4 玩家",
+   "expected": "暗影-铁血",
+   "actual": "暗影-铁血",
+   "rule": "playersPublicInfo[1]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#4 军团",
+   "expected": "BHG",
+   "actual": "BHG",
+   "rule": "playersPublicInfo[3]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#5 伤害",
+   "expected": 5745,
+   "actual": 5745,
+   "rule": "interactions[7060787274] 父字段求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#5 玩家",
+   "expected": "无法用星星表达我的意思",
+   "actual": "无法用星星表达我的意思",
+   "rule": "playersPublicInfo[1]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#5 军团",
+   "expected": "HXJD",
+   "actual": "HXJD",
+   "rule": "playersPublicInfo[3]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#6 伤害",
+   "expected": 4761,
+   "actual": 4761,
+   "rule": "interactions[7048258813] 父字段求和",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#6 玩家",
+   "expected": "无畏级企业号12",
+   "actual": "无畏级企业号12",
+   "rule": "playersPublicInfo[1]",
+   "pass": true
+  },
+  {
+   "page": "top",
+   "name": "#6 军团",
+   "expected": "AABBC",
+   "actual": "AABBC",
+   "rule": "playersPublicInfo[3]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "造成的伤害",
+   "expected": 131688,
+   "actual": 131688,
+   "rule": "public[438]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "主炮组 命中",
+   "expected": 53,
+   "actual": 53,
+   "rule": "68+69+70",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "主炮组 伤害",
+   "expected": 91060,
+   "actual": 91060,
+   "rule": "160+161+162",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "主炮组 射击数",
+   "expected": 180,
+   "actual": 180,
+   "rule": "35+36+37",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "HE 命中",
+   "expected": 53,
+   "actual": 53,
+   "rule": "public[70]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "HE 伤害",
+   "expected": 91060,
+   "actual": 91060,
+   "rule": "public[162]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "AP 命中",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[68]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "AP 伤害",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[160]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "炮弹射击数(HE)",
+   "expected": 180,
+   "actual": 180,
+   "rule": "public[37]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "空袭 命中",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[98] hits_dbomb_airsupport",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "空袭 伤害",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[203]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "深水炸弹 命中",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[89]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "深水炸弹 伤害",
+   "expected": 0,
+   "actual": 0,
+   "rule": "183+184",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "投掷的炸弹",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[63] shots_dbomb",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "次要武器 命中",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[71..76]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "次要武器 伤害",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[163..168]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "次要 HE 命中",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[73]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "次要 HE 伤害",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[165]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "次要 射击数",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[38..43]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "其它 伤害",
+   "expected": 40628,
+   "actual": 40628,
+   "rule": "总伤害 - 主炮 - 副炮",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "火灾 次数",
+   "expected": 10,
+   "actual": 10,
+   "rule": "public[87]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "火灾 伤害",
+   "expected": 40628,
+   "actual": 40628,
+   "rule": "public[181]",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "对飞机造成的伤害",
+   "expected": 3226,
+   "actual": 3226,
+   "rule": "434+435",
+   "pass": true
+  },
+  {
+   "page": "left",
+   "name": "对空防御",
+   "expected": 3226,
+   "actual": 3226,
+   "rule": "public[434]",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "已摧毁战舰",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[32]",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "伤害的战舰",
+   "expected": 6,
+   "actual": 6,
+   "rule": "interactions 父字段伤害>0 计数",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "击毁飞机",
+   "expected": 2,
+   "actual": 2,
+   "rule": "292+293",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "击毁飞机子行(推测:机型)",
+   "expected": 2,
+   "actual": 2,
+   "rule": "public[480] planes_killed_fighters；亦可解释为 292",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "侦察伤害",
+   "expected": 44563,
+   "actual": 44563,
+   "rule": "public[424]",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "潜在伤害",
+   "expected": 2921050,
+   "actual": 2921050.0,
+   "rule": "428+429+430+431",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "侦察航空中队数",
+   "expected": 3,
+   "actual": 3,
+   "rule": "public[28]（不是 226；226 是文档‘有值条数’列）",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "占领点数",
+   "expected": [
+    0,
+    60
+   ],
+   "actual": [
+    0,
+    60.0
+   ],
+   "rule": "426/432",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "防御点数",
+   "expected": [
+    8,
+    79
+   ],
+   "actual": [
+    8.0,
+    79.0
+   ],
+   "rule": "427/433",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "目标点数",
+   "expected": 0,
+   "actual": 0,
+   "rule": "sum(public[443..477])",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "开始时间",
+   "expected": "23:56",
+   "actual": "23:56",
+   "rule": "commonList[2] → UTC+8",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "战斗持续时间",
+   "expected": 756,
+   "actual": 756,
+   "rule": "commonList[8]",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "战斗消耗时间",
+   "expected": 756.0,
+   "actual": 756.0,
+   "rule": "public[22]",
+   "pass": true
+  },
+  {
+   "page": "mid",
+   "name": "航行距离 km",
+   "expected": 39.78,
+   "actual": 39.78,
+   "rule": "public[23] 本身已是公里（39.783），不要再 /1000",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "HE 命中",
+   "expected": 8,
+   "actual": 8,
+   "rule": "106+109",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "HE 伤害",
+   "expected": 8759,
+   "actual": 8759,
+   "rule": "208+223",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "AP 命中",
+   "expected": 58,
+   "actual": 58,
+   "rule": "104+107",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "AP 伤害",
+   "expected": 122975,
+   "actual": 122975,
+   "rule": "206+221",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "火炮 命中",
+   "expected": 66,
+   "actual": 66,
+   "rule": "HE+AP",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "火炮 伤害",
+   "expected": 131734,
+   "actual": 131734,
+   "rule": "HE+AP",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "火箭 命中",
+   "expected": 1,
+   "actual": 1,
+   "rule": "public[129]",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "火箭 伤害",
+   "expected": 933,
+   "actual": 933,
+   "rule": "public[238]",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "瘫痪",
+   "expected": 1,
+   "actual": 1,
+   "rule": "sum(public[284..288])",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "瘫痪子行(唯一非零项)",
+   "expected": 1,
+   "actual": 1,
+   "rule": "public[287] received_module_breaks_air_defense",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "损失飞机数",
+   "expected": 0,
+   "actual": 0,
+   "rule": "public[490] planes_lost",
+   "pass": true
+  },
+  {
+   "page": "right",
+   "name": "受到的伤害",
+   "expected": 132667,
+   "actual": 132667,
+   "rule": "顶层类别求和（不含 _avia 子项）",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "伤害",
+   "expected": 131688,
+   "actual": 131688,
+   "rule": "public[438]",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "协助摧毁",
+   "expected": 1,
+   "actual": 1,
+   "rule": "public[547] RIBBON_ASSIST",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "使敌舰起火",
+   "expected": 10,
+   "actual": 10,
+   "rule": "public[499] RIBBON_BURN",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "已发现",
+   "expected": 3,
+   "actual": 3,
+   "rule": "public[512] RIBBON_DETECTED",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "命中",
+   "expected": 53,
+   "actual": 53,
+   "rule": "public[493] RIBBON_MAIN_CALIBER",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "击落",
+   "expected": 2,
+   "actual": 2,
+   "rule": "public[496] RIBBON_PLANE",
+   "pass": true
+  },
+  {
+   "page": "personal",
+   "name": "防御",
+   "expected": 1,
+   "actual": 1,
+   "rule": "public[502] RIBBON_BASE_DEFENSE",
+   "pass": true
+  },
+  {
+   "page": "team",
+   "name": "我方 12 行 (exp,kills,planes)",
+   "expected": [
+    [
+     830,
+     0,
+     2
+    ],
+    [
+     774,
+     1,
+     0
+    ],
+    [
+     736,
+     1,
+     0
+    ],
+    [
+     709,
+     0,
+     4
+    ],
+    [
+     673,
+     0,
+     0
+    ],
+    [
+     643,
+     1,
+     1
+    ],
+    [
+     640,
+     1,
+     5
+    ],
+    [
+     633,
+     0,
+     1
+    ],
+    [
+     604,
+     0,
+     0
+    ],
+    [
+     530,
+     0,
+     1
+    ],
+    [
+     527,
+     0,
+     0
+    ],
+    [
+     267,
+     0,
+     0
+    ]
+   ],
+   "actual": [
+    [
+     830,
+     0,
+     2
+    ],
+    [
+     774,
+     1,
+     0
+    ],
+    [
+     736,
+     1,
+     0
+    ],
+    [
+     709,
+     0,
+     4
+    ],
+    [
+     673,
+     0,
+     0
+    ],
+    [
+     643,
+     1,
+     1
+    ],
+    [
+     640,
+     1,
+     5
+    ],
+    [
+     633,
+     0,
+     1
+    ],
+    [
+     604,
+     0,
+     0
+    ],
+    [
+     530,
+     0,
+     1
+    ],
+    [
+     527,
+     0,
+     0
+    ],
+    [
+     267,
+     0,
+     0
+    ]
+   ],
+   "rule": "按 exp 降序；exp=416",
+   "pass": true
+  },
+  {
+   "page": "team",
+   "name": "敌方 12 行 (exp,kills,planes)",
+   "expected": [
+    [
+     2142,
+     3,
+     0
+    ],
+    [
+     1932,
+     1,
+     0
+    ],
+    [
+     1850,
+     1,
+     0
+    ],
+    [
+     1799,
+     2,
+     0
+    ],
+    [
+     1650,
+     1,
+     0
+    ],
+    [
+     1497,
+     0,
+     0
+    ],
+    [
+     1469,
+     0,
+     0
+    ],
+    [
+     1353,
+     2,
+     0
+    ],
+    [
+     1327,
+     1,
+     0
+    ],
+    [
+     1096,
+     1,
+     0
+    ],
+    [
+     1050,
+     0,
+     0
+    ],
+    [
+     887,
+     0,
+     0
+    ]
+   ],
+   "actual": [
+    [
+     2142,
+     3,
+     0
+    ],
+    [
+     1932,
+     1,
+     0
+    ],
+    [
+     1850,
+     1,
+     0
+    ],
+    [
+     1799,
+     2,
+     0
+    ],
+    [
+     1650,
+     1,
+     0
+    ],
+    [
+     1497,
+     0,
+     0
+    ],
+    [
+     1469,
+     0,
+     0
+    ],
+    [
+     1353,
+     2,
+     0
+    ],
+    [
+     1327,
+     1,
+     0
+    ],
+    [
+     1096,
+     1,
+     0
+    ],
+    [
+     1050,
+     0,
+     0
+    ],
+    [
+     887,
+     0,
+     0
+    ]
+   ],
+   "rule": "按 exp 降序；exp=416",
+   "pass": true
+  },
+  {
+   "page": "team",
+   "name": "敌方第一行 exp",
+   "expected": 2142,
+   "actual": 2142,
+   "rule": "public[416]",
+   "pass": true
+  },
+  {
+   "page": "team",
+   "name": "敌方第一行 raw_exp",
+   "expected": 1428,
+   "actual": 1428,
+   "rule": "public[415]",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "把所有 received_damage_* 相加",
+   "expected": 132667,
+   "actual": 133600,
+   "rule": "239 rocket_avia 与 238 重复计数",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "用 module_breaks 当瘫痪",
+   "expected": 1,
+   "actual": 39,
+   "rule": "272=39 是你打坏敌方模块，不是自己被瘫痪",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "用 ships_lost 当损失飞机",
+   "expected": 0,
+   "actual": 1,
+   "rule": "489=1 是损失舰船；490=0 才是飞机",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "interactions 所有 damage_* 相加",
+   "expected": 131688,
+   "actual": 138140,
+   "rule": "把对飞机的 damage_airdefense 等 6 个字段也算进舰船伤害",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "interactions 所有 damage_* >0 的敌人数",
+   "expected": 6,
+   "actual": 7,
+   "rule": "多算 1 艘只吃飞机伤害的航母",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "把字段表第三列 226 当 first_planes_spotted 下标",
+   "expected": 3,
+   "actual": 0,
+   "rule": "226 是文档的‘有值条数’列；下标是 28",
+   "pass": true
+  },
+  {
+   "page": "trap",
+   "name": "航行距离再 /1000",
+   "expected": 39.78,
+   "actual": 39783.17,
+   "rule": "文档写成 39783.17 是单位误读；public[23] 已是 39.783 公里",
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

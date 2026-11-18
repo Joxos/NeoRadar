@@ -1,0 +1,150 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "16.11.2026 15:34:35",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "17_NA_fault_line",
+  "mapId": 10,
+  "mapName": "spaces/17_NA_fault_line",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PRSA106-Serov",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 126,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 1353632,
+      "name": "钢铁虎口",
+      "relation": 2,
+      "shipId": 4078843344
+    },
+    {
+      "id": 537959362,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4183799248
+    },
+    {
+      "id": 538287523,
+      "name": "S4vior",
+      "relation": 2,
+      "shipId": 4183766480
+    },
+    {
+      "id": 537934407,
+      "name": "勇敢牛牛0614",
+      "relation": 1,
+      "shipId": 3732879312
+    },
+    {
+      "id": 1201576,
+      "name": "别叫我小莲",
+      "relation": 1,
+      "shipId": 4184815344
+    },
+    {
+      "id": 231818,
+      "name": "水货大大",
+      "relation": 1,
+      "shipId": 4184782160
+    },
+    {
+      "id": 885804,
+      "name": "DEEP2004",
+      "relation": 1,
+      "shipId": 4183209936
+    },
+    {
+      "id": 1293133,
+      "name": "笑笑留碎",
+      "relation": 2,
+      "shipId": 4078352176
+    },
+    {
+      "id": 1062127,
+      "name": "我是海猴别打我",
+      "relation": 1,
+      "shipId": 4292818896
+    },
+    {
+      "id": 1052880,
+      "name": "鲨鱼814",
+      "relation": 2,
+      "shipId": 4184815408
+    },
+    {
+      "id": 538028755,
+      "name": "用户_26167137960",
+      "relation": 2,
+      "shipId": 4184782672
+    },
+    {
+      "id": 1195956,
+      "name": "鱼缸进水",
+      "relation": 2,
+      "shipId": 4183799792
+    },
+    {
+      "id": 538088981,
+      "name": "8博丽灵梦8",
+      "relation": 1,
+      "shipId": 4183701200
+    },
+    {
+      "id": 538139638,
+      "name": "刀峰战士",
+      "relation": 1,
+      "shipId": 3764270928
+    },
+    {
+      "id": 1098196,
+      "name": "一魂天羽一",
+      "relation": 2,
+      "shipId": 3732879312
+    },
+    {
+      "id": 538204059,
+      "name": "I Scream",
+      "relation": 2,
+      "shipId": 3554555600
+    },
+    {
+      "id": 537898717,
+      "name": "用户_88496282351",
+      "relation": 1,
+      "shipId": 4183799760
+    },
+    {
+      "id": 538054846,
+      "name": "用户_07143604695",
+      "relation": 2,
+      "shipId": 4183799248
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW005_Evening"
+    ],
+    "2": [
+      "PCOW003_Cloudy",
+      "PCOW002_Storm"
+    ]
+  }
+}

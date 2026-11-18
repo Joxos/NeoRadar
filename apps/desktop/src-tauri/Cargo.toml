@@ -14,6 +14,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 arboard = "3"
+log.workspace = true
 neoradar-application = { path = "../../../crates/application" }
 neoradar-domain = { path = "../../../crates/domain" }
 neoradar-infrastructure = { path = "../../../crates/infrastructure" }
@@ -22,6 +23,7 @@ serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-dialog = "2"
+tauri-plugin-log = "=2.9.2"
 tauri-plugin-window-state = "2"
 tokio = { workspace = true, features = ["time"] }
 

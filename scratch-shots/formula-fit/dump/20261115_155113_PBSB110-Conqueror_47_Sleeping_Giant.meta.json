@@ -1,0 +1,183 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "15.11.2026 15:51:13",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "47_Sleeping_Giant",
+  "mapId": 29,
+  "mapName": "spaces/47_Sleeping_Giant",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PBSB110-Conqueror",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 319,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 1013506,
+      "name": "快给我神ID",
+      "relation": 2,
+      "shipId": 3969824208
+    },
+    {
+      "id": 847625,
+      "name": "宝贝制造者",
+      "relation": 1,
+      "shipId": 4179539728
+    },
+    {
+      "id": 1000586,
+      "name": "TONY079",
+      "relation": 1,
+      "shipId": 3759585072
+    },
+    {
+      "id": 802835,
+      "name": "angelless2000",
+      "relation": 2,
+      "shipId": 4179572464
+    },
+    {
+      "id": 802837,
+      "name": "异次元缝隙",
+      "relation": 2,
+      "shipId": 3760109296
+    },
+    {
+      "id": 807066,
+      "name": "湛蓝荣光",
+      "relation": 1,
+      "shipId": 3969857328
+    },
+    {
+      "id": 798496,
+      "name": "三菱脚踏车",
+      "relation": 2,
+      "shipId": 3549869360
+    },
+    {
+      "id": 537856558,
+      "name": "我本是辅助",
+      "relation": 2,
+      "shipId": 3759585072
+    },
+    {
+      "id": 537974153,
+      "name": "去加勒比海打海盗",
+      "relation": 1,
+      "shipId": 3309254640
+    },
+    {
+      "id": 1199161,
+      "name": "Doki  Doki",
+      "relation": 1,
+      "shipId": 3749623504
+    },
+    {
+      "id": 538035260,
+      "name": "菇凉别说话",
+      "relation": 1,
+      "shipId": 4179015120
+    },
+    {
+      "id": 1265860,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4179572688
+    },
+    {
+      "id": 760009,
+      "name": "三支波纹鲤K",
+      "relation": 2,
+      "shipId": 4277090288
+    },
+    {
+      "id": 537653590,
+      "name": "王中菜鸟",
+      "relation": 2,
+      "shipId": 4074715088
+    },
+    {
+      "id": 994136,
+      "name": "锡兰红茶.",
+      "relation": 1,
+      "shipId": 4277090288
+    },
+    {
+      "id": 997211,
+      "name": "沉醉残酒",
+      "relation": 1,
+      "shipId": 4284429648
+    },
+    {
+      "id": 537637341,
+      "name": "重樱～北方联合",
+      "relation": 2,
+      "shipId": 4277090288
+    },
+    {
+      "id": 537651936,
+      "name": "Earendil_",
+      "relation": 1,
+      "shipId": 3760109008
+    },
+    {
+      "id": 803298,
+      "name": "一发HE掀翻对面脑阔",
+      "relation": 1,
+      "shipId": 4179539920
+    },
+    {
+      "id": 538060400,
+      "name": "耗子的尾巴尖",
+      "relation": 2,
+      "shipId": 3550394128
+    },
+    {
+      "id": 758393,
+      "name": "谁要摸我，我就逮着谁铲到捞船",
+      "relation": 2,
+      "shipId": 3550426896
+    },
+    {
+      "id": 537648890,
+      "name": "WIT灬蒙哥灬Naithg",
+      "relation": 1,
+      "shipId": 4179572464
+    },
+    {
+      "id": 874750,
+      "name": "苗疆王山寨特勤",
+      "relation": 2,
+      "shipId": 4179539760
+    },
+    {
+      "id": 537626111,
+      "name": "TY-吥忘初心",
+      "relation": 2,
+      "shipId": 4277090288
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ],
+    "1": [
+      "PCOW003_Cloudy",
+      "PCOW002_Storm"
+    ]
+  }
+}

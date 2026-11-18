@@ -14,6 +14,13 @@ pub use contracts::{BattleResultsDto, BattlefieldDto};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .max_file_size(5_000_000)
+                .timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal)
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
@@ -25,11 +32,12 @@ pub fn run() {
             commands::load_sample_battle,
             commands::set_watch_status,
             commands::load_battle_results,
-            commands::scan_game_data,
+            commands::load_game_assets,
             commands::copy_text,
             commands::app_info
         ])
         .setup(|app| {
+            log::info!(target: "app", "NeoApeRadar {} starting", env!("CARGO_PKG_VERSION"));
             let state = Arc::new(state::AppState::new().map_err(std::io::Error::other)?);
             app.manage(state.clone());
             tauri::async_runtime::spawn(watcher::run(app.handle().clone(), state));

@@ -1,0 +1,77 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 21:25:40",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "PCVE055",
+  "filtersByShipConfigName": {},
+  "gameMode": 14,
+  "gameType": "EventBattle",
+  "gameTypeGameParamId": 4237142960,
+  "mapBorder": null,
+  "mapDisplayName": "e15_Bermuda_Triangle_2",
+  "mapId": 50,
+  "mapName": "spaces/e15_Bermuda_Triangle_2",
+  "matchGroup": "event",
+  "name": "7x7",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PXSC999-Siegfried-1510",
+  "playersPerTeam": 7,
+  "scenario": "BER_2_convoys_SP_1",
+  "scenarioConfigId": 460,
+  "scenarioUiCategoryId": 2,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 605060,
+      "name": "小飞鸽侠",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 588165,
+      "name": "用户_97093616099",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 672713,
+      "name": "风轻云淡的老炮",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 537822957,
+      "name": "夜色沉入海",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 537550701,
+      "name": "幻影-烈焰",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 988571,
+      "name": "月雪宮子",
+      "relation": 1,
+      "shipId": 3247355152
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 3247355152
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW003_Cloudy"
+    ]
+  }
+}

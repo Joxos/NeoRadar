@@ -1,0 +1,186 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "14.11.2026 22:56:28",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "23_Shards",
+  "mapId": 15,
+  "mapName": "spaces/23_Shards",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PASB017-Montana-1945",
+  "playersPerTeam": 12,
+  "scenario": "domination_3point",
+  "scenarioConfigId": 184,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 537938499,
+      "name": "红海先锋",
+      "relation": 1,
+      "shipId": 4179539152
+    },
+    {
+      "id": 537606173,
+      "name": "lxvfox",
+      "relation": 1,
+      "shipId": 3760109008
+    },
+    {
+      "id": 537445540,
+      "name": "dcwd520",
+      "relation": 1,
+      "shipId": 4074682192
+    },
+    {
+      "id": 1063721,
+      "name": "-M丶S-зараждени",
+      "relation": 2,
+      "shipId": 3655251408
+    },
+    {
+      "id": 956126,
+      "name": "世始皇大帝陛下",
+      "relation": 2,
+      "shipId": 4179015408
+    },
+    {
+      "id": 975798,
+      "name": "爱喝酒阿娜",
+      "relation": 1,
+      "shipId": 4277090288
+    },
+    {
+      "id": 537493310,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4277090288
+    },
+    {
+      "id": 537833440,
+      "name": "icebarg",
+      "relation": 2,
+      "shipId": 3330192848
+    },
+    {
+      "id": 537576515,
+      "name": "电玩男同学",
+      "relation": 2,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537393350,
+      "name": "用户_96924346636",
+      "relation": 2,
+      "shipId": 4179572464
+    },
+    {
+      "id": 537969611,
+      "name": "我是个小兵呀",
+      "relation": 1,
+      "shipId": 4259231440
+    },
+    {
+      "id": 537706830,
+      "name": "淮安号2050",
+      "relation": 1,
+      "shipId": 4074157872
+    },
+    {
+      "id": 537845206,
+      "name": "靓仔舰长",
+      "relation": 2,
+      "shipId": 4074714928
+    },
+    {
+      "id": 779812,
+      "name": "暗影雾丈",
+      "relation": 2,
+      "shipId": 4074649296
+    },
+    {
+      "id": 547933,
+      "name": "当然是要选择原谅她呀",
+      "relation": 1,
+      "shipId": 3319740400
+    },
+    {
+      "id": 1107038,
+      "name": "差點心動",
+      "relation": 2,
+      "shipId": 4277090288
+    },
+    {
+      "id": 537706464,
+      "name": "海战打击",
+      "relation": 1,
+      "shipId": 3655218960
+    },
+    {
+      "id": 537429861,
+      "name": "ares138",
+      "relation": 1,
+      "shipId": 4276041424
+    },
+    {
+      "id": 537610091,
+      "name": "Lemon_冰",
+      "relation": 1,
+      "shipId": 3760142160
+    },
+    {
+      "id": 537562350,
+      "name": "站在风口的荷兰珠",
+      "relation": 2,
+      "shipId": 3760109296
+    },
+    {
+      "id": 537813872,
+      "name": "半亩田园",
+      "relation": 1,
+      "shipId": 4284429648
+    },
+    {
+      "id": 874489,
+      "name": "19991015——1999",
+      "relation": 2,
+      "shipId": 3550393712
+    },
+    {
+      "id": 537953530,
+      "name": "喵喵有心结(≧∀≦)ゞ",
+      "relation": 2,
+      "shipId": 4074715120
+    },
+    {
+      "id": 537445631,
+      "name": "水上洛九",
+      "relation": 2,
+      "shipId": 4276041424
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW007_Dull"
+    ],
+    "1": [
+      "PCOW005_Evening"
+    ],
+    "2": [
+      "PCOW007_Dull",
+      "PCOW002_Storm"
+    ]
+  }
+}

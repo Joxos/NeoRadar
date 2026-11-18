@@ -8,6 +8,26 @@ use tauri::{AppHandle, Emitter};
 use crate::orchestrator;
 use crate::state::AppState;
 
+/// The game writes the completed replay incrementally, so a fresh file can
+/// still be half-written when it first appears. Wait until its mtime and size
+/// stop changing before anyone reads the settlement payload out of it.
+async fn wait_until_stable(path: &Path) -> Option<(SystemTime, u64)> {
+    let stat = |path: &Path| {
+        let meta = std::fs::metadata(path).ok()?;
+        Some((meta.modified().ok()?, meta.len()))
+    };
+    let mut previous = stat(path);
+    for _ in 0..20 {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        let current = stat(path);
+        if current == previous {
+            return current;
+        }
+        previous = current;
+    }
+    previous
+}
+
 /// Poll the replay directory for a newer tempArenaInfo.json. A short debounce
 /// keeps the game's write-then-replace sequence from being parsed half-written.
 /// We deliberately use polling instead of a native watcher here: it survives
@@ -42,17 +62,19 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
             match last_completed_replay {
                 None => last_completed_replay = Some(modified),
                 Some(previous) if modified > previous => {
-                    last_completed_replay = Some(modified);
                     if state.current().is_some() {
-                        // Let the game finish closing the freshly written file
-                        // before the frontend asks for its settlement payload.
-                        tokio::time::sleep(Duration::from_millis(300)).await;
+                        let stable = wait_until_stable(&path).await;
+                        last_completed_replay =
+                            Some(stable.map(|(modified, _)| modified).unwrap_or(modified));
+                        log::info!(target: "watch", "completed replay: {}", path.display());
                         let _ = app.emit(
                             "battle:ended",
                             serde_json::json!({
                                 "replayPath": path.to_string_lossy(),
                             }),
                         );
+                    } else {
+                        last_completed_replay = Some(modified);
                     }
                 }
                 _ => {}
@@ -80,6 +102,7 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
 
         tokio::time::sleep(Duration::from_millis(300)).await;
         last_modified = Some(modified);
+        log::info!(target: "watch", "new arena file: {}", file.display());
         let _ = orchestrator::load_path(&app, &state, file).await;
     }
 }

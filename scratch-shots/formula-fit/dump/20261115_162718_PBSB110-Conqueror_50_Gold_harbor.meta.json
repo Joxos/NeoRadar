@@ -1,0 +1,186 @@
+{
+  "battleDuration": 1200,
+  "battleItemTrees": {},
+  "clientVersionFromExe": "15,10,0,13533442",
+  "clientVersionFromXml": "15,10,0,13533442",
+  "dateTime": "15.11.2026 16:27:18",
+  "disabledShipClasses": [],
+  "duration": 1200,
+  "eventType": "",
+  "filtersByShipConfigName": {},
+  "gameMode": 7,
+  "gameType": "RandomBattle",
+  "gameTypeGameParamId": 0,
+  "mapBorder": null,
+  "mapDisplayName": "50_Gold_harbor",
+  "mapId": 30,
+  "mapName": "spaces/50_Gold_harbor",
+  "matchGroup": "pvp",
+  "name": "12x12",
+  "playerID": 0,
+  "playerName": "用户_43255140057",
+  "playerVehicle": "PBSB110-Conqueror",
+  "playersPerTeam": 12,
+  "scenario": "domination_4point",
+  "scenarioConfigId": 332,
+  "scenarioUiCategoryId": 0,
+  "teamsCount": 2,
+  "vehicles": [
+    {
+      "id": 1029121,
+      "name": "醉美不过",
+      "relation": 1,
+      "shipId": 4273911792
+    },
+    {
+      "id": 659846,
+      "name": "碰上我是你的错",
+      "relation": 2,
+      "shipId": 4179572464
+    },
+    {
+      "id": 537648908,
+      "name": "场均伤害一万八~",
+      "relation": 1,
+      "shipId": 3340645584
+    },
+    {
+      "id": 792470,
+      "name": "总有DD想害朕",
+      "relation": 2,
+      "shipId": 4282267344
+    },
+    {
+      "id": 1242820,
+      "name": "atomforce",
+      "relation": 1,
+      "shipId": 4179507152
+    },
+    {
+      "id": 827293,
+      "name": "清林紫藤",
+      "relation": 2,
+      "shipId": 3549869360
+    },
+    {
+      "id": 537857447,
+      "name": "Yukkikaze",
+      "relation": 2,
+      "shipId": 4074714832
+    },
+    {
+      "id": 537794737,
+      "name": "比龟慢的小兔子",
+      "relation": 1,
+      "shipId": 3445569264
+    },
+    {
+      "id": 786994,
+      "name": "三亚123456",
+      "relation": 1,
+      "shipId": 3760109296
+    },
+    {
+      "id": 537790773,
+      "name": "用户_59277676543",
+      "relation": 2,
+      "shipId": 4179539152
+    },
+    {
+      "id": 537948233,
+      "name": "基洛级核2016版新驱逐舰",
+      "relation": 2,
+      "shipId": 4074714928
+    },
+    {
+      "id": 1265860,
+      "name": "用户_43255140057",
+      "relation": 0,
+      "shipId": 4179572688
+    },
+    {
+      "id": 934089,
+      "name": "开船骑马打大火包",
+      "relation": 2,
+      "shipId": 4074714832
+    },
+    {
+      "id": 733751,
+      "name": "红烧茄子",
+      "relation": 1,
+      "shipId": 3759585072
+    },
+    {
+      "id": 537866831,
+      "name": "魏武·挥鞭",
+      "relation": 2,
+      "shipId": 3539908400
+    },
+    {
+      "id": 733776,
+      "name": "哈苏风灬",
+      "relation": 1,
+      "shipId": 4179572528
+    },
+    {
+      "id": 813271,
+      "name": "呆呆向前冲2017",
+      "relation": 1,
+      "shipId": 3549869360
+    },
+    {
+      "id": 743000,
+      "name": "shigre 233",
+      "relation": 1,
+      "shipId": 4074714832
+    },
+    {
+      "id": 537802459,
+      "name": "东皇帝钟",
+      "relation": 1,
+      "shipId": 3676223184
+    },
+    {
+      "id": 537779431,
+      "name": "我去问问无",
+      "relation": 2,
+      "shipId": 4179572720
+    },
+    {
+      "id": 537614375,
+      "name": "D.K桑",
+      "relation": 2,
+      "shipId": 3759585072
+    },
+    {
+      "id": 1103852,
+      "name": "七海娜娜",
+      "relation": 2,
+      "shipId": 3655218960
+    },
+    {
+      "id": 1086574,
+      "name": "闪电悲哀",
+      "relation": 2,
+      "shipId": 3550394192
+    },
+    {
+      "id": 537879159,
+      "name": "H先帝爷",
+      "relation": 1,
+      "shipId": 4074714928
+    }
+  ],
+  "weatherParams": {
+    "0": [
+      "PCOW005_Evening"
+    ],
+    "1": [
+      "PCOW003_Cloudy"
+    ],
+    "2": [
+      "PCOW005_Evening",
+      "PCOW002_Storm"
+    ]
+  }
+}

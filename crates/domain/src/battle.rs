@@ -130,13 +130,14 @@ impl ShipClass {
         }
     }
 
-    /// Table order used by the battlefield. Lower rank appears first.
+    /// Roster order used by the battlefield and the original ApeRadar: lower
+    /// rank appears first (carrier → battleship → cruiser → destroyer → sub).
     pub fn rank(self) -> u8 {
         match self {
-            Self::Battleship => 0,
-            Self::Cruiser => 1,
-            Self::Destroyer => 2,
-            Self::Carrier => 3,
+            Self::Carrier => 0,
+            Self::Battleship => 1,
+            Self::Cruiser => 2,
+            Self::Destroyer => 3,
             Self::Submarine => 4,
             Self::Unknown => 5,
         }
@@ -184,6 +185,24 @@ impl ShipInfo {
     }
 }
 
+/// One Mark of Excellence (卓越印记) of a ship, per the client's
+/// `markOfExcellence` entity.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MoeMark {
+    pub grade: i64,
+    pub percent: Option<f64>,
+    pub battles_left: Option<i64>,
+    pub received_date: Option<i64>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MarkOfExcellence {
+    pub personal: Option<MoeMark>,
+    pub division: Option<MoeMark>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Participant {
     pub account_id: Option<i64>,
@@ -192,6 +211,12 @@ pub struct Participant {
     pub ship: ShipInfo,
     pub server: Server,
     pub clan_tag: Option<String>,
+    /// Server-side clan tag color (`clanExtended.color` in the client).
+    pub clan_color: Option<i64>,
+    /// Mastery badge sign (`No_Sign`, `Sign_1`, ...), Vortex only.
+    pub mastery_sign: Option<String>,
+    /// The ship's Marks of Excellence, Vortex only.
+    pub mark_of_excellence: Option<MarkOfExcellence>,
     pub watch_status: WatchStatus,
     pub is_hidden: bool,
     pub stats: PlayerStats,
@@ -211,6 +236,9 @@ impl Participant {
             ship,
             server,
             clan_tag: None,
+            clan_color: None,
+            mastery_sign: None,
+            mark_of_excellence: None,
             watch_status: WatchStatus::None,
             is_hidden: false,
             stats: PlayerStats::unavailable(),

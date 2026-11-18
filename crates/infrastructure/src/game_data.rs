@@ -67,11 +67,7 @@ pub fn scan_game_data(game_path: &Path) -> Result<GameDataReport, GameDataError>
     let locale =
         element_text(&info, "content_localization").or_else(|| element_text(&info, "localization"));
 
-    let build = client_version
-        .as_deref()
-        .and_then(|version| version.rsplit('.').next())
-        .filter(|value| value.chars().all(|character| character.is_ascii_digit()))
-        .map(str::to_string);
+    let build = client_build(game_path);
     let res = locate_res(game_path, build.as_deref());
 
     let (localization_file, localization_entries, ship_names) = res
@@ -88,7 +84,7 @@ pub fn scan_game_data(game_path: &Path) -> Result<GameDataReport, GameDataError>
         .map(|path| path.display().to_string());
 
     let mut notes = vec![
-        "船名读取自游戏本地化 global.mo；GameParams 中的舰种/等级/ID 映射存放在 res_packages，需要额外解包器。"
+        "船名读取自游戏本地化 global.mo；GameParams 中的舰种/等级/ID 映射由 game_assets 模块运行时解包。"
             .to_string(),
         "结算字段索引不是安装目录里的散装数据，当前仍使用内置 wows-constants；scripts.zip 是编译后的 pyc，未自动解析。"
             .to_string(),
@@ -112,10 +108,21 @@ pub fn scan_game_data(game_path: &Path) -> Result<GameDataReport, GameDataError>
     })
 }
 
-fn locate_res(game_path: &Path, build: Option<&str>) -> Option<PathBuf> {
+/// The client build number from `game_info.xml` (the `bin/<build>` directory).
+pub(crate) fn client_build(game_path: &Path) -> Option<String> {
+    let info = std::fs::read_to_string(game_path.join("game_info.xml")).ok()?;
+    attribute(&info, "version", "client", "installed")
+        .as_deref()
+        .and_then(|version| version.rsplit('.').next())
+        .filter(|value| value.chars().all(|character| character.is_ascii_digit()))
+        .map(str::to_string)
+}
+
+/// The `bin/<build>` directory of the install (newest when the build is unknown).
+pub(crate) fn locate_build(game_path: &Path, build: Option<&str>) -> Option<PathBuf> {
     if let Some(build) = build {
-        let path = game_path.join("bin").join(build).join("res");
-        if path.is_dir() {
+        let path = game_path.join("bin").join(build);
+        if path.join("res").is_dir() {
             return Some(path);
         }
     }
@@ -129,15 +136,19 @@ fn locate_res(game_path: &Path, build: Option<&str>) -> Option<PathBuf> {
             if !name.chars().all(|character| character.is_ascii_digit()) {
                 return None;
             }
-            let res = entry.path().join("res");
-            res.is_dir().then_some(res)
+            let path = entry.path();
+            path.join("res").is_dir().then_some(path)
         })
         .collect();
     candidates.sort();
     candidates.pop()
 }
 
-fn find_localization_file(res: &Path) -> Option<PathBuf> {
+fn locate_res(game_path: &Path, build: Option<&str>) -> Option<PathBuf> {
+    locate_build(game_path, build).map(|build| build.join("res"))
+}
+
+pub(crate) fn find_localization_file(res: &Path) -> Option<PathBuf> {
     let texts = res.join("texts");
     for locale in ["zh_cn", "zh", "en", "en_us"] {
         let path = texts.join(locale).join("LC_MESSAGES").join("global.mo");
@@ -180,7 +191,7 @@ fn is_ship_name_key(key: &str) -> bool {
 
 /// Minimal GNU gettext `.mo` reader. The game's localization is UTF-8 while
 /// its header may still advertise ASCII, so we decode the strings directly.
-fn parse_mo(bytes: &[u8]) -> Result<Vec<(String, String)>, GameDataError> {
+pub(crate) fn parse_mo(bytes: &[u8]) -> Result<Vec<(String, String)>, GameDataError> {
     if bytes.len() < 20 {
         return Err(GameDataError::Localization);
     }

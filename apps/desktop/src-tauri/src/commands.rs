@@ -1,10 +1,8 @@
 use std::sync::Arc;
 
 use neoradar_domain::{Server, WatchStatus};
-use neoradar_infrastructure::{
-    GameDataReport, Settings, read_battle_results, scan_game_data as scan_install_data,
-};
-use tauri::{AppHandle, Emitter, State};
+use neoradar_infrastructure::{GameAssetsDto, GameAssetsRequest, Settings, read_battle_results};
+use tauri::{AppHandle, State};
 
 use crate::contracts::{AppInfoDto, BattleResultsDto, BattlefieldDto};
 use crate::orchestrator;
@@ -17,7 +15,6 @@ pub fn get_settings(state: State<'_, Arc<AppState>>) -> Settings {
 
 #[tauri::command]
 pub fn save_settings(
-    app: AppHandle,
     state: State<'_, Arc<AppState>>,
     settings: Settings,
 ) -> Result<Settings, String> {
@@ -27,10 +24,6 @@ pub fn save_settings(
         .save(&settings)
         .map_err(|error| format!("保存设置失败：{error}"))?;
     state.replace_settings(settings.clone());
-    let _ = app.emit(
-        "toast",
-        serde_json::json!({ "level": "info", "message": "设置已保存" }),
-    );
     Ok(settings)
 }
 
@@ -69,7 +62,6 @@ pub fn load_sample_battle() -> Result<BattlefieldDto, String> {
 
 #[tauri::command]
 pub fn set_watch_status(
-    app: AppHandle,
     state: State<'_, Arc<AppState>>,
     account_id: Option<i64>,
     server: String,
@@ -100,10 +92,6 @@ pub fn set_watch_status(
     let updated = dto.clone();
     drop(current);
 
-    let _ = app.emit(
-        "toast",
-        serde_json::json!({ "level": "info", "message": format!("已标记为{}", status.label_zh()) }),
-    );
     Ok(updated)
 }
 
@@ -114,8 +102,14 @@ pub async fn load_battle_results(
 ) -> Result<BattleResultsDto, String> {
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let results = read_battle_results(std::path::Path::new(&replay_path))
-            .map_err(|error| error.to_string())?;
+        let results = match read_battle_results(std::path::Path::new(&replay_path)) {
+            Ok(results) => results,
+            Err(error) => {
+                let message = error.to_string();
+                log::error!(target: "results", "failed to read {replay_path}: {message}");
+                return Err(message);
+            }
+        };
         let current = state.current();
         let language = state.settings().ship_language();
         Ok(BattleResultsDto::from_results(
@@ -126,20 +120,24 @@ pub async fn load_battle_results(
         ))
     })
     .await
-    .map_err(|error| format!("结算解析任务失败：{error}"))?
+    .map_err(|error| {
+        let message = format!("结算解析任务失败：{error}");
+        log::error!(target: "results", "{message}");
+        message
+    })?
 }
 
+/// Unpacks the battle's game-owned assets (silhouettes, icons, names) from the
+/// client install; see `neoradar_infrastructure::game_assets`.
 #[tauri::command]
-pub async fn scan_game_data(state: State<'_, Arc<AppState>>) -> Result<GameDataReport, String> {
-    let game_path = state.settings().game_path;
-    if game_path.trim().is_empty() {
-        return Err("请先在设置中填写游戏路径。".into());
-    }
-    tauri::async_runtime::spawn_blocking(move || {
-        scan_install_data(std::path::Path::new(&game_path)).map_err(|error| error.to_string())
-    })
-    .await
-    .map_err(|error| format!("游戏数据扫描任务失败：{error}"))?
+pub async fn load_game_assets(
+    state: State<'_, Arc<AppState>>,
+    request: GameAssetsRequest,
+) -> Result<GameAssetsDto, String> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || state.game_assets_snapshot(request))
+        .await
+        .map_err(|error| format!("游戏资产加载任务失败：{error}"))
 }
 
 #[tauri::command]

@@ -1,6 +1,5 @@
 <script lang="ts">
   import {
-    Camera,
     FolderOpen,
     Minus,
     Moon,
@@ -93,9 +92,6 @@
     </button>
     <button class="icon-btn" title="打开回放文件" aria-label="打开回放文件" onclick={() => onAction('open')}>
       <FolderOpen size={16} strokeWidth={1.6} />
-    </button>
-    <button class="icon-btn" title="保存截图" aria-label="保存截图" onclick={() => onAction('screenshot')}>
-      <Camera size={16} strokeWidth={1.6} />
     </button>
     <button class="icon-btn" title="设置" aria-label="设置" onclick={() => onAction('settings')}>
       <Settings2 size={16} strokeWidth={1.6} />
