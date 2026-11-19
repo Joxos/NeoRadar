@@ -77,7 +77,7 @@
 要回答：
 
 - 安装器是 currentUser 还是 perMachine？安装目录和数据目录是否分离？
-- 版本号从哪来？tag、`tauri.conf.json`、`package.json` 如何同步？
+- 版本号只有 `Cargo.toml` 的 `[workspace.package] version` 一处；tag 与它是否一致？
 - updater 公钥/私钥、GitHub latest.json、`.sig` 分别是什么状态？
 - 更新检查在什么时候触发？用户拒绝/离线/签名错误会怎样？
 - 用户数据、日志、卸载行为是否和文档一致？

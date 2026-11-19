@@ -60,7 +60,7 @@ target/release/bundle/nsis/latest.json
 1. 读取本机 updater 私钥和密码；
 2. 用 `--config` 覆盖 `plugins.updater.endpoints` 为真实 GitHub 仓库；
 3. 执行 `pnpm tauri build`；
-4. 读取 `tauri.conf.json` 版本；
+4. 从 `Cargo.toml` 的 `[workspace.package] version` 读取版本；
 5. 生成 `latest.json`（`windows-x86_64` 的 signature / url）。
 
 如果私钥或密码不对，Tauri 会在打包 NSIS 之后报 “A public key has been found, but no private key”，不会生成 `.sig`。
@@ -69,18 +69,23 @@ target/release/bundle/nsis/latest.json
 
 `.github/workflows/release.yml` 在推送 `v*` tag 时运行：
 
-1. 校验 tag `v0.1.0` 与 `tauri.conf.json` 的 `0.1.0` 一致；
+1. 校验 tag `v0.1.0` 与 `Cargo.toml` 的 `workspace.package.version` 一致；
 2. 用 Secrets 构建 NSIS + updater artifacts；
 3. 用 `packaging/make-latest-json.ps1` 生成 `latest.json`；
 4. 创建 GitHub Release，上传 setup exe、`.sig` 和 `latest.json`。
 
 发布前：
 
+版本唯一来源是根目录 `Cargo.toml`：
+
+```toml
+[workspace.package]
+version = "0.1.0"
+```
+
+`tauri.conf.json` 不写 `version`，Tauri 会回退到 Cargo package version；`apps/desktop/package.json` 也不写 `version`。升级时只改 `Cargo.toml` 这一处，再打对应 tag：
+
 ```powershell
-# 版本三处保持一致
-# apps/desktop/src-tauri/tauri.conf.json
-# apps/desktop/package.json
-# Cargo.toml [workspace.package]
 git tag v0.1.0
 git push origin v0.1.0
 ```

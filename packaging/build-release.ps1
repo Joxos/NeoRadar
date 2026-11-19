@@ -68,7 +68,7 @@ finally {
     Remove-Item $configPath -Force -ErrorAction SilentlyContinue
 }
 
-$version = (Get-Content (Join-Path $appDir 'src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json).version
+$version = & (Join-Path $PSScriptRoot 'get-version.ps1')
 $bundleDir = Join-Path $root 'target\release\bundle\nsis'
 if (-not (Test-Path $bundleDir)) {
     throw "NSIS bundle directory not found: $bundleDir"

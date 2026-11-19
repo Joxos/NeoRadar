@@ -1,6 +1,6 @@
 # NeoRadar
 
-World of Warships 对局伴侣的 Windows 重写版：自动发现对局、取回公开战绩、计算双方战力，并支持按玩家复制战绩。使用 Tauri
+World of Warships 对局伴侣重制版：自动发现对局、取回公开战绩、计算双方战力，并支持按玩家复制战绩。使用 Tauri
 与 Svelte 5 开发，仅支持 Windows。
 
 ## 快速开始
@@ -62,13 +62,7 @@ target/release/bundle/nsis/latest.json
 
 `<owner>/<repo>` 要换成实际 GitHub 仓库；GitHub Actions 使用 `github.repository` 自动注入。普通 `pnpm tauri build` 只生成 NSIS 安装器，不生成 updater 签名/`latest.json`；发布必须用 `build-release.ps1` 或 release workflow。
 
-### 只编译前端
-
-```powershell
-pnpm --dir apps/desktop build
-```
-
-产物在 `apps/desktop/dist`，适用于只检查 Svelte/CSS 改动，不生成 exe。
+应用版本只在根目录 `Cargo.toml` 的 `[workspace.package] version` 维护；`tauri.conf.json` 和 `package.json` 不再重复写版本。
 
 ### 首次使用
 

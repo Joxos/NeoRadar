@@ -9,6 +9,8 @@ members = [
 ]
 
 [workspace.package]
+# Single source of truth for the app version.
+# Tauri reads this when tauri.conf.json has no version field.
 version = "0.1.0"
 edition = "2024"
 license = "MIT"

@@ -24,7 +24,7 @@ ADR-0001 选择 MSIX 侧载 + App Installer，理由包括包身份、干净卸�
    `https://github.com/<owner>/<repo>/releases/latest/download/latest.json`。
 6. **签名分离**：Windows 安装器 Authenticode 可选；updater 使用独立的 minisign 私钥，公钥写入 `tauri.conf.json`，私钥只存本机和 GitHub Secrets。
 7. **发布自动化**：`.github/workflows/release.yml` 在 `v*` tag 上校验版本、构建 NSIS + updater artifacts、生成 `latest.json` 并发布 GitHub Release。
-8. **版本规则**：`tauri.conf.json`、`package.json`、workspace `Cargo.toml` 使用同一 semver；tag 为 `v<version>`；NSIS/updater 只接受更高版本。
+8. **版本规则**：根目录 `Cargo.toml` 的 `[workspace.package] version` 是唯一来源；`tauri.conf.json` / `package.json` 不重复维护版本。tag 为 `v<version>`；NSIS/updater 只接受更高版本。
 
 ## 后果
 
