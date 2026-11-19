@@ -35,7 +35,32 @@ target\release\neoradar.exe
 
 - 这条命令会先执行 `pnpm build`，把 `apps/desktop/dist` 嵌入 exe，再编译 Rust；不要用单独的 `cargo build` 代替，除非前端 dist 已经是最新。
 - 如果报 `link.exe not found`，说明当前 PowerShell 不在 MSVC 环境。
-- `apps/desktop/src-tauri/tauri.conf.json` 里 `bundle.active` 是 `false`，所以这里用 `--no-bundle`，不生成 MSI/NSIS；安装包见下面的 MSIX。
+- `--no-bundle` 只生成 exe。安装包用下面的 NSIS 发布命令。
+
+### 构建 NSIS 安装包
+
+安装包由 Tauri 原生 NSIS 生成，更新源是 GitHub Releases：
+
+```powershell
+# 先生成一次 updater 密钥（只需一次；详见 packaging/README.md）
+pnpm --dir apps/desktop tauri signer generate `
+  -w "$env:USERPROFILE\.tauri\neoradar-updater.key"
+
+# 构建 NSIS + .sig + latest.json
+pwsh -NoProfile -File .\packaging\build-release.ps1 -Repo <owner>/<repo>
+```
+
+产物：
+
+```text
+target/release/bundle/nsis/NeoRadar_0.1.0_x64-setup.exe
+target/release/bundle/nsis/NeoRadar_0.1.0_x64-setup.exe.sig
+target/release/bundle/nsis/latest.json
+```
+
+将这三个文件上传到 GitHub Release（tag `v0.1.0`）。`.github/workflows/release.yml` 会在推送 `v*` tag 时自动完成构建和发布；完整步骤见 [packaging/README.md](packaging/README.md)。
+
+`<owner>/<repo>` 要换成实际 GitHub 仓库；GitHub Actions 使用 `github.repository` 自动注入。普通 `pnpm tauri build` 只生成 NSIS 安装器，不生成 updater 签名/`latest.json`；发布必须用 `build-release.ps1` 或 release workflow。
 
 ### 只编译前端
 
@@ -54,28 +79,6 @@ pnpm --dir apps/desktop build
 5. 右键任意玩家行可标记 **正向 / 负向 / 作弊嫌疑 / 清除关注**；关注会持久化并按服务器区分。
 6. 战斗结束后中栏头部会出现“结算”按钮；右键任意玩家可复制其战绩。自动复制已移除。
 
-### 构建 MSIX
-
-见 [packaging/README.md](packaging/README.md)。本机已生成并签名：
-
-```text
-packaging/msix-output/NeoRadar_0.1.0.0_x64.msix
-```
-
-使用自签证书 `CN=NeoRadar Dev`；首次安装前需要把该证书放入本机受信任根（详见打包文档）。
-
-```powershell
-# 自动进入 VS Dev Shell、构建 exe、打包并签名
-.\packaging\pack-msix.ps1 -Version 0.1.0 -CertThumbprint "<证书指纹>"
-
-# 或者使用 PFX
-.\packaging\pack-msix.ps1 -Version 0.1.0 `
-  -PfxPath .\packaging\certs\devcert.pfx -PfxPassword "<password>"
-
-# exe 已经构建好时，只重新打包
-.\packaging\pack-msix.ps1 -Version 0.1.0 -CertThumbprint "<证书指纹>" -SkipBuild
-```
-
 ## 功能
 
 - **真实战绩**：WG Public（批量 account list/info/clans + 每名玩家的 ship stats），Vortex（search/account/clans/ship）；每名玩家的取数四条并发，限流器仍按默认 100ms 间隔排队；支持重试、超时、HTTP 代理、隐藏战绩、军团标签。CN/RU 的 Vortex 军团标签通过 `/api/accounts/{id}/clans/` 单独取回。
@@ -84,7 +87,7 @@ packaging/msix-output/NeoRadar_0.1.0.0_x64.msix
 - **船只目录与图标**：内置 1026 艘船的 2026 版百科数据（中/英名称、舰种、等级、国家）；舰种图标运行时从游戏客户端解包（`gui/fla/minimap/ship_icons/minimap_*.svg`，战列双斜杠、巡洋单斜杠、驱逐三角，另有航母/潜艇），源文件为竖向 9:16，左侧顺时针 90°、右侧逆时针 90°，盾牌尖端朝中栏，不做水平镜像；源文件是给亮色面的 `#333/白`，暗色主题整体反转。等级罗马数字移到船名行（与船名同级），不再挤在舰种图标旁边。
 - **测试 fixture**：`apps/desktop/public/sample-battle.json` 和 `sample-results.json` 由真实 15.10 回放生成，只用于浏览器预览和契约测试，不再作为应用内“载入样例”功能；Tauri 命令与中栏入口已移除。`sample-results.json` 目前由 46_Estuary（2026-11-16）回放生成，`sample-battle.json` 仍是 50_Gold_harbor 的 12v12 数据。重新生成：`cargo run -p neoradar --example generate_sample -- <path-to.wowsreplay>`（对局），`cargo run -p neoradar --example dump_results_sample -- <path-to.wowsreplay>`（结算）。
 - **首屏与加载**：应用启动即渲染完整三栏结构；没有 `tempArenaInfo` 时只显示骨架占位和“等待对局”，不伪造数据。加载时不再切换整页，只在中栏显示一条进度条和一行进度小字，玩家数据返回时用真实 `done/total` 更新。
-- **日志**：战力对比图下方 RUN LOG 是当前会话的即时 UI 视图，只有级别和消息；Rust 与前端统一通过 `tauri-plugin-log` 输出到 stdout 和 `%LOCALAPPDATA%\com.joxos.neoradar\logs\NeoRadar.log`，默认 `Info` 级别、单文件 5MB 轮转保留一份。分类包括 `load` / `provider` / `results` / `watch` / `settings` / `preview` / `ui`。
+- **日志**：战力对比图下方 RUN LOG 是当前会话的即时 UI 视图，只有级别和消息；Rust 与前端统一通过 `tauri-plugin-log` 输出到 stdout 和 `%LOCALAPPDATA%\com.joxos.neoradar\logs\NeoRadar.log`，默认 `Info` 级别、单文件 5MB 轮转保留一份。分类包括 `load` / `provider` / `results` / `watch` / `settings` / `update` / `preview` / `ui`。
 - **自己标记**：`tempArenaInfo` 的 relation=0 玩家会显示“你”标记和高亮行。
 - **排序**：主界面按原版 ApeRadar 默认 `PlayerListSortBy=0` 排列：舰种（AirCarrier → Battleship → Cruiser → Destroyer → Submarine）→ 等级降序 → 账号胜率降序。**没有国家排序**；完全相同键的玩家保持 `tempArenaInfo` 原始顺序（稳定排序），分队不会额外分组。
 - **自动加载**：轮询 `replays` 目录、300ms 防抖、启动时只自动加载 10 分钟内写过的对局；顶部“自动刷新”开关可暂停自动加载，打开历史 `.wowsreplay` 会自动暂停，避免几秒后被当前对局替换；支持手动刷新、打开 `.wowsreplay` / `tempArenaInfo.json`。
@@ -92,11 +95,11 @@ packaging/msix-output/NeoRadar_0.1.0.0_x64.msix
 - **战力对比**：账号胜率 KDE（横轴按本场双方数据自适应，限制在 0–100%，不再固定满轴）；双方账号/单船平均胜率、单船场均伤害。中栏使用自适应上下限（`--analysis-min` / `--analysis-max`，首选取 `27vw`），在窄窗口收缩、宽窗口放宽；图表用 `ResizeObserver` 按实际宽高重算坐标（点、均线、刻度、标签都随容器缩放），不再绑定 400×320 画布；不再显示双方有效数据个数。
 - **输出**：输出文本链路已整体移除；右键“复制战绩”仍使用旧版海猴雷达的单玩家格式（去掉推广语）。
 - **关注名单**：右键正向/负向/作弊切换；点击当前选中状态即取消；不再有关注命中面板。
-- **设置**：`%LOCALAPPDATA%\NeoRadar\settings.json`，原子写入；关注名单 `watchlist.json`。设置页只保留“游戏与服务器”和“数据源”两栏；游戏数据扫描入口已移除。
+- **设置**：`%LOCALAPPDATA%\com.joxos.neoradar\settings.json`，原子写入；关注名单 `watchlist.json`。设置页只保留“游戏与服务器”和“数据源”两栏；游戏数据扫描入口已移除。
 - **战斗结束与结算**：检测到新的已完成 `.wowsreplay` 时标记“战斗结束”，解析 replay 的公共战绩、每敌人 `interactions` 与私有经济数组，自动打开全屏四页结算：**个人成绩 / 队伍成绩 / 详细报告 / 银币与经验**。个人页含战斗所得、战斗表现勋带（折行排布）、被击毁信息，以及全局经验右侧的**效率徽章（卓越印记/精通徽章）与本场成就展示**（hover 按解包出的 `AchievementTooltip`/`TooltipMarkOfExcellencePersonal`/`TooltipMastery` 模板显示名称、类型、获得、描述与限制）；队伍页按经验排序（表头击沉/击落/经验/成就四列可点击排序，表头与数据共用同一张表）、击沉舰船的名称/玩家名与船标按游戏内样式镂空（客户端 `ship_dead_icons` 素材 + 透明填充细描边）、右键打关注 tag；详细报告含受伤敌舰伤害轮播（支持滚轮横滚）；银币与经验按无高账/战舰高账两列还原获得、加成、支出与最终收益（逐行向上取整）。打开历史回放会自动带出对应结算，“结算”按钮直接可用。基础银币/经验直接取 demo 的 `init_economics[0]/[3]`；字段索引按当前客户端 build 的常量集中维护，大版本更新需校准。
 - **游戏内资产解包**：游戏内素材不入库，由 `crates/infrastructure/src/game_assets.rs` 一个模块统一负责：运行时从游戏安装目录（`bin/<build>/idx` + `res_packages`，ISFP 容器）解包所需资产，以统一的 `GameAssetsDto` 表示（base64 blob + 名称/颜色表）供 UI 使用。覆盖：每艘船剪影（`ship_icons`/`ship_dead_icons`）、舰种 SVG、勋带（`gui/ribbons`）、成就图标与名称（`gui/achievements` + `global.mo`）、队伍成绩表头图标（`gui/service_kit/battle_results/icon_stat_*`）。没有游戏安装时这些素材一律不显示，不使用合成替代。探测命令：`cargo run -p neoradar-infrastructure --example game_assets_probe -- <游戏根目录>`。
 - **桌面集成**：托盘（显示/隐藏/退出）、窗口位置/大小恢复、无边框标题栏、深/浅色主题。
-- **MSIX**：`runFullTrust` + 关闭 AppData/注册表写入虚拟化，侧载后仍使用真实的 `%LOCALAPPDATA%\NeoRadar`。
+- **NSIS 安装与更新**：Tauri NSIS `currentUser` 安装到 `%LOCALAPPDATA%\NeoRadar`，通常不需要管理员；用户数据在 `%LOCALAPPDATA%\com.joxos.neoradar`。启动时通过 Tauri updater 检查 GitHub Releases 的 `latest.json`，确认后下载并安装，Windows 更新器会重启应用。
 
 ## 常用命令
 
@@ -129,8 +132,8 @@ crates/
   providers/         WG Public、Vortex、HTTP 限流/重试、fallback
 apps/desktop/
   src/               Svelte 5 Quiet Bridge UI
-  src-tauri/         Tauri shell、命令/事件、watcher、托盘、MSIX 资源
-packaging/           AppxManifest、MSIX 打包脚本、App Installer 模板
+  src-tauri/         Tauri shell、命令/事件、watcher、托盘、NSIS/updater 资源
+packaging/           NSIS 发布脚本、GitHub Release 更新清单、品牌图标源
 docs/                ADR、设计规范与回放结构文档
 ```
 
@@ -144,21 +147,22 @@ docs/                ADR、设计规范与回放结构文档
 - 经济页的公式在 30 场本机回放上与逐项数字对齐（750/750）；`premium_type` 0/1、惩罚/补偿/deficit、涂装/信号旗/收益加成非零、SSE、负净收益等分支没有截图真值，按同一公式处理；`FIRST_WIN` 显示为“每日获胜奖励 +N%”。WG 高级账号（type=1）的列标题/系数未在本批出现。
 - 战斗开始时间按本机时区显示，格式与游戏内一致（日期在前：`16.11.2026  23:56`）；地图中文名是内置的 30 场样本映射，未覆盖的新地图回退到内部名。
 - 截图功能与展示已整体移除（标题栏不再有截图按钮）。
-- App Installer 自动更新需要自己托管 `.msix` + `.appinstaller`；安装时用 `.appinstaller` 绑定更新源，之后每次启动检查。当前默认输出仍是手动安装/升级。
+- NSIS 安装包已支持应用内更新检查，更新源为 GitHub Releases 的 `latest.json`；需要仓库 Secrets 配置 updater 私钥。未做 Authenticode 签名时，首次运行 setup 可能有 SmartScreen 提示。
 - 旧版 ApeRadar 的 user.config / WatchList 不迁移；不读取 `%LOCALAPPDATA%\ApeRadar`。
 - 船只目录是内置版本，尚未做自动更新；新船会显示 `#id`。
 - 日志文件是单文件轮转（KeepOne），没有长期归档/UI 导出；RUN LOG 只在当前会话内存中，重启清空。
 - 舰种图标、船剪影等游戏素材为 Wargaming 游戏资源，运行时从本地客户端解包、仅作界面兼容使用，仓库不保存游戏内素材；升级大版本后若解包路径变化，`game_assets` 模块需要同步调整。
-- Store 分发暂不支持：侧载 manifest 用了 `unvirtualizedResources` 受限能力。
+- Store 分发暂不支持：当前是 NSIS 侧载发布；如果以后上架 Store，需要单独的 MSIX/Store 打包和数据路径方案。
 
 ## 文档
 
-- [ADR-0001：技术栈、架构与 MSIX 交付](docs/ADR-0001-stack-and-packaging.md)
+- [ADR-0001：技术栈、架构与早期 MSIX 决策](docs/ADR-0001-stack-and-packaging.md)
+- [ADR-0002：NSIS + GitHub Release 更新](docs/ADR-0002-nsis-github-releases.md)
 - [设计方向：Quiet Bridge](docs/design-direction.md)
 - [回放（demo）结构全解](docs/replay-demo-structure.md)
 - [结算四页与“银币与经验”公式](docs/settlement-economy-formulas.md)
 - [基础银币/经验的可拟合模型（30 局研究）](docs/base-earnings-fit.md)
-- [MSIX 打包与侧载](packaging/README.md)
+- [NSIS 打包与 GitHub Release 更新](packaging/README.md)
 - [品牌图标源文件与再生成脚本](packaging/brand/README.md)
 - [发布前代码审查阅读指南](docs/code-review-guide.md)
 

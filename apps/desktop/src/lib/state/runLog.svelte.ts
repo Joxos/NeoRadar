@@ -14,6 +14,7 @@ export type LogCategory =
   | 'results'
   | 'watch'
   | 'settings'
+  | 'update'
   | 'preview';
 
 /**

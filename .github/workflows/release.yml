@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        shell: pwsh
+        run: pnpm --dir apps/desktop install --frozen-lockfile
+
+      - name: Validate tag and version
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME -replace '^v', ''
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($tag -ne $version) {
+            throw "Tag '$env:GITHUB_REF_NAME' does not match tauri.conf.json version '$version'."
+          }
+          Write-Host "Releasing NeoRadar $version"
+
+      - name: Build NSIS + updater artifacts
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $endpoint = "https://github.com/$repo/releases/latest/download/latest.json"
+          $config = @{
+            bundle = @{
+              createUpdaterArtifacts = $true
+            }
+            plugins = @{
+              updater = @{
+                endpoints = @($endpoint)
+              }
+            }
+          } | ConvertTo-Json -Depth 6 -Compress
+          $configPath = Join-Path $env:RUNNER_TEMP 'updater-endpoint.json'
+          Set-Content -Path $configPath -Value $config -Encoding utf8
+          pnpm --dir apps/desktop tauri build --config $configPath
+
+      - name: Collect release artifacts
+        shell: pwsh
+        run: |
+          $bundle = 'target/release/bundle/nsis'
+          $installer = Get-ChildItem $bundle -File -Filter '*-setup.exe' |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $installer) {
+            $installer = Get-ChildItem $bundle -File -Filter '*.nsis.zip' |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1
+          }
+          if (-not $installer) { throw "No NSIS artifact found in $bundle" }
+
+          $signature = "$($installer.FullName).sig"
+          if (-not (Test-Path $signature)) {
+            $signature = Get-ChildItem $bundle -File -Filter '*.sig' |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $signature -or -not (Test-Path $signature)) {
+            throw "No updater signature found in $bundle"
+          }
+
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $releaseDir = Join-Path $env:GITHUB_WORKSPACE 'release'
+          New-Item -ItemType Directory -Force $releaseDir | Out-Null
+          Copy-Item $installer.FullName (Join-Path $releaseDir $installer.Name) -Force
+          Copy-Item $signature (Join-Path $releaseDir (Split-Path $signature -Leaf)) -Force
+          & .\packaging\make-latest-json.ps1 `
+            -Repo $env:GITHUB_REPOSITORY `
+            -Version $version `
+            -InstallerPath $installer.FullName `
+            -SignaturePath $signature `
+            -OutputPath (Join-Path $releaseDir 'latest.json')
+          Get-ChildItem $releaseDir | Select-Object Name,Length
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: NeoRadar ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release/*

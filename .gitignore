@@ -12,16 +12,15 @@ dist/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/schemas/
 
-# MSIX / signing
-*.msix
-*.msixbundle
-*.appx
-*.appxupload
+# Windows signing / updater
 *.pfx
 *.cer
-msix-staging/
-msix-output/
-packaging/certs/
+*.key
+*.pem
+*.sig
+*.nsis.zip
+latest.json
+.tauri/
 
 # IDE / OS
 .vs/

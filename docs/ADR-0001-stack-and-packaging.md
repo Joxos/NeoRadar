@@ -1,6 +1,6 @@
-# ADR-0001：技术栈、架构与 MSIX 交付
+# ADR-0001：技术栈与架构
 
-- 状态：已接受（2026-11-15）
+- 状态：已接受（2026-11-15）；**打包与更新部分已被 [ADR-0002](ADR-0002-nsis-github-releases.md) 取代**（2026-11-19 改为 NSIS + GitHub Releases）
 - 决策者：用户（技术栈 / 视觉方向 / 交付）、lead（架构 / 打包）
 - 旧系统：`D:\source\forks\ApeRadar`（.NET 10 WPF，仅作只读参考与 fixture 来源）
 - 新系统：`NeoRadar`（本仓库）
@@ -12,9 +12,9 @@ ApeRadar 是一个 World of Warships 的 Windows 桌面伴侣：监听游戏写�
 本次重写的目标不是保持源码级兼容，而是：
 
 1. **现代化、优雅**：自有视觉语言与清晰的模块边界，而不是继续修补 WPF 代码后置。
-2. **仅 Windows**：可以使用 MSIX、Win32、托盘、全局热键、Mica 等平台能力。
+2. **仅 Windows**：可以使用 Win32、托盘、全局热键、Mica 等平台能力。
 3. **个人自用**：不做旧版设置 / WatchList 迁移，不背负历史数据格式。
-4. **MSIX / Store 交付**：干净的安装、卸载与开始菜单入口。
+4. **交付**：干净的安装、卸载与开始菜单入口；2026-11-19 改为 NSIS + GitHub Releases（见 [ADR-0002](ADR-0002-nsis-github-releases.md)）。
 
 非目标：跨平台、旧版 `user.config` 兼容、首版上架 Store、游戏进程交互。
 
@@ -27,7 +27,7 @@ ApeRadar 是一个 World of Warships 的 Windows 桌面伴侣：监听游戏写�
 - **图表**：自绘 SVG/Canvas（KDE 曲线、点分布、构成条），不引入 ECharts 等重型图表库。
 - **样式**：CSS 自定义属性（design tokens）+ Svelte scoped CSS；不引入 Tailwind / UI kit。
 - **IPC 类型**：`ts-rs` 从 Rust DTO 生成 TS 类型；前端只通过 `src/lib/ipc.ts` 访问 Tauri。
-- **打包**：Tauri 构建应用目录 → `winapp` CLI（或 Windows SDK 的 `makeappx` + `signtool`）生成 MSIX。
+- **打包**：Tauri 原生 NSIS，GitHub Releases 作为更新源（见 ADR-0002）。
 
 选择理由：视觉上限与迭代速度高于纯原生方案；安装包小；托盘 / 自启 / 全局热键 / 更新 / 单实例都有成熟插件；Rust 后端适合文件监听、限流与强类型领域逻辑。
 
@@ -43,11 +43,11 @@ NeoRadar/
     infrastructure/          # replay 读取、文件监听、Settings、ShipCatalog、WatchList、日志
   apps/desktop/
     src/                     # Svelte 5 + TS
-    src-tauri/               # Tauri shell：命令、事件、托盘、窗口、MSIX 资源
+    src-tauri/               # Tauri shell：命令、事件、托盘、窗口、NSIS/updater 资源
     package.json
   docs/                      # ADR、设计方向
   design/                    # 设计稿与走查截图
-  packaging/                 # MSIX 清单、证书脚本、App Installer 清单
+  packaging/                 # NSIS 发布脚本、更新清单、品牌图标源
 ```
 
 依赖方向固定为：
@@ -112,42 +112,23 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 
 `AppError`（`thiserror`）至少覆盖：`FileFormat`、`ServerDetection`、`Network`、`Api`、`Json`、`RateLimited`、`Update`、`Platform`。每个错误有稳定的 `code` 与 i18n 键；日志记录结构化字段，不把内部错误字符串直接展示给用户。
 
-### 7. 打包与更新（MSIX）
+### 7. 打包与更新（已被 ADR-0002 取代）
 
-Tauri 官方不产出 MSIX，采用后置打包（首选 Windows SDK 自带工具，避免新增依赖）：
+原方案是 MSIX 侧载 + App Installer。2026-11-19 决定改为 **Tauri 原生 NSIS（currentUser）+ GitHub Releases 更新**，原因是自签 MSIX 首次安装需要管理员信任证书、当前没有托管 `.appinstaller`、且包身份/Publisher 发布后不能改。
 
-```text
-pnpm tauri build --no-bundle
-  → 暂存 dist/（exe + 必要资源）
-  → makeappx pack /d dist /p NeoRadar_<version>_x64.msix
-  → signtool sign /fd SHA256 /f devcert.pfx /td SHA256 /tr <timestamp-url> <msix>
-```
-
-`winapp` CLI（微软官方 Tauri 指南）可作为可选封装；本机已有 Windows SDK 10.0.28000 的 `makeappx` / `signtool`，不依赖新工具也能跑通。
-
-关键约束与决策：
-
-- **包标识**：`Identity Name`、`Publisher` 与签名证书 Subject 必须完全一致；自签证书安装到本机 `Trusted People` / `Trusted Root` 一次。
-- **清单能力**：`runFullTrust`（桌面全信任）+ `unvirtualizedResources`（关闭 AppData/HKCU 写入虚拟化）；后者是受限能力，侧载可用，上架 Store 需说明或改为 package-local AppData。
-- **只读安装目录**：MSIX 安装后应用目录不可写；用户数据统一放 `%LOCALAPPDATA%\NeoRadar`。
-- **AppData 虚拟化**：manifest 设置 `desktop6:FileSystemWriteVirtualization="disabled"` 与 `desktop6:RegistryWriteVirtualization="disabled"`，并声明 `unvirtualizedResources` 受限能力，确保日志 / 截图 / 设置在真实路径。仅侧载使用；若上架 Store，这条需改为 package-local AppData。
-- **更新**：不使用 Tauri 内置 updater（它会替换安装目录）。侧载用 `.appinstaller`（`OnLaunch` 检查、`HoursBetweenUpdateChecks`），托管在 HTTPS 静态地址；上架 Store 则由 Store 更新。版本号必须递增。
-- **自启**：使用 MSIX 的 `windows.startupTask` 扩展（用户在“设置 → 应用 → 启动”中可见），不使用 `HKCU\Run`（会被虚拟化）。
-- **WebView2**：Windows 11 自带；若未来支持 Win10，安装器 / 首次运行需引导 Evergreen Runtime。
-- **开发回路**：`tauri dev` 用于日常快速迭代（无包标识）；`winapp run` / 安装 MSIX 用于验证包标识、启动任务、通知与路径。
+当前实现、密钥和发布步骤见 [ADR-0002](ADR-0002-nsis-github-releases.md) 和 [packaging/README.md](../packaging/README.md)。本 ADR 不再维护 MSIX 的 makeappx/signtool/appinstaller 细节。
 
 ### 8. 用户数据
 
 ```text
-%LOCALAPPDATA%\NeoRadar\
+%LOCALAPPDATA%\com.joxos.neoradar\
   settings.json        # 版本化 schema + 原子写
   watchlist.json       # 按服务器 / account_id 分组
-  logs\                # tracing 滚动日志
-  screenshots\         # PNG
-  catalog\ships.json   # 船只目录（可更新）
+  logs\                # tauri-plugin-log 滚动日志
+  EBWebView\           # WebView2 运行时数据
 ```
 
-不读取旧版 `ApeRadar` 目录；不写安装目录；不覆盖用户数据。
+用户数据与 NSIS 安装目录 `%LOCALAPPDATA%\NeoRadar` 分离，避免卸载器删除设置。不读取旧版 `ApeRadar` 目录；不写安装目录；不覆盖用户数据。
 
 ### 9. 质量门禁
 
@@ -155,19 +136,19 @@ pnpm tauri build --no-bundle
 - 前端：`svelte-check`、`vite build`；`vitest` 组件测试待接入。
 - 契约：真实 `tempArenaInfo.json` / `.wowsreplay` fixture；WG Public 的固定响应 fixture；Vortex 的固定响应 fixture；sample JSON 的 DTO 反序列化测试。
 - 性能预算（待测量）：冷启动到可交互 < 800ms；空闲内存 < 180MB；空闲 CPU < 0.5%；开战加载在 2.5s 内进入 `Ready`（网络正常时）。
-- 手工验收：Windows 11 25H2、MSIX 安装/升级/卸载、无网络、损坏 replay、隐藏战绩、双服务器、深/浅色、125%/150% DPI。
+- 手工验收：Windows 11 25H2、NSIS 安装/升级/卸载、无网络、损坏 replay、隐藏战绩、双服务器、深/浅色、125%/150% DPI。
 
 ## 后果
 
-- 正面：视觉自由度高；Rust 领域层可测试、可替换数据源；MSIX 安装体验接近原生应用；安装包小。
-- 负面：Rust + TS 双栈；WebView2 依赖；MSIX 签名与更新链路比 NSIS 复杂；自签证书需要一次信任操作；MSIX 的 AppData 虚拟化与 Store 政策需要持续注意。
-- 风险缓解：开发期以 `tauri dev` 为主；MSIX 只在发布前验证；先把 domain / application 做成可独立测试的 crate，UI 可替换。
+- 正面：视觉自由度高；Rust 领域层可测试、可替换数据源；Tauri NSIS 安装包小，按用户安装不需要管理员。
+- 负面：Rust + TS 双栈；WebView2 依赖；updater 私钥和 GitHub Release 需要额外运维。
+- 风险缓解：开发期以 `tauri dev` 为主；NSIS 只在发布前验证；先把 domain / application 做成可独立测试的 crate，UI 可替换。
 
 ## 已确认（2026-11-15）
 
-- **交付通道**：MSIX 侧载 + App Installer；Store 作为未来可选，不作为首版目标。
+- **交付通道**：Tauri NSIS（currentUser）+ GitHub Releases 更新；Store 作为未来可选，不作为首版目标。
 - **视觉方向**：Quiet Bridge（深/浅色、镜像队伍、KDE 对比、底部输出）。
-- **v1 范围**：核心闭环优先（检测 → 取数 → 面板/图表 → 输出/复制 + 托盘 + MSIX）。
+- **v1 范围**：核心闭环优先（检测 → 取数 → 面板/图表 → 输出/复制 + 托盘 + NSIS）。
 
 ## 当前落地状态（2026-11-15）
 
@@ -187,15 +168,15 @@ pnpm tauri build --no-bundle
 - Quiet Bridge UI：镜像队伍、账号/单船纵列紧凑堆叠、`ColorStyle=2` 胜率数字、填满整行高度且直角的方形成分色块 + ▼/▲/⊘ 标签、自己“你”标记、游戏内顺序、SVG KDE 图、悬停详情卡、深浅色、无边框标题栏；不显示阵容构成；带 onboarding/settings/menu 截图。
 - 战斗结束检测与结算：新的已完成 `.wowsreplay` 出现时发 `battle:ended`；用 `wows_replays` 解密 replay，提取 `commonList` / `playersPublicInfo` / `privateDataList`，映射成胜负、时长、伤害、击杀、经验、个人详细数据和基础经济，并打开全屏四页结算（个人/团队/详细/经济）；关闭后可从“结算”按钮重新打开。字段索引集中在 `replay_results.rs`，大版本更新需校准。
 - 游戏内资产：`game_assets` 在运行时从游戏安装目录的 idx/pkg 解包船剪影、舰种 SVG、勋带、成就与表头图标；游戏数据扫描页/命令已移除，不写入仓库。
-- MSIX manifest 通过 `makeappx`；release exe 已构建；已用自签证书 `CN=NeoRadar Dev` 签名（安装前需信任证书）。
+- Tauri NSIS 构建已接入；release exe 已构建。
 
 尚未实现 / 可选：
 
 - 结算字段常量随客户端版本变化；`wows_replays` 也不保证支持未来 replay 容器格式。经济页只解析基础经济数组，服务费/加成和勋带/命中分布未接入。
 - 游戏内资产依赖客户端 idx/pkg；GameParams 解析失败时素材不可用，不合成替代；结算字段索引来自内置 wows-constants，不能仅靠安装目录自动推导。
 - CN Vortex 已用真实玩家验证（1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742）；RU 真机链路未验证，仅 fixture。Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
-- App Installer 托管（模板/脚本已就绪，尚未部署稳定更新源）、Store 分发。
+- GitHub Releases 更新链路已接入（需要仓库 Secrets）；Store 分发未做。
 - 船只目录自动更新；旧版 ApeRadar 数据迁移（按决策不做）。
 - `ts-rs` 类型生成、`vitest` 组件测试、`insta` 快照、结构化文件日志：当前用显式 DTO + 手写 TS 类型 + 断言测试。
-- MSIX 在干净机器上的安装/升级/卸载验收。
+- NSIS 在干净机器上的安装/升级/卸载验收。
 

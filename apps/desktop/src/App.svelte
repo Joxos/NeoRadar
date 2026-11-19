@@ -20,6 +20,7 @@
   import { SettingsController } from './lib/state/settings.svelte';
   import { ThemeController } from './lib/state/theme.svelte';
   import { ToastController } from './lib/state/toast.svelte';
+  import { checkForUpdates } from './lib/updater';
   import type { AppInfoDto, SettingsDto } from './lib/types';
 
   const options = readPreviewOptions();
@@ -59,6 +60,7 @@
         roster.openMenu(firstAlly, 360, 190);
       }
     });
+    void checkForUpdates(log, toast);
 
     return () => {
       session.stop();

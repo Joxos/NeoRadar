@@ -51,7 +51,7 @@
 | 6 | 游戏资产解包 | 1.5h | `game_assets`、`game_data` |
 | 7 | Tauri shell | 1.5h | `commands`、`state`、`contracts` |
 | 8 | 前端 | 3h | `App`、`battleSession`、`components` |
-| 9 | 打包/图标/更新 | 1h | `AppxManifest`、`pack-msix.ps1` |
+| 9 | 打包/图标/更新 | 1h | `tauri.conf`、`build-release.ps1`、release workflow |
 | 10 | 横切质量门禁 | 1.5h | grep、测试、手工验收 |
 
 全量约 17–20 小时；快速 blocker pass 约 4–6 小时，见第 14 节。
@@ -64,23 +64,24 @@
 
 按顺序读：
 
-1. `README.md`：产品范围、构建、MSIX 章节、已知限制。
-2. `docs/ADR-0001-stack-and-packaging.md`：架构、数据流、错误模型、打包决策。
-3. `packaging/README.md`：包身份、证书、首次安装、App Installer、升级。
-4. `packaging/AppxManifest.xml`。
-5. `packaging/pack-msix.ps1`（193 行，逐行）。
-6. `packaging/NeoRadar.appinstaller`。
-7. `apps/desktop/src-tauri/tauri.conf.json`、`capabilities/default.json`。
+1. `README.md`：产品范围、构建、NSIS/更新章节、已知限制。
+2. `docs/ADR-0001-stack-and-packaging.md`：架构、数据流、错误模型，以及被 ADR-0002 取代的早期打包决策。
+   - 当前打包决策见 `docs/ADR-0002-nsis-github-releases.md`。
+3. `packaging/README.md`：NSIS、updater 密钥、GitHub Release、安装/升级。
+4. `apps/desktop/src-tauri/tauri.conf.json`。
+5. `packaging/build-release.ps1`、`packaging/make-latest-json.ps1`。
+6. `.github/workflows/release.yml`。
+7. `apps/desktop/src/lib/updater.ts`、`apps/desktop/src/App.svelte`。
 8. `apps/desktop/src-tauri/src/main.rs`（5 行）和 `lib.rs`（启动/插件/命令注册）。
 
 要回答：
 
-- 包身份、Publisher、Application Id、启动任务分别是什么？
-- 版本号从哪来？MSIX 版本与应用版本如何同步？
-- 证书、时间戳、首次安装信任、更新源分别是什么状态？
-- `runFullTrust` / `unvirtualizedResources` 的副作用是什么？
+- 安装器是 currentUser 还是 perMachine？安装目录和数据目录是否分离？
+- 版本号从哪来？tag、`tauri.conf.json`、`package.json` 如何同步？
+- updater 公钥/私钥、GitHub latest.json、`.sig` 分别是什么状态？
+- 更新检查在什么时候触发？用户拒绝/离线/签名错误会怎样？
 - 用户数据、日志、卸载行为是否和文档一致？
-- 当前产物是否真的可安装？`pack-msix.ps1 -SkipBuild` 能否复现？
+- 当前产物是否真的可安装？`build-release.ps1` 能否复现？
 
 > 这一层不通过，后面的代码质量意义不大。
 
@@ -189,7 +190,7 @@ main.rs
 1. `crates/application/src/lib.rs`：端口、`BattleIntake`、错误枚举、测试。
 2. `crates/infrastructure/src/arena.rs`：文件头、JSON 长度、16MB 上限、mtime、嵌套目录、`temp` 过滤。
 3. `crates/infrastructure/src/file_source.rs`：arena → Battle、船目录补全。
-4. `crates/infrastructure/src/paths.rs`：`%LOCALAPPDATA%\NeoRadar`。
+4. `crates/infrastructure/src/paths.rs`：`%LOCALAPPDATA%\com.joxos.neoradar`（与 NSIS 安装目录分离）。
 5. `crates/infrastructure/src/settings.rs`：默认值、校验、原子写、坏 JSON 备份。
 6. `crates/infrastructure/src/watchlist.rs`：按服务器/账号持久化、锁。
 7. `crates/infrastructure/src/server_resolver.rs`：`Selected realm:`、手动覆盖、失败。
@@ -357,20 +358,20 @@ cargo run -p neoradar-infrastructure --example dump_economy -- <path-to.wowsrepl
 
 顺序：
 
-1. `packaging/AppxManifest.xml`：Identity、Application、startupTask、capabilities、虚拟化。
-2. `packaging/pack-msix.ps1`：版本校验、资源校验、makeappx、签名、Publisher 校验、appinstaller。
-3. `packaging/NeoRadar.appinstaller`：URL、版本、OnLaunch、ShowPrompt、UpdateBlocksActivation。
-4. `apps/desktop/src-tauri/tauri.conf.json`、`icons/icon.ico`、`packaging/Assets/*.png`、`packaging/brand/`。
-5. `packaging/README.md`：证书、首次安装、升级、已知限制。
+1. `apps/desktop/src-tauri/tauri.conf.json`：NSIS、`installMode`、WebView2、updater 端点/公钥。
+2. `packaging/build-release.ps1`：版本、私钥、构建、产物定位。
+3. `packaging/make-latest-json.ps1`：GitHub Release 更新清单。
+4. `.github/workflows/release.yml`：tag 校验、构建、上传。
+5. `packaging/README.md`：密钥、安装、升级、已知限制。
 
 要回答：
 
-- `Identity Name` + `Publisher` 是否从本版开始冻结？版本是否严格递增？
-- 证书 Subject 与 Publisher 是否一致？时间戳是否存在？首次安装是否需要管理员？
-- 没有 `-UpdateBaseUrl` 时是否明确说明“只能手动更新”？
-- MSIX 资源尺寸/格式是否正确？图标是否仍是旧素材？
-- 安装/卸载/升级/多版本并排的行为是否经过实机验证？
-- `neoradar.exe` 的版本信息、图标、窗口标题、托盘是否一致？
+- `installMode` 与安装目录/数据目录是否避免冲突？
+- updater 公钥与私钥是否配对？私钥是否只存在本机/GitHub Secrets？
+- GitHub Release 是否上传了 `setup.exe`、`.sig`、`latest.json`？
+- 版本/tag 是否一致？更新端点和 release tag 是否匹配？
+- 首次安装/更新是否需要管理员？SmartScreen 行为如何？
+- 安装/卸载/升级/数据保留是否经过实机验证？
 
 ---
 
@@ -390,8 +391,7 @@ pnpm --dir apps/desktop tauri build --no-bundle
 发布前再跑一次：
 
 ```powershell
-pwsh -NoProfile -File .\packaging\pack-msix.ps1 -Version 0.1.0 `
-  -CertThumbprint "<thumbprint>" -SkipBuild
+pwsh -NoProfile -File .\packaging\build-release.ps1 -Repo <owner>/<repo>
 ```
 
 ### 12.2 静态扫描
@@ -426,7 +426,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 - `game_assets` 仅 2 个单测，真实 idx/pkg 解包靠 example/手工。
 - `replay_results` 仅 3 个单测 + 6 个 economy 测试；大量分支靠 30 局样本。
 - providers 没有真实网络集成测试；fixture 与线上响应可能漂移。
-- 没有 MSIX 安装/升级自动化；需要实机。
+- 没有 NSIS 安装/升级自动化；发布 workflow 负责构建，安装/更新仍需实机。
 
 ### 12.4 性能/隐私/安全
 
@@ -452,7 +452,8 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 | `crates/infrastructure/src/arena.rs` | 353 | 文件格式/半写入/目录扫描 |
 | `apps/desktop/src-tauri/src/orchestrator.rs` | 212 | 加载状态机、provider 选择、错误映射 |
 | `apps/desktop/src-tauri/src/watcher.rs` | 118 | 轮询/去重/结束检测 |
-| `packaging/pack-msix.ps1` | 193 | 发布阻断项 |
+| `packaging/build-release.ps1` + `make-latest-json.ps1` | 158 | 发布阻断项、updater 签名/清单 |
+| `.github/workflows/release.yml` | 106 | GitHub Release 自动发布 |
 | `apps/desktop/src/app.css` | 983 | 只在前端逻辑读完后看视觉/布局 |
 
 ---
@@ -465,12 +466,12 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 2. 阶段 1：主链（1h）。
 3. 阶段 5：`replay_results` + `economy` 的读入口、边界、测试（2h）。
 4. 阶段 7：`commands`/`state`/`orchestrator` 的并发与错误（1h）。
-5. 阶段 9：打包/证书/更新（0.5h）。
+5. 阶段 9：打包/updater/GitHub Release（0.5h）。
 6. 跑自动门禁 + 一次 `tauri dev` 手工主流程（1h）。
 
 **1 天**：加阶段 2（domain）+ 阶段 4（providers）+ 阶段 8 的 `battleSession`/`ipc`。
 
-**2 天全量**：按第 2–12 节顺序全部读完，补手工矩阵（无网络、损坏 replay、隐藏战绩、双服务器、历史回放、深/浅色、125%/150% DPI、MSIX 安装/升级/卸载）。
+**2 天全量**：按第 2–12 节顺序全部读完，补手工矩阵（无网络、损坏 replay、隐藏战绩、双服务器、历史回放、深/浅色、125%/150% DPI、NSIS 安装/更新/卸载）。
 
 ---
 
@@ -484,9 +485,9 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 6. 结算的每个硬编码下标是否有界？短数组会返回什么？
 7. 经济页的 ceil/负值/惩罚/补偿是否有真值或明确近似？
 8. 恶意/损坏的游戏文件或 replay 是否可能让应用卡死/占满内存？
-9. `%LOCALAPPDATA%\NeoRadar` 的写入是否原子？坏文件是否能恢复？
+9. `%LOCALAPPDATA%\com.joxos.neoradar` 的写入是否原子？坏文件是否能恢复？
 10. 日志/错误/toast 是否泄露账号 ID、代理、路径或玩家隐私？
-11. MSIX 的 Identity/Publisher/证书/时间戳/更新源是否冻结且可复现？
+11. NSIS 安装/更新、Tauri updater 公钥/私钥、GitHub Release `latest.json` 是否可复现？
 12. 前端 loading/error/empty/ended/historical 的每个状态是否都有明确 UI，且 timer/listener 正确清理？
 
 ---
@@ -494,6 +495,8 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 ## 16. 已知文档/代码漂移（阅读时确认）
 
 这些不是结论，而是**重点核对项**：
+
+- ADR-0001 的 MSIX 打包/更新决策已被 ADR-0002（NSIS + GitHub Releases）取代；阅读 ADR-0001 时不要把 MSIX 段落当成当前实现。
 
 - ADR 开头说用 `ts-rs` 生成 TS 类型，末尾又说 `ts-rs` 未接入；实际 `apps/desktop/src/lib/types.ts` 是手写。需要确认 `contracts.rs` ↔ `types.ts` 字段一致。ADR 还提到 `src/lib/contracts.ts`，实际文件名是 `types.ts`。
 - ADR 数据流写 `notify(FileSystemWatcher)` + 250ms debounce + 5s fallback poll；同一篇 ADR 末尾又写 1.5s 轮询 + 300ms 防抖。实际 `watcher.rs` 是 1.5s 轮询 + 300ms sleep。确认这是最新决策，更新 ADR 或代码注释。
@@ -513,4 +516,4 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 3. **测试缺口**：哪些路径没有自动化/手工覆盖。
 4. **文档修正**：ADR/README 与代码不一致处。
 
-最后用 `cargo test`、`pnpm check`、`tauri build`、`pack-msix -SkipBuild` 和一次真实对局复核。
+最后用 `cargo test`、`pnpm check`、`tauri build`、`build-release.ps1` 和一次真实对局复核。

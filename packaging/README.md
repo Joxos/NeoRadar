@@ -1,188 +1,131 @@
-# MSIX 打包与侧载
+# NSIS 打包与 GitHub Release 更新
 
-目标：把 Tauri 构建出的 `neoradar.exe` 包成可安装、可原地升级的 MSIX（侧载 + App Installer），不依赖 NSIS/MSI。
+目标：用 Tauri 原生 NSIS 生成按用户安装的 `NeoRadar_<version>_x64-setup.exe`，更新通过 GitHub Releases 的 `latest.json` 分发；不再生成或安装 MSIX。
 
-## 0. 包身份：升级的硬约束
-
-MSIX 的“同一个应用”由 **包族名（Package Family Name）** 决定，而包族名由 `Identity Name + Publisher` 共同决定。只要其中任意一个变了，新包就不是旧包的升级，而是另一个应用。
-
-当前身份固定为：
+## 1. 当前发布形态
 
 | 项 | 值 |
 | --- | --- |
-| `Identity Name` | `Joxos.NeoRadar` |
-| `Publisher` | `CN=NeoRadar Dev` |
-| `PublisherDisplayName` | `Joxos` |
-| `Application Id` | `NeoRadar` |
-| 包族名 | `Joxos.NeoRadar_<publisher hash>` |
+| 安装器 | Tauri NSIS，`installMode = currentUser` |
+| 安装目录 | `%LOCALAPPDATA%\NeoRadar` |
+| 用户数据 | `%LOCALAPPDATA%\com.joxos.neoradar` |
+| 日志 | `%LOCALAPPDATA%\com.joxos.neoradar\logs\NeoRadar.log` |
+| 更新源 | `https://github.com/<owner>/<repo>/releases/latest/download/latest.json` |
+| 更新校验 | Tauri updater 的 minisign 签名（`*.sig`），不是 Authenticode |
+| 管理员权限 | 安装、更新通常不需要；未做 Authenticode 签名时首次运行会有 SmartScreen 提示 |
 
-发布后**不要**再改 `Identity Name` 或 `Publisher`。改名、换证书 Subject、换签名主体，都会让老用户的“更新”变成并排安装。
+安装目录和用户数据分开，是因为 NSIS 卸载器会删除 `%LOCALAPPDATA%\NeoRadar`；不要把这个目录同时当数据目录。
 
-> 这是首个公开发布版本，不存在需要迁移的旧用户数据或旧包升级路径。从本版开始冻结上面的身份；后续版本只递增版本号。
+`tauri.conf.json` 里的 `bundle.active`、`targets: ["nsis"]` 已经配置好；`createUpdaterArtifacts` 在普通构建中为 `false`，由 `build-release.ps1` / GitHub Actions 在构建时覆盖为 `true`。`OWNER/REPO` 是占位符；正式构建由 `build-release.ps1 -Repo OWNER/REPO` 或 GitHub Actions 注入真实仓库。
 
-## 1. 生成并信任自签证书（一次性）
+## 2. 更新签名密钥（一次性）
 
-发布机只需生成一次；后续版本复用同一个证书（或 Subject 相同、受同一信任根签发的证书）。
+Tauri updater 用独立的 minisign 密钥对，和 Windows 代码签名证书不是一回事。
 
 ```powershell
-New-Item -ItemType Directory -Force .\packaging\certs | Out-Null
-$cert = New-SelfSignedCertificate `
-  -Type Custom `
-  -Subject "CN=NeoRadar Dev" `
-  -KeyUsage DigitalSignature `
-  -KeyExportPolicy Exportable `
-  -FriendlyName "NeoRadar Dev" `
-  -CertStoreLocation "Cert:\CurrentUser\My" `
-  -NotAfter (Get-Date).AddYears(5) `
-  -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
-
-Export-Certificate -Cert $cert -FilePath .\packaging\certs\NeoRadar-Dev.cer | Out-Null
-
-# 备份私钥（可选；换机器/换证书时用得到，PFX 不要入库）
-$password = Read-Host -AsSecureString "PFX password"
-Export-PfxCertificate -Cert $cert -FilePath .\packaging\certs\NeoRadar-Dev.pfx -Password $password
-
-$cert.Thumbprint
+pnpm --dir apps/desktop tauri signer generate `
+  -w "$env:USERPROFILE\.tauri\neoradar-updater.key"
 ```
 
-把 `.cer` 放到安装机的受信任根（管理员一次）：
+- 私钥：`%USERPROFILE%\.tauri\neoradar-updater.key`，**不要提交、不要泄露**。
+- 公钥：已经写入 `apps/desktop/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`；换密钥时必须同步更新。
+- 密码：本机生成时存在 `%USERPROFILE%\.tauri\neoradar-updater.password`；CI 用 GitHub Secrets 保存。
+- 丢失私钥或密码后，已经发布的客户端无法验证新更新，只能让用户重新安装新版本并更换公钥。
+
+GitHub Actions 需要两个 Secrets：
+
+- `TAURI_SIGNING_PRIVATE_KEY`：私钥文件内容。
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：私钥密码（如果密钥没有密码可以为空）。
+
+## 3. 本地构建
 
 ```powershell
-$thumbprint = "<上一步的 Thumbprint>"
-$cert = Get-Item "Cert:\CurrentUser\My\$thumbprint"
-$store = New-Object System.Security.Cryptography.X509Certificates.X509Store("Root", "LocalMachine")
-$store.Open("ReadWrite")
-$store.Add($cert)
-$store.Close()
-```
+# 需要先安装前端依赖
+pnpm --dir apps/desktop install
 
-> `AppxManifest.xml` 的 `Publisher` 必须与证书 Subject 完全一致，默认 `CN=NeoRadar Dev`。没有管理员权限时可试用 `Cert:\CurrentUser\Root`；本机实测该方式仍会让 `Add-AppxPackage` 报 `0x800B0109`（根证书不受信任），**MSIX 首次安装需要把证书放到 `LocalMachine\Root`（管理员）**，或改用受信任 CA 签发的证书。首次信任完成后，后续同 Subject、同 Identity 的更新不需要再次信任。
->
-> 自签证书换 Subject 等于换 Publisher，会打断原地升级。要换证书时，保持 Subject 不变并让安装机重新信任新证书；更稳妥的做法是改用受信任 CA 签发的代码签名证书。
-
-## 2. 构建并签名
-
-```powershell
-# 自动进入 VS Dev Shell、构建 exe、打包并签名
-.\packaging\pack-msix.ps1 -Version 0.1.0 `
-  -CertThumbprint "<证书指纹>" `
-  -UpdateBaseUrl "https://example.com/neoradar"
-
-# 或使用 PFX
-.\packaging\pack-msix.ps1 -Version 0.1.0 `
-  -PfxPath .\packaging\certs\devcert.pfx -PfxPassword "<password>" `
-  -UpdateBaseUrl "https://example.com/neoradar"
-
-# exe 已经构建好时，只重新打包
-.\packaging\pack-msix.ps1 -Version 0.1.0 `
-  -CertThumbprint "<证书指纹>" -SkipBuild -UpdateBaseUrl "https://example.com/neoradar"
+# 构建 NSIS + 更新签名 + latest.json
+pwsh -NoProfile -File .\packaging\build-release.ps1 -Repo <owner>/<repo>
 ```
 
 产物：
 
 ```text
-packaging/msix-output/NeoRadar_0.1.0.0_x64.msix
-packaging/msix-output/NeoRadar.appinstaller
+target/release/bundle/nsis/NeoRadar_0.1.0_x64-setup.exe
+target/release/bundle/nsis/NeoRadar_0.1.0_x64-setup.exe.sig
+target/release/bundle/nsis/latest.json
 ```
 
 脚本会：
 
-1. 校验版本格式、与 `tauri.conf.json` 的版本同步、五个 MSIX 图标资源存在；
-2. 调用 `pnpm tauri build --no-bundle`（`-SkipBuild` 时跳过）；
-3. 暂存 `target/release/neoradar.exe` + `Assets\*.png`；
-4. 用 `AppxManifest.xml` 模板替换 Identity / Publisher / Version；
-5. `makeappx pack`；
-6. `signtool sign`（SHA256；默认带 RFC3161 时间戳）；
-7. 校验签名证书 Subject 与 `Publisher` 一致；证书未受信任时给出警告；
-8. 提供 `-UpdateBaseUrl` 时生成 `.appinstaller`。
+1. 读取本机 updater 私钥和密码；
+2. 用 `--config` 覆盖 `plugins.updater.endpoints` 为真实 GitHub 仓库；
+3. 执行 `pnpm tauri build`；
+4. 读取 `tauri.conf.json` 版本；
+5. 生成 `latest.json`（`windows-x86_64` 的 signature / url）。
 
-### 版本与时间戳
+如果私钥或密码不对，Tauri 会在打包 NSIS 之后报 “A public key has been found, but no private key”，不会生成 `.sig`。
 
-- MSIX 版本必须是四段（`0.1.0` → `0.1.0.0`），且**严格大于**已安装版本。升级前先把 `apps/desktop/src-tauri/tauri.conf.json`、`Cargo.toml`、`package.json` 的版本同步到同一个三段版本，脚本会检查并警告不一致。
-- 签名默认带时间戳；没有时间戳的包在证书过期后不能再安装/更新。时间戳服务器不可达时可加 `-NoTimestamp` 先签名，但发布包应尽量带上时间戳。
-- `-SkipSign` 只用于本地检查包结构；Windows 拒绝安装未签名且含 exe 的 MSIX。
+## 4. GitHub Release 自动发布
 
-## 3. 安装
+`.github/workflows/release.yml` 在推送 `v*` tag 时运行：
 
-```powershell
-Add-AppxPackage .\packaging\msix-output\NeoRadar_0.1.0.0_x64.msix
-```
+1. 校验 tag `v0.1.0` 与 `tauri.conf.json` 的 `0.1.0` 一致；
+2. 用 Secrets 构建 NSIS + updater artifacts；
+3. 用 `packaging/make-latest-json.ps1` 生成 `latest.json`；
+4. 创建 GitHub Release，上传 setup exe、`.sig` 和 `latest.json`。
 
-或双击 `.msix`。安装后从开始菜单启动。卸载：
+发布前：
 
 ```powershell
-Get-AppxPackage -Name Joxos.NeoRadar | Remove-AppxPackage
+# 版本三处保持一致
+# apps/desktop/src-tauri/tauri.conf.json
+# apps/desktop/package.json
+# Cargo.toml [workspace.package]
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
-> 直接双击 `.msix` 不会绑定更新源；以后只能手动下载新包覆盖安装（同 Identity/Publisher、版本更高时仍是原地升级）。要自动更新，请用下一节的 `.appinstaller` 安装。
+GitHub Release 必须是**最新正式 release**（不是 draft/prerelease），`releases/latest/download/latest.json` 才会指向它。
 
-## 4. App Installer 自动更新（侧载）
+## 5. 安装、卸载与数据
 
-把 `NeoRadar_<version>_x64.msix` 与生成的 `NeoRadar.appinstaller` 上传到**同一个 HTTPS 静态目录**，然后访问 `.appinstaller` 的 URL 安装。更新目录和 URL 发布后应保持稳定。
-
-`NeoRadar.appinstaller` 当前配置：
-
-```xml
-<OnLaunch HoursBetweenUpdateChecks="0" ShowPrompt="true" UpdateBlocksActivation="false" />
-```
-
-实际体验：
-
-- 每次启动检查一次更新（`0` 小时）；发现新版本时弹提示。
-- 用户可以选择“稍后”，旧版本继续可用（`UpdateBlocksActivation="false"`）；下次启动会再检查。
-- 更新是**完整 MSIX 下载**（当前约 5 MB），没有增量包/差分下载；对这个小体量应用足够。
-- 更新包必须同 Identity / Publisher、版本更高、签名可验证；否则 App Installer 会报身份或版本不匹配，不会替换已安装版本。
-- 应用运行时更新可能要求关闭/重启应用；未保存的会话状态不会自动迁移。
-- 用户数据在 `%LOCALAPPDATA%\NeoRadar`，升级不会删除；卸载 MSIX 默认也不会主动删除该真实目录。
-- 更新源必须是 HTTPS；脚本会拒绝 `http://` 或本地路径。静态服务器把 `.appinstaller` 以 `application/appinstaller`（或 `application/xml`）、`.msix` 以 `application/msix`（或 `application/octet-stream`）返回，并保持 URL 稳定。
-
-### 发布检查清单
-
-1. 同步版本号（`tauri.conf.json` / `Cargo.toml` / `package.json`），MSIX 版本高于线上版本。
-2. `pwsh -NoProfile -File .\packaging\pack-msix.ps1 -Version <新版本> -CertThumbprint <指纹> -UpdateBaseUrl <稳定 HTTPS 目录>`。
-3. 检查签名 Subject 仍是 `CN=NeoRadar Dev`，且时间戳存在。
-4. 把新的 `.msix` 和 `.appinstaller` 上传到同一目录；不要改 `.appinstaller` 的 URL。
-5. 用**上一版**安装的机器启动一次，确认弹更新、更新后版本变化、`%LOCALAPPDATA%\NeoRadar` 数据仍在。
-6. 在干净机器上用新的 `.appinstaller` URL 做一次全新安装。
-
-## 5. 数据与虚拟化
-
-侧载版通过 manifest 关闭 AppData / 注册表写入虚拟化：
-
-```xml
-<desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
-<desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
-```
-
-这样 `%LOCALAPPDATA%\NeoRadar` 是真实目录。它依赖 `runFullTrust` + `unvirtualizedResources`（受限能力），**只适合侧载**。如果以后上架 Microsoft Store：
-
-- 删除 `unvirtualizedResources` 与两个 virtualization 元素；
-- 改用 `ApplicationData.Current.LocalFolder` 或包内 AppData 路径；
-- 由 Store 签名与更新，不再使用 `.appinstaller`；
-- 重新验证启动任务（`windows.startupTask`）。
-
-## 6. 当前签名包（2026-11-19）
-
-- 文件：`packaging/msix-output/NeoRadar_0.1.0.0_x64.msix`
-- 证书：`Cert:\CurrentUser\My`，Subject `CN=NeoRadar Dev`，EKU Code Signing，有效期至 2031-11-19；指纹 `D2D462B61B33B7FBB8D01182F860A19B91089222`（以本机 `Get-ChildItem Cert:\CurrentUser\My` 为准）。
-- 证书 Subject 与 `AppxManifest.xml` 的 `Publisher` 一致。
-- 公钥证书：`packaging/certs/NeoRadar-Dev.cer`（`certs/` 被 .gitignore 忽略，发布时单独分发）。
-- 签名带 DigiCert 时间戳。
-- 当前目录**没有** `NeoRadar.appinstaller`：本次打包未传真实的 `-UpdateBaseUrl`。需要自动更新时，按第 4 节用正式 HTTPS 目录重新生成。
-
-### 安装 / 卸载
+安装：
 
 ```powershell
-Add-AppxPackage .\packaging\msix-output\NeoRadar_0.1.0.0_x64.msix
-Get-AppxPackage -Name Joxos.NeoRadar | Remove-AppxPackage
+.\NeoRadar_0.1.0_x64-setup.exe
 ```
 
-也可以直接运行 `target\release\neoradar.exe`，不依赖 MSIX；两者都会使用 `%LOCALAPPDATA%\NeoRadar`。
+默认安装到 `%LOCALAPPDATA%\NeoRadar`，开始菜单创建快捷方式，不触发 UAC。卸载：
 
-## 7. 当前已知限制
+- Windows 设置 → 应用 → 已安装的应用 → NeoRadar；或
+- `%LOCALAPPDATA%\NeoRadar\uninstall.exe`。
 
-- 自签证书未受信任时，双击 MSIX 会报“证书链不受信任”；按第 1 步信任。
-- 未签名 MSIX 无法安装（Windows 会拒绝包含 exe 的未签名包），必须先签名（或让 Store 签）。
-- 启动任务 `NeoRadarStartup` 在 manifest 中默认关闭；当前代码也没有启用它。
-- 当前真实 replay / WG Public / Vortex 链路已接入；样例对局来自真实回放，可用 `cargo run -p neoradar --example generate_sample -- <path-to.wowsreplay>` 重新生成。
-- `makeappx` 的 manifest 校验很严格；改动 XML 后先跑 `pack-msix.ps1 -SkipBuild` 验证。
+卸载器会删除安装目录，但不会删除 `%LOCALAPPDATA%\com.joxos.neoradar` 里的 `settings.json` / `watchlist.json`；重装后可以继续使用。
+
+> 之前 MSIX 版本的数据目录是 `%LOCALAPPDATA%\NeoRadar`；NSIS 版本改到 `%LOCALAPPDATA%\com.joxos.neoradar`，避免和安装目录冲突。首版尚未发布，没有需要自动迁移的公开用户数据。如果你本机有旧测试数据，手动复制即可：
+>
+> ```powershell
+> New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\com.joxos.neoradar"
+> Copy-Item "$env:LOCALAPPDATA\NeoRadar\settings.json","$env:LOCALAPPDATA\NeoRadar\watchlist.json" `
+>   "$env:LOCALAPPDATA\com.joxos.neoradar\"
+> ```
+
+## 6. 更新体验
+
+应用启动时 `apps/desktop/src/lib/updater.ts` 调用 `check()`：
+
+- 没有更新：静默返回；
+- 有更新：原生确认对话框显示新版本，用户选择“更新”后下载并安装；
+- 安装完成后 Windows NSIS 更新器会退出并重启应用；
+- 离线、GitHub 限流、签名校验失败：只写 RUN LOG，不阻塞应用启动。
+
+更新源是 GitHub Releases 的 `latest.json`；客户端配置的端点来自 `plugins.updater.endpoints`。本地 `pnpm tauri build` 使用仓库里的占位符；发布构建必须用 `build-release.ps1 -Repo` 或 GitHub Actions 覆盖。
+
+## 7. 已知限制
+
+- 没有 Authenticode 签名时，首次运行 `setup.exe` 可能有 SmartScreen 提示；这是 NSIS 与 MSIX 的主要体验差异。若需要消除，购买代码签名证书并在 Tauri `bundle.windows` 里配置。
+- 更新签名私钥丢失 = 无法继续给老用户发更新；务必离线备份。
+- GitHub Releases 对匿名下载有限流；更新失败会安静跳过，用户仍可手动下载新 setup。
+- WebView2 采用 `downloadBootstrapper`：安装/首次启动需要联网；Win11 通常已内置。
+- 当前只支持 `currentUser`；不支持 per-machine、GPO 或 Microsoft Store。
+- GitHub Actions 需要仓库 Secrets；没有配置时构建会在 updater 签名步骤失败。
