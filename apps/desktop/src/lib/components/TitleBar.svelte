@@ -65,10 +65,9 @@
       aria-hidden="true"
     >
       <circle cx="12" cy="12" r="10.2" stroke="currentColor" stroke-width="1" opacity=".28" />
-      <path
-        d="M7.7 5.6h1.6v12.8H7.7zM14.7 5.6h1.6v12.8h-1.6zM8.6 5.6h1.6l5.2 12.8h-1.6z"
-        fill="currentColor"
-      />
+      <path d="M12 12 L20.8 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="19.2" cy="9.9" r="1.15" fill="currentColor" />
+      <path d="M12 16 L14.5 12 L12 8 L9.5 12 Z" fill="currentColor" />
     </svg>
     {#if appName}<span class="brand-name">{appName}</span>{/if}
     {#if appVersion}<span class="brand-ver">{appVersion}</span>{/if}

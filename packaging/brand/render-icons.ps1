@@ -73,22 +73,51 @@ $python = Resolve-Python
 
 $icoScript = Join-Path $tmp 'make_ico.py'
 @'
+import io
+import struct
 import sys
 from PIL import Image
 
-src, dst = sys.argv[1], sys.argv[2]
-image = Image.open(src).convert('RGBA')
-sizes = [(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (128, 128), (256, 256)]
-image.resize((256, 256), Image.LANCZOS).save(dst, format='ICO', sizes=sizes)
+full_src, small_src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+sizes = [
+    (16, 'small'), (20, 'small'), (24, 'small'), (32, 'small'),
+    (40, 'small'), (48, 'small'), (64, 'small'), (128, 'full'), (256, 'full'),
+]
+frames = []
+for size, variant in sizes:
+    image = Image.open(full_src if variant == 'full' else small_src).convert('RGBA')
+    image = image.resize((size, size), Image.LANCZOS)
+    buffer = io.BytesIO()
+    image.save(buffer, format='PNG')
+    frames.append((size, buffer.getvalue()))
+
+output = bytearray()
+output += struct.pack('<HHH', 0, 1, len(frames))
+offset = 6 + 16 * len(frames)
+entries = bytearray()
+for size, payload in frames:
+    entries += struct.pack(
+        '<BBBBHHII',
+        0 if size == 256 else size,
+        0 if size == 256 else size,
+        0, 0, 1, 32, len(payload), offset,
+    )
+    offset += len(payload)
+output += entries
+for _, payload in frames:
+    output += payload
+with open(dst, 'wb') as handle:
+    handle.write(output)
 '@ | Set-Content -Path $icoScript -Encoding UTF8
 
 try {
-    # NSIS uses the multi-size app icon; the small mark stays readable down to 16 px.
-    $smallRender = Join-Path $tmp 'mark-small.png'
-    Render-Svg -SvgPath (Join-Path $brandDir 'neoradar-mark-small.svg') -Width 1024 -Height 1024 -OutputPath $smallRender
+    $fullRender = Join-Path $tmp 'sonar-full.png'
+    $smallRender = Join-Path $tmp 'sonar-small.png'
+    Render-Svg -SvgPath (Join-Path $brandDir 'neoradar-sonar.svg') -Width 1024 -Height 1024 -OutputPath $fullRender
+    Render-Svg -SvgPath (Join-Path $brandDir 'neoradar-sonar-small.svg') -Width 1024 -Height 1024 -OutputPath $smallRender
 
     $icoPath = Join-Path $iconsDir 'icon.ico'
-    & $python $icoScript $smallRender $icoPath
+    & $python $icoScript $fullRender $smallRender $icoPath
     if ($LASTEXITCODE -ne 0) { throw "Failed to write $icoPath" }
 
     "icon   icon.ico  $((Get-Item $icoPath).Length) bytes"
