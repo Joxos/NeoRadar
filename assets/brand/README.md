@@ -37,7 +37,7 @@ There are no MSIX tile PNGs in the repository.
 From the repository root (requires Microsoft Edge and Python + Pillow):
 
 ```powershell
-pwsh -NoProfile -File .\packaging\brand\render-icons.ps1
+pwsh -NoProfile -File .\assets\brand\render-icons.ps1
 ```
 
 The script renders the two SVG variants at 1024 px, resizes them with

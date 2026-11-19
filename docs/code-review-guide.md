@@ -30,7 +30,7 @@
 
 ### 最短入口（先打开这 5 个）
 
-1. `packaging/README.md` — 发布约束和升级边界。
+1. `docs/releasing.md` — 发布约束和升级边界。
 2. `apps/desktop/src-tauri/src/lib.rs` — 应用启动、命令注册、watcher 启动。
 3. `apps/desktop/src-tauri/src/watcher.rs` — 对局发现、结束检测。
 4. `apps/desktop/src-tauri/src/orchestrator.rs` — 从文件到 DTO 的主加载流程。
@@ -42,7 +42,7 @@
 
 | 阶段 | 内容 | 预计 | 主要入口 |
 | --- | --- | --- | --- |
-| 0 | 发布面 | 0.5h | `README`、ADR、`packaging/` |
+| 0 | 发布面 | 0.5h | `README`、ADR、`scripts/release/`、`assets/brand/` |
 | 1 | 实时对局主链 | 1.5h | `watcher` → `orchestrator` → `BattleIntake` |
 | 2 | domain | 1.5h | `crates/domain/src/` |
 | 3 | application + 输入适配 | 2h | `arena`、`file_source`、`settings` |
@@ -67,9 +67,9 @@
 1. `README.md`：产品范围、构建、NSIS/更新章节、已知限制。
 2. `docs/ADR-0001-stack-and-packaging.md`：架构、数据流、错误模型，以及被 ADR-0002 取代的早期打包决策。
    - 当前打包决策见 `docs/ADR-0002-nsis-github-releases.md`。
-3. `packaging/README.md`：NSIS、updater 密钥、GitHub Release、安装/升级。
+3. `docs/releasing.md`：NSIS、updater 密钥、GitHub Release、安装/升级。
 4. `apps/desktop/src-tauri/tauri.conf.json`。
-5. `packaging/build-release.ps1`、`packaging/make-latest-json.ps1`。
+5. `scripts/release/build-release.ps1`、`scripts/release/make-latest-json.ps1`。
 6. `.github/workflows/release.yml`。
 7. `apps/desktop/src/lib/updater.ts`、`apps/desktop/src/App.svelte`。
 8. `apps/desktop/src-tauri/src/main.rs`（5 行）和 `lib.rs`（启动/插件/命令注册）。
@@ -359,10 +359,10 @@ cargo run -p neoradar-infrastructure --example dump_economy -- <path-to.wowsrepl
 顺序：
 
 1. `apps/desktop/src-tauri/tauri.conf.json`：NSIS、`installMode`、WebView2、updater 端点/公钥。
-2. `packaging/build-release.ps1`：版本、私钥、构建、产物定位。
-3. `packaging/make-latest-json.ps1`：GitHub Release 更新清单。
+2. `scripts/release/build-release.ps1`：版本、私钥、构建、产物定位。
+3. `scripts/release/make-latest-json.ps1`：GitHub Release 更新清单。
 4. `.github/workflows/release.yml`：tag 校验、构建、上传。
-5. `packaging/README.md`：密钥、安装、升级、已知限制。
+5. `docs/releasing.md`：密钥、安装、升级、已知限制。
 
 要回答：
 
@@ -391,7 +391,7 @@ pnpm --dir apps/desktop tauri build --no-bundle
 发布前再跑一次：
 
 ```powershell
-pwsh -NoProfile -File .\packaging\build-release.ps1 -Repo <owner>/<repo>
+pwsh -NoProfile -File .\scripts\release\build-release.ps1 -Repo <owner>/<repo>
 ```
 
 ### 12.2 静态扫描
@@ -452,7 +452,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 | `crates/infrastructure/src/arena.rs` | 353 | 文件格式/半写入/目录扫描 |
 | `apps/desktop/src-tauri/src/orchestrator.rs` | 212 | 加载状态机、provider 选择、错误映射 |
 | `apps/desktop/src-tauri/src/watcher.rs` | 118 | 轮询/去重/结束检测 |
-| `packaging/build-release.ps1` + `make-latest-json.ps1` | 158 | 发布阻断项、updater 签名/清单 |
+| `scripts/release/build-release.ps1` + `make-latest-json.ps1` | 158 | 发布阻断项、updater 签名/清单 |
 | `.github/workflows/release.yml` | 106 | GitHub Release 自动发布 |
 | `apps/desktop/src/app.css` | 983 | 只在前端逻辑读完后看视觉/布局 |
 

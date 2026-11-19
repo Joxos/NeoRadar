@@ -56,7 +56,7 @@ ADR-0001 选择 MSIX 侧载 + App Installer，理由包括包身份、干净卸�
 
 - `apps/desktop/src-tauri/tauri.conf.json`：NSIS + updater 配置。
 - `apps/desktop/src/lib/updater.ts`：启动时更新检查。
-- `packaging/build-release.ps1`：本地 NSIS 发布构建。
-- `packaging/make-latest-json.ps1`：生成 GitHub Release 更新清单。
+- `scripts/release/build-release.ps1`：本地 NSIS 发布构建。
+- `scripts/release/make-latest-json.ps1`：生成 GitHub Release 更新清单。
 - `.github/workflows/release.yml`：tag 触发的自动发布。
-- `packaging/README.md`：完整发布步骤和密钥管理。
+- `docs/releasing.md`：完整发布步骤和密钥管理。

@@ -47,7 +47,8 @@ NeoRadar/
     package.json
   docs/                      # ADR、设计方向
   design/                    # 设计稿与走查截图
-  packaging/                 # NSIS 发布脚本、更新清单、品牌图标源
+  scripts/release/            # NSIS 发布脚本、更新清单、版本读取
+  assets/brand/               # 品牌图标源与 ICO 生成脚本
 ```
 
 依赖方向固定为：
@@ -116,7 +117,7 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 
 原方案是 MSIX 侧载 + App Installer。2026-11-19 决定改为 **Tauri 原生 NSIS（currentUser）+ GitHub Releases 更新**，原因是自签 MSIX 首次安装需要管理员信任证书、当前没有托管 `.appinstaller`、且包身份/Publisher 发布后不能改。
 
-当前实现、密钥和发布步骤见 [ADR-0002](ADR-0002-nsis-github-releases.md) 和 [packaging/README.md](../packaging/README.md)。本 ADR 不再维护 MSIX 的 makeappx/signtool/appinstaller 细节。
+当前实现、密钥和发布步骤见 [ADR-0002](ADR-0002-nsis-github-releases.md) 和 [docs/releasing.md](releasing.md)。本 ADR 不再维护 MSIX 的 makeappx/signtool/appinstaller 细节。
 
 ### 8. 用户数据
 

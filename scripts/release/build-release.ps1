@@ -10,7 +10,7 @@ if ($Repo -notmatch '^[^/]+/[^/]+$') {
     throw "Repo must be OWNER/REPO, got '$Repo'."
 }
 
-$root = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $appDir = Join-Path $root 'apps\desktop'
 $keyDir = Join-Path $env:USERPROFILE '.tauri'
 

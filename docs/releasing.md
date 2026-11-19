@@ -44,7 +44,7 @@ GitHub Actions 需要两个 Secrets：
 pnpm --dir apps/desktop install
 
 # 构建 NSIS + 更新签名 + latest.json
-pwsh -NoProfile -File .\packaging\build-release.ps1 -Repo <owner>/<repo>
+pwsh -NoProfile -File .\scripts\release\build-release.ps1 -Repo <owner>/<repo>
 ```
 
 产物：
@@ -71,7 +71,7 @@ target/release/bundle/nsis/latest.json
 
 1. 校验 tag `v0.1.0` 与 `Cargo.toml` 的 `workspace.package.version` 一致；
 2. 用 Secrets 构建 NSIS + updater artifacts；
-3. 用 `packaging/make-latest-json.ps1` 生成 `latest.json`；
+3. 用 `scripts/release/make-latest-json.ps1` 生成 `latest.json`；
 4. 创建 GitHub Release，上传 setup exe、`.sig` 和 `latest.json`。
 
 发布前：

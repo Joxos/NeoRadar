@@ -35,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = $env:GITHUB_REF_NAME -replace '^v', ''
-          $version = & .\packaging\get-version.ps1
+          $version = & .\scripts\release\get-version.ps1
           if ($tag -ne $version) {
             throw "Tag '$env:GITHUB_REF_NAME' does not match Cargo.toml workspace version '$version'."
           }
@@ -87,12 +87,12 @@ jobs:
             throw "No updater signature found in $bundle"
           }
 
-          $version = & .\packaging\get-version.ps1
+          $version = & .\scripts\release\get-version.ps1
           $releaseDir = Join-Path $env:GITHUB_WORKSPACE 'release'
           New-Item -ItemType Directory -Force $releaseDir | Out-Null
           Copy-Item $installer.FullName (Join-Path $releaseDir $installer.Name) -Force
           Copy-Item $signature (Join-Path $releaseDir (Split-Path $signature -Leaf)) -Force
-          & .\packaging\make-latest-json.ps1 `
+          & .\scripts\release\make-latest-json.ps1 `
             -Repo $env:GITHUB_REPOSITORY `
             -Version $version `
             -InstallerPath $installer.FullName `

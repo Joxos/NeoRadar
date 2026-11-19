@@ -1,7 +1,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $cargoToml = Join-Path $root 'Cargo.toml'
 if (-not (Test-Path $cargoToml)) {
     throw "Cargo.toml not found: $cargoToml"

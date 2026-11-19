@@ -42,12 +42,12 @@ target\release\neoradar.exe
 安装包由 Tauri 原生 NSIS 生成，更新源是 GitHub Releases：
 
 ```powershell
-# 先生成一次 updater 密钥（只需一次；详见 packaging/README.md）
+# 先生成一次 updater 密钥（只需一次；详见 docs/releasing.md）
 pnpm --dir apps/desktop tauri signer generate `
   -w "$env:USERPROFILE\.tauri\neoradar-updater.key"
 
 # 构建 NSIS + .sig + latest.json
-pwsh -NoProfile -File .\packaging\build-release.ps1 -Repo <owner>/<repo>
+pwsh -NoProfile -File .\scripts\release\build-release.ps1 -Repo <owner>/<repo>
 ```
 
 产物：
@@ -58,7 +58,7 @@ target/release/bundle/nsis/NeoRadar_0.1.0_x64-setup.exe.sig
 target/release/bundle/nsis/latest.json
 ```
 
-将这三个文件上传到 GitHub Release（tag `v0.1.0`）。`.github/workflows/release.yml` 会在推送 `v*` tag 时自动完成构建和发布；完整步骤见 [packaging/README.md](packaging/README.md)。
+将这三个文件上传到 GitHub Release（tag `v0.1.0`）。`.github/workflows/release.yml` 会在推送 `v*` tag 时自动完成构建和发布；完整步骤见 [docs/releasing.md](docs/releasing.md)。
 
 `<owner>/<repo>` 要换成实际 GitHub 仓库；GitHub Actions 使用 `github.repository` 自动注入。普通 `pnpm tauri build` 只生成 NSIS 安装器，不生成 updater 签名/`latest.json`；发布必须用 `build-release.ps1` 或 release workflow。
 
@@ -127,7 +127,8 @@ crates/
 apps/desktop/
   src/               Svelte 5 Quiet Bridge UI
   src-tauri/         Tauri shell、命令/事件、watcher、托盘、NSIS/updater 资源
-packaging/           NSIS 发布脚本、GitHub Release 更新清单、品牌图标源
+scripts/release/     NSIS 发布脚本、GitHub Release 更新清单、版本读取
+assets/brand/        图标源文件与 ICO 生成脚本
 docs/                ADR、设计规范与回放结构文档
 ```
 
@@ -156,8 +157,8 @@ docs/                ADR、设计规范与回放结构文档
 - [回放（demo）结构全解](docs/replay-demo-structure.md)
 - [结算四页与“银币与经验”公式](docs/settlement-economy-formulas.md)
 - [基础银币/经验的可拟合模型（30 局研究）](docs/base-earnings-fit.md)
-- [NSIS 打包与 GitHub Release 更新](packaging/README.md)
-- [品牌图标源文件与再生成脚本](packaging/brand/README.md)
+- [NSIS 打包与 GitHub Release 更新](docs/releasing.md)
+- [品牌图标源文件与再生成脚本](assets/brand/README.md)
 - [发布前代码审查阅读指南](docs/code-review-guide.md)
 
 ## License
