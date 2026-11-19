@@ -5,24 +5,25 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
+use tokio::task::JoinSet;
 
 use neoradar_application::{AppError, ProgressSink, StatsProvider};
 use neoradar_domain::{
-    Battle, MarkOfExcellence, MoeMark, Participant, PlayerStats, Server, StatValue, WeightingConfig,
+    Battle, MarkOfExcellence, MoeMark, Participant, PlayerStats, Server, StatValue,
 };
 
 use crate::common::{
-    ProviderError, SplitData, average, group_participants, known, parse_value, segment_url,
-    weighted_value, winrate,
+    FETCH_CONCURRENCY, ProviderError, average, group_participants, known, parse_value, segment_url,
+    winrate,
 };
 use crate::http::HttpTransport;
 
 #[derive(Clone, Debug)]
 pub struct VortexOptions {
     pub secondary_server: Option<Server>,
-    pub weighting: WeightingConfig,
 }
 
+#[derive(Clone)]
 pub struct VortexProvider {
     transport: Arc<dyn HttpTransport>,
     options: VortexOptions,
@@ -82,9 +83,32 @@ impl VortexProvider {
         }
 
         let base = format!("https://vortex.{}", server.api_host());
-        for index in indices {
-            self.fetch_participant(&mut participants[*index], &base)
-                .await?;
+        let mut pending = indices.iter().copied();
+        let mut in_flight = JoinSet::new();
+        loop {
+            while in_flight.len() < FETCH_CONCURRENCY {
+                let Some(index) = pending.next() else {
+                    break;
+                };
+                let provider = self.clone();
+                let mut participant = participants[index].clone();
+                let base = base.clone();
+                in_flight.spawn(async move {
+                    let result = provider.fetch_participant(&mut participant, &base).await;
+                    (index, result, participant)
+                });
+            }
+            let Some(joined) = in_flight.join_next().await else {
+                break;
+            };
+            let (index, result, participant) = joined.map_err(|error| {
+                ProviderError::Api(format!("vortex stats worker failed: {error}"))
+            })?;
+            if let Err(error) = result {
+                in_flight.abort_all();
+                return Err(error);
+            }
+            participants[index] = participant;
             *done += 1;
             self.report(*done, total);
         }
@@ -136,18 +160,13 @@ impl VortexProvider {
             return Ok(());
         }
 
-        let Some(split) = account
-            .statistics
-            .as_ref()
-            .and_then(|statistics| apply_account_stats(participant, statistics))
-        else {
+        let Some(statistics) = account.statistics.as_ref() else {
             return Ok(());
         };
-        if let Some(sign) = account
-            .statistics
-            .as_ref()
-            .and_then(|statistics| statistics.mastery_sign.clone())
-        {
+        if !apply_account_stats(participant, statistics) {
+            return Ok(());
+        }
+        if let Some(sign) = statistics.mastery_sign.clone() {
             participant.mastery_sign = Some(sign);
         }
 
@@ -192,8 +211,6 @@ impl VortexProvider {
         apply_ship_stats(
             participant,
             ship_entry.as_ref().and_then(|entry| entry.pvp.as_ref()),
-            split,
-            &self.options.weighting,
         );
         Ok(())
     }
@@ -220,10 +237,7 @@ impl VortexProvider {
     }
 }
 
-fn apply_account_stats(
-    participant: &mut Participant,
-    statistics: &Statistics,
-) -> Option<SplitData> {
+fn apply_account_stats(participant: &mut Participant, statistics: &Statistics) -> bool {
     let pvp = statistics.pvp.as_ref();
 
     participant.stats.account.battles = known(pvp.and_then(|stats| stats.battles_count));
@@ -261,35 +275,10 @@ fn apply_account_stats(
             .and_then(|stats| stats.battles_count),
     );
 
-    Some(SplitData {
-        solo_wr: participant.stats.solo_winrate.known().unwrap_or(0.0),
-        solo_battles: statistics
-            .pvp_solo
-            .as_ref()
-            .and_then(|stats| stats.battles_count)
-            .unwrap_or(0.0),
-        div2_wr: participant.stats.div2_winrate.known().unwrap_or(0.0),
-        div2_battles: statistics
-            .pvp_div2
-            .as_ref()
-            .and_then(|stats| stats.battles_count)
-            .unwrap_or(0.0),
-        div3_wr: participant.stats.div3_winrate.known().unwrap_or(0.0),
-        div3_battles: statistics
-            .pvp_div3
-            .as_ref()
-            .and_then(|stats| stats.battles_count)
-            .unwrap_or(0.0),
-        account_winrate: participant.stats.account.winrate.known(),
-    })
+    true
 }
 
-fn apply_ship_stats(
-    participant: &mut Participant,
-    entry: Option<&Stats>,
-    split: SplitData,
-    config: &WeightingConfig,
-) {
+fn apply_ship_stats(participant: &mut Participant, entry: Option<&Stats>) {
     let battles = entry.and_then(|stats| stats.battles_count).unwrap_or(0.0);
     let wins = entry.and_then(|stats| stats.wins).unwrap_or(0.0);
     let winrate_value = if battles > 0.0 { wins / battles } else { 0.0 };
@@ -299,7 +288,6 @@ fn apply_ship_stats(
     participant.stats.ship.winrate = StatValue::Known(winrate_value);
     participant.stats.ship.avg_dmg =
         StatValue::Known(if battles > 0.0 { damage / battles } else { 0.0 });
-    participant.stats.weighted_winrate = weighted_value(config, split, winrate_value, battles);
 }
 
 fn envelope<T: DeserializeOwned>(value: Value) -> Result<Option<T>, ProviderError> {

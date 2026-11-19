@@ -5,6 +5,7 @@ use std::time::{Duration, SystemTime};
 use neoradar_infrastructure::{latest_arena_file, latest_completed_replay};
 use tauri::{AppHandle, Emitter};
 
+use crate::contracts::BattlePhase;
 use crate::orchestrator;
 use crate::state::AppState;
 
@@ -55,6 +56,15 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
             last_completed_replay = None;
         }
 
+        if !state.auto_refresh() {
+            // Keep the baselines current while paused, so re-enabling the
+            // switch does not immediately announce old files.
+            last_completed_replay =
+                latest_completed_replay(&replay_directory).map(|(_, modified)| modified);
+            last_modified = latest_arena_file(&replay_directory).map(|(_, modified)| modified);
+            continue;
+        }
+
         // A completed replay is written when the battle ends. Announce it once,
         // but only when a battle is actually loaded; the first scan just seeds
         // the baseline so old replays are not announced at startup.
@@ -103,6 +113,6 @@ pub async fn run(app: AppHandle, state: Arc<AppState>) {
         tokio::time::sleep(Duration::from_millis(300)).await;
         last_modified = Some(modified);
         log::info!(target: "watch", "new arena file: {}", file.display());
-        let _ = orchestrator::load_path(&app, &state, file).await;
+        let _ = orchestrator::load_path(&app, &state, file, BattlePhase::Ready, true).await;
     }
 }

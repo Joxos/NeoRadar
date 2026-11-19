@@ -66,7 +66,7 @@ export function winrateTextColor(background: string): string {
   return luminance > 0.52 ? '#101418' : '#F7F9FB';
 }
 
-export type TagKind = 'none' | 'ape' | 'unicum' | 'hidden';
+export type TagKind = 'none' | 'low' | 'unicum' | 'hidden';
 
 export interface PlayerTag {
   kind: TagKind;
@@ -78,9 +78,9 @@ export interface PlayerTag {
 
 const TAG_KINDS: Record<TagKind, { icon: string; label: string }> = {
   none: { icon: '', label: '未分类' },
-  ape: { icon: '🐵', label: '下等马' },
-  unicum: { icon: '🏅', label: '上等马' },
-  hidden: { icon: '🚫', label: '隐藏战绩' }
+  low: { icon: '▼', label: '偏低' },
+  unicum: { icon: '▲', label: '优秀' },
+  hidden: { icon: '⊘', label: '隐藏战绩' }
 };
 
 const HIDDEN_TAG_BACKGROUND = '#6F7D8E';
@@ -93,7 +93,7 @@ export function tagOf(player: PlayerDto): PlayerTag {
   if (player.hidden) {
     kind = 'hidden';
   } else if (winrate != null && winrate * 100 <= 47) {
-    kind = 'ape';
+    kind = 'low';
   } else if (winrate != null && winrate * 100 > 58 && battles >= 500) {
     kind = 'unicum';
   }

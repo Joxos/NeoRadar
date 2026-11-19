@@ -153,21 +153,6 @@ button { font-family: inherit; }
   align-items: center;
   gap: 3px;
 }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 9px;
-  margin-right: 5px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface-2);
-  color: var(--text-2);
-  font: 11px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-}
-.chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
 .icon-btn {
   width: 32px;
   height: 32px;
@@ -220,8 +205,12 @@ button { font-family: inherit; }
   /* Roughly row height minus the seam: 8.3333vh ≈ one of 12 roster rows. */
   --tag-size: clamp(52px, calc(8.3333vh - 16px), 78px);
   --ship-icon-w: 30px;
+  /* The analysis column keeps a fluid preferred width between adaptive bounds. */
+  --analysis-min: clamp(320px, 24vw, 380px);
+  --analysis-max: clamp(400px, 28vw, 470px);
+  --analysis-width: clamp(var(--analysis-min), 27vw, var(--analysis-max));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(360px, 27vw, 430px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--analysis-width) minmax(0, 1fr);
   gap: 10px;
   min-height: 0;
   padding: 10px;
@@ -321,7 +310,7 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .who .line1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .clan { flex: 0 0 auto; color: var(--text-2); font: 600 11px/1 var(--font-mono); }
-.pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f-player); font-weight: 600; color: var(--text); line-height: 1.18; }
+.pname { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f-player); font-weight: 600; color: var(--text); line-height: 1.18; }
 .who .line2 { display: flex; align-items: baseline; gap: 4px; min-width: 0; font-size: var(--f-small); color: var(--text-2); }
 .who .line2 .tier {
   min-width: 13px;
@@ -381,7 +370,8 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .team.enemy .row { flex-direction: row-reverse; padding-left: var(--row-pad); padding-right: 0; }
 .team.enemy .row .stripe { margin-right: 0; margin-left: 8px; }
 .team.enemy .ship-type-icon { transform: rotate(-90deg); }
-.team.enemy .who { align-items: flex-end; text-align: right; }
+/* Keep the name line constrained so the right column can ellipsize too. */
+.team.enemy .who { align-items: stretch; text-align: right; }
 .team.enemy .who .line1, .team.enemy .who .line2 { justify-content: flex-end; }
 .team.enemy .stat-col, .team.enemy .stat-head { align-items: flex-start; text-align: left; }
 .team.enemy .team-top { flex-direction: row-reverse; }
@@ -744,7 +734,11 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 }
 
 @media (max-width: 1280px) {
-  .workspace { grid-template-columns: minmax(0, 1fr) 360px minmax(0, 1fr); }
+  .workspace {
+    --analysis-min: 340px;
+    --analysis-max: 400px;
+    --analysis-width: clamp(var(--analysis-min), 27vw, var(--analysis-max));
+  }
   .team-agg { gap: 12px; }
 }
 @media (max-width: 1080px) {

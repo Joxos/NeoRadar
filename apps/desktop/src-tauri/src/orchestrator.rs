@@ -12,18 +12,18 @@ use neoradar_providers::{
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
-use crate::contracts::BattlefieldDto;
+use crate::contracts::{BattlePhase, BattleProgressStage, BattlefieldDto};
 use crate::state::AppState;
 
 #[derive(Clone, Serialize)]
 struct BattleStateEvent {
-    phase: String,
+    phase: BattlePhase,
     message: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
 struct BattleProgressEvent {
-    stage: String,
+    stage: BattleProgressStage,
     done: usize,
     total: usize,
     message: String,
@@ -41,20 +41,26 @@ pub async fn load_latest(
     let Some((file, _)) = latest_arena_file(&replay_dir) else {
         return Ok(None);
     };
-    load_path(app, state, file).await.map(Some)
+    load_path(app, state, file, BattlePhase::Ready, false)
+        .await
+        .map(Some)
 }
 
+/// Loads one battle file. `notify` is true only for watcher-driven auto loads;
+/// manual commands return the DTO directly and must not also emit it.
 pub async fn load_path(
     app: &AppHandle,
     state: &Arc<AppState>,
     path: PathBuf,
+    phase: BattlePhase,
+    notify: bool,
 ) -> Result<BattlefieldDto, String> {
     if state.loading.swap(true, Ordering::SeqCst) {
         return Err("正在加载上一场对局，请稍候。".into());
     }
     log::info!(target: "load", "loading {}", path.display());
-    emit_state(app, "loading", None);
-    emit_progress(app, "source", 0, 0, "正在读取战斗文件");
+    emit_state(app, BattlePhase::Loading, None);
+    emit_progress(app, BattleProgressStage::Source, 0, 0, "正在读取战斗文件");
 
     let result = load_once(app, state, &path).await;
     state.loading.store(false, Ordering::SeqCst);
@@ -69,15 +75,17 @@ pub async fn load_path(
                 dto.map_name.as_deref().unwrap_or("unknown map"),
                 dto.data_source
             );
-            state.set_current(Some(dto.clone()));
-            let _ = app.emit("battle:ready", &dto);
-            emit_progress(app, "done", 0, 0, "战绩取回完成");
-            emit_state(app, "ready", None);
+            state.set_current(dto.clone(), phase);
+            if notify {
+                let _ = app.emit("battle:ready", &dto);
+            }
+            emit_progress(app, BattleProgressStage::Done, 0, 0, "战绩取回完成");
+            emit_state(app, phase, None);
             Ok(dto)
         }
         Err(message) => {
             log::error!(target: "load", "{message}");
-            emit_state(app, "error", Some(message.clone()));
+            emit_state(app, BattlePhase::Error, Some(message.clone()));
             Err(message)
         }
     }
@@ -104,16 +112,11 @@ async fn load_once(
     );
 
     let secondary_server = settings.secondary_server();
-    let weighting = settings.weighting();
     let wg_options = WgOptions {
         app_id: WG_PUBLIC_APP_ID.to_string(),
         secondary_server,
-        weighting,
     };
-    let vortex_options = VortexOptions {
-        secondary_server,
-        weighting,
-    };
+    let vortex_options = VortexOptions { secondary_server };
     let progress_app = app.clone();
     let progress: ProgressSink = Arc::new(move |done, total| {
         let message = if total > 0 {
@@ -121,7 +124,13 @@ async fn load_once(
         } else {
             "正在取回战绩".to_string()
         };
-        emit_progress(&progress_app, "stats", done, total, &message);
+        emit_progress(
+            &progress_app,
+            BattleProgressStage::Stats,
+            done,
+            total,
+            &message,
+        );
     });
 
     let api_type = settings.api_type.to_ascii_lowercase();
@@ -166,13 +175,10 @@ async fn load_once(
 
     let source = FileBattleSource::new(server, state.catalog.clone(), settings.ship_language());
     log::info!(target: "provider", "using {label} · server={}", server.code());
-    let intake = BattleIntake::new(source, provider, label)
-        .with_template(settings.output_template.clone())
-        .with_watchlist(state.watchlist.clone())
-        .with_chunking(settings.output_chunk);
+    let intake = BattleIntake::new(source, provider).with_watchlist(state.watchlist.clone());
 
-    let loaded = intake.load(path).await.map_err(map_app_error)?;
-    Ok(BattlefieldDto::from_loaded(&loaded, label))
+    let battlefield = intake.load(path).await.map_err(map_app_error)?;
+    Ok(BattlefieldDto::from_battlefield(&battlefield, label))
 }
 
 fn map_app_error(error: AppError) -> String {
@@ -183,21 +189,21 @@ fn map_app_error(error: AppError) -> String {
     }
 }
 
-fn emit_state(app: &AppHandle, phase: &str, message: Option<String>) {
-    let _ = app.emit(
-        "battle:state",
-        BattleStateEvent {
-            phase: phase.to_string(),
-            message,
-        },
-    );
+fn emit_state(app: &AppHandle, phase: BattlePhase, message: Option<String>) {
+    let _ = app.emit("battle:state", BattleStateEvent { phase, message });
 }
 
-fn emit_progress(app: &AppHandle, stage: &str, done: usize, total: usize, message: &str) {
+fn emit_progress(
+    app: &AppHandle,
+    stage: BattleProgressStage,
+    done: usize,
+    total: usize,
+    message: &str,
+) {
     let _ = app.emit(
         "battle:progress",
         BattleProgressEvent {
-            stage: stage.to_string(),
+            stage,
             done,
             total,
             message: message.to_string(),

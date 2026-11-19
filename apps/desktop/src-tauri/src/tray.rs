@@ -3,7 +3,7 @@ use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle, Manager};
 
 pub fn setup(app: &mut App) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "显示 NeoApeRadar", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "显示 NeoRadar", true, None::<&str>)?;
     let hide = MenuItem::with_id(app, "hide", "隐藏到托盘", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&show, &hide, &quit])?;

@@ -57,10 +57,6 @@ pub struct GameAsset {
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameAssetsDto {
-    /// False when no usable game install was found; the UI then shows no game
-    /// art at all instead of synthesizing replacements.
-    pub available: bool,
-    pub note: Option<String>,
     /// ship id -> `gui/ship_icons/<index>.png`
     pub ship_icons: BTreeMap<String, GameAsset>,
     /// ship id -> `gui/ship_dead_icons/<index>.png`
@@ -350,7 +346,7 @@ impl GameAssets {
         let res = build_dir.join("res");
         let localization = game_data::find_localization_file(&res)
             .and_then(|path| std::fs::read(path).ok())
-            .and_then(|bytes| game_data::parse_mo(&bytes).ok())
+            .and_then(|bytes| game_data::parse_mo(&bytes))
             .map(|entries| entries.into_iter().collect())
             .unwrap_or_default();
 
@@ -386,10 +382,7 @@ impl GameAssets {
     pub fn snapshot(&self, request: &GameAssetsRequest) -> GameAssetsDto {
         let tree = idx::build_file_tree(&self.idx_files);
         let pkgs = PkgFileLoader::new(self.root.join("res_packages"));
-        let mut dto = GameAssetsDto {
-            available: true,
-            ..GameAssetsDto::default()
-        };
+        let mut dto = GameAssetsDto::default();
         for (code, path) in CLASS_ICON_FILES {
             if let Some(asset) = self.asset(&tree, &pkgs, path, SVG) {
                 dto.class_icons.insert(code.to_string(), asset);
@@ -539,9 +532,8 @@ mod tests {
     }
 
     #[test]
-    fn unavailable_assets_report_instead_of_synthesizing() {
+    fn default_assets_are_empty() {
         let dto = GameAssetsDto::default();
-        assert!(!dto.available);
         assert!(dto.ship_icons.is_empty());
         assert!(dto.achievement_icon.is_none());
     }

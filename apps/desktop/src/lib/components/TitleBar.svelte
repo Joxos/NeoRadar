@@ -12,21 +12,29 @@
 
   import { battleTypeLabel } from '../format';
   import { windowAction } from '../ipc';
-  import type { BattlePhase, BattlefieldDto } from '../types';
+  import { BATTLE_PHASE, type BattlePhase, type BattlefieldDto } from '../types';
 
   let {
+    appName,
+    appVersion,
     theme,
     battle,
     phase,
     elapsed,
+    autoRefresh,
     onToggleTheme,
+    onToggleAutoRefresh,
     onAction
   }: {
+    appName: string;
+    appVersion: string;
     theme: 'dark' | 'light';
     battle: BattlefieldDto | null;
     phase: BattlePhase;
     elapsed: string;
+    autoRefresh: boolean;
     onToggleTheme: () => void;
+    onToggleAutoRefresh: () => void;
     onAction: (action: string) => void;
   } = $props();
 
@@ -34,15 +42,17 @@
     battle ? `${battle.allies.length}v${battle.enemies.length}` : ''
   );
   const statusLabel = $derived(
-    phase === 'loading'
+    phase === BATTLE_PHASE.Loading
       ? '加载中'
-      : phase === 'error'
+      : phase === BATTLE_PHASE.Error
         ? '读取失败'
-        : phase === 'ended'
+        : phase === BATTLE_PHASE.Ended
           ? '战斗结束'
-          : battle
-            ? '战斗中'
-            : '等待战斗'
+          : phase === BATTLE_PHASE.Historical
+            ? '历史回放'
+            : battle
+              ? '战斗中'
+              : '等待战斗'
   );
 </script>
 
@@ -52,30 +62,30 @@
       class="brand-mark"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      stroke-width="1.5"
-      stroke-linecap="round"
       aria-hidden="true"
     >
-      <circle cx="12" cy="12" r="9" opacity=".30" />
-      <circle cx="12" cy="12" r="5.4" opacity=".55" />
-      <path d="M12 3v9l6.2 3.9" />
-      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="10.2" stroke="currentColor" stroke-width="1" opacity=".28" />
+      <path
+        d="M7.7 5.6h1.6v12.8H7.7zM14.7 5.6h1.6v12.8h-1.6zM8.6 5.6h1.6l5.2 12.8h-1.6z"
+        fill="currentColor"
+      />
     </svg>
-    <span class="brand-name">NeoApeRadar</span>
-    <span class="brand-ver">0.1.0</span>
+    {#if appName}<span class="brand-name">{appName}</span>{/if}
+    {#if appVersion}<span class="brand-ver">{appVersion}</span>{/if}
   </div>
 
   <div class="battle-status" data-tauri-drag-region>
     <span
       class="status-dot"
-      class:waiting={phase === 'idle' && !battle}
-      class:loading={phase === 'loading'}
-      class:error={phase === 'error'}
-      class:ended={phase === 'ended'}
+      class:waiting={phase === BATTLE_PHASE.Idle && !battle}
+      class:loading={phase === BATTLE_PHASE.Loading}
+      class:error={phase === BATTLE_PHASE.Error}
+      class:ended={phase === BATTLE_PHASE.Ended}
+      class:historical={phase === BATTLE_PHASE.Historical}
     ></span>
     <span class="status-main">{statusLabel}</span>
     {#if battle}
+      <span class="battle-server" title="服务器">{battle.server}</span>
       <span class="status-sep">·</span>
       <span>{battleTypeLabel(battle.battleType)} {playerCount}</span>
       <span class="status-sep">·</span>
@@ -86,7 +96,16 @@
   <span class="titlebar-spacer" data-tauri-drag-region></span>
 
   <div class="titlebar-actions">
-    <span class="chip"><i></i>{battle?.server ?? '——'}</span>
+    <button
+      class="auto-refresh"
+      class:active={autoRefresh}
+      aria-pressed={autoRefresh}
+      title={autoRefresh ? '暂停自动刷新回放' : '恢复自动刷新回放'}
+      onclick={onToggleAutoRefresh}
+    >
+      <span class="auto-refresh-dot"></span>
+      <span>自动刷新</span>
+    </button>
     <button class="icon-btn" title="重新读取最近对局" aria-label="重新读取最近对局" onclick={() => onAction('refresh')}>
       <RefreshCw size={16} strokeWidth={1.6} />
     </button>
@@ -117,3 +136,54 @@
     </button>
   </div>
 </header>
+
+<style>
+  .battle-server {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface-3);
+    color: var(--text-2);
+    font: 600 10px/1 var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+  .status-dot.historical {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    animation: none;
+  }
+  .auto-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    margin-right: 2px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-3);
+    font: 600 10px/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .auto-refresh:hover {
+    color: var(--text-2);
+    background: var(--surface-2);
+  }
+  .auto-refresh.active {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--good) 35%, var(--line));
+    background: color-mix(in srgb, var(--good) 10%, transparent);
+  }
+  .auto-refresh-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-3);
+  }
+  .auto-refresh.active .auto-refresh-dot {
+    background: var(--good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 14%, transparent);
+  }
+</style>

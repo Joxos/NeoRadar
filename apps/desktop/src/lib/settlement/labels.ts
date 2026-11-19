@@ -150,10 +150,6 @@ export function pairText(hits: number, damage: number): string {
   return `${intText(hits)} / ${intText(damage)}`;
 }
 
-export function signedIntText(value: number): string {
-  return value > 0 ? `+${intText(value)}` : intText(value);
-}
-
 export function percentText(percent: number, signed = false): string {
   const rounded = Math.round(percent);
   const sign = signed && rounded > 0 ? '+' : '';

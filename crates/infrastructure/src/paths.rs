@@ -4,7 +4,7 @@ pub fn user_data_dir() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join("NeoApeRadar")
+    base.join("NeoRadar")
 }
 
 pub fn ensure_user_data_dir() -> std::io::Result<PathBuf> {

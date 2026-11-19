@@ -55,29 +55,24 @@ fn main() {
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.to_string(),
             secondary_server: None,
-            weighting: settings.weighting(),
         },
     );
-    let intake = BattleIntake::new(source, provider, "WG Public")
-        .with_template(settings.output_template.clone())
-        .with_chunking(settings.output_chunk);
+    let intake = BattleIntake::new(source, provider);
 
-    let loaded = runtime
+    let battlefield = runtime
         .block_on(intake.load(&arena_path))
         .expect("live file load");
-    let dto = BattlefieldDto::from_loaded(&loaded, "WG Public");
+    let dto = BattlefieldDto::from_battlefield(&battlefield, "WG Public");
     let player = &dto.allies[0];
     println!(
-        "player={} ship={} class={} tier={} battles={:?} winrate={:?} weighted={:?}",
+        "player={} ship={} class={} tier={} battles={:?} winrate={:?}",
         player.name,
         player.ship.name,
         player.ship.class,
         player.ship.tier,
         player.stats.account.battles,
-        player.stats.account.winrate,
-        player.stats.weighted_winrate
+        player.stats.account.winrate
     );
-    println!("--- output ---\n{}", dto.output_text);
     assert_eq!(player.ship.class, "CA");
     assert!(player.ship.tier > 0);
     assert!(matches!(

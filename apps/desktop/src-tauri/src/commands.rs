@@ -4,7 +4,7 @@ use neoradar_domain::{Server, WatchStatus};
 use neoradar_infrastructure::{GameAssetsDto, GameAssetsRequest, Settings, read_battle_results};
 use tauri::{AppHandle, State};
 
-use crate::contracts::{AppInfoDto, BattleResultsDto, BattlefieldDto};
+use crate::contracts::{AppInfoDto, BattlePhase, BattleResultsDto, BattlefieldDto};
 use crate::orchestrator;
 use crate::state::AppState;
 
@@ -19,6 +19,9 @@ pub fn save_settings(
     settings: Settings,
 ) -> Result<Settings, String> {
     settings.validate()?;
+    if !settings.game_path.trim().is_empty() && !settings.game_path_valid() {
+        return Err("游戏路径必须包含 replays 文件夹".into());
+    }
     state
         .settings_store
         .save(&settings)
@@ -33,6 +36,11 @@ pub fn get_current_battle(state: State<'_, Arc<AppState>>) -> Option<Battlefield
 }
 
 #[tauri::command]
+pub fn get_current_phase(state: State<'_, Arc<AppState>>) -> Option<BattlePhase> {
+    state.current_phase()
+}
+
+#[tauri::command]
 pub async fn refresh_battle(
     app: AppHandle,
     state: State<'_, Arc<AppState>>,
@@ -42,29 +50,28 @@ pub async fn refresh_battle(
 }
 
 #[tauri::command]
+pub fn get_auto_refresh(state: State<'_, Arc<AppState>>) -> bool {
+    state.auto_refresh()
+}
+
+#[tauri::command]
+pub fn set_auto_refresh(state: State<'_, Arc<AppState>>, enabled: bool) {
+    state.set_auto_refresh(enabled);
+}
+
+#[tauri::command]
 pub async fn load_battle(
     app: AppHandle,
     state: State<'_, Arc<AppState>>,
     path: String,
 ) -> Result<BattlefieldDto, String> {
     let state = state.inner().clone();
-    orchestrator::load_path(&app, &state, path.into()).await
-}
-
-/// Real CN battle captured from the local 15.10 client, enriched by Vortex.
-/// Regenerate with `cargo run -p neoradar --example generate_sample -- <replay>`.
-const SAMPLE_BATTLE: &str = include_str!("../../public/sample-battle.json");
-const SAMPLE_RESULTS: &str = include_str!("../../public/sample-results.json");
-
-#[tauri::command]
-pub fn load_sample_battle() -> Result<BattlefieldDto, String> {
-    serde_json::from_str(SAMPLE_BATTLE).map_err(|error| format!("样例对局解析失败：{error}"))
-}
-
-/// The settlement of the checked-in sample, so the sample demo can settle too.
-#[tauri::command]
-pub fn load_sample_results() -> Result<BattleResultsDto, String> {
-    serde_json::from_str(SAMPLE_RESULTS).map_err(|error| format!("样例结算解析失败：{error}"))
+    let phase = if path.to_ascii_lowercase().ends_with(".wowsreplay") {
+        BattlePhase::Historical
+    } else {
+        BattlePhase::Ready
+    };
+    orchestrator::load_path(&app, &state, path.into(), phase, false).await
 }
 
 #[tauri::command]
@@ -87,7 +94,7 @@ pub fn set_watch_status(
         .current
         .write()
         .unwrap_or_else(|error| error.into_inner());
-    let Some(dto) = current.as_mut() else {
+    let Some((dto, _)) = current.as_mut() else {
         return Err("当前没有已加载的对局".into());
     };
 
@@ -157,31 +164,10 @@ pub fn copy_text(text: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn app_info() -> AppInfoDto {
+pub fn app_info(app: AppHandle) -> AppInfoDto {
+    let info = app.package_info();
     AppInfoDto {
-        version: env!("CARGO_PKG_VERSION").to_string(),
-        product_name: "NeoApeRadar".to_string(),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn sample_command_returns_the_checked_in_real_battle() {
-        let dto = load_sample_battle().expect("sample command");
-        assert_eq!(dto.allies.len(), 12);
-        assert_eq!(dto.enemies.len(), 12);
-        assert!(dto.output_text.contains("数据来源：Vortex"));
-        assert_eq!(dto.data_source, "Vortex");
-        assert!(dto.allies.iter().any(|player| player.relation == "self"));
-    }
-
-    #[test]
-    fn app_info_reports_the_crate_version() {
-        let info = app_info();
-        assert_eq!(info.product_name, "NeoApeRadar");
-        assert!(!info.version.is_empty());
+        version: info.version.to_string(),
+        product_name: info.name.clone(),
     }
 }

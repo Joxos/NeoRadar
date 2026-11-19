@@ -445,6 +445,16 @@ pub fn read_battle_results(path: &Path) -> Result<BattleResults, ReplayResultsEr
             path.display()
         )));
     }
+    if path
+        .extension()
+        .and_then(std::ffi::OsStr::to_str)
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("wowsreplay"))
+        && path.with_extension("wowsreplay.temp").is_file()
+    {
+        return Err(ReplayResultsError::Replay(
+            "回放尚未完成（仍存在 .wowsreplay.temp 临时文件）".into(),
+        ));
+    }
 
     let replay = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         wows_replays::ReplayFile::from_file(path)
@@ -1155,6 +1165,19 @@ mod tests {
         assert_eq!(player.exp, 1407.0);
         assert!(player.is_alive);
         assert!(results.self_report.is_some());
+    }
+
+    #[test]
+    fn rejects_a_replay_that_is_still_being_finalized() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("battle.wowsreplay");
+        std::fs::write(&path, b"not parsed").unwrap();
+        std::fs::write(path.with_extension("wowsreplay.temp"), b"temp").unwrap();
+
+        assert!(matches!(
+            read_battle_results(&path),
+            Err(ReplayResultsError::Replay(_))
+        ));
     }
 
     #[test]

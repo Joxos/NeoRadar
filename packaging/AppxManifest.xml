@@ -14,11 +14,11 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>NeoApeRadar</DisplayName>
+    <DisplayName>NeoRadar</DisplayName>
     <PublisherDisplayName>Joxos</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
 
-    <!-- Sideload profile: keep %LOCALAPPDATA%\NeoApeRadar real instead of
+    <!-- Sideload profile: keep %LOCALAPPDATA%\NeoRadar real instead of
          redirecting it into the package-private AppData view. The Store profile
          must remove these two properties and the restricted capability below. -->
     <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
@@ -39,11 +39,11 @@
 
   <Applications>
     <Application
-      Id="NeoApeRadar"
+      Id="NeoRadar"
       Executable="neoradar.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="NeoApeRadar"
+        DisplayName="NeoRadar"
         Description="World of Warships battle companion"
         BackgroundColor="#0A0E13"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -57,9 +57,9 @@
           Executable="neoradar.exe"
           EntryPoint="Windows.FullTrustApplication">
           <uap5:StartupTask
-            TaskId="NeoApeRadarStartup"
+            TaskId="NeoRadarStartup"
             Enabled="false"
-            DisplayName="NeoApeRadar" />
+            DisplayName="NeoRadar" />
         </uap5:Extension>
       </Extensions>
     </Application>

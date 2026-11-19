@@ -6,11 +6,7 @@ use crate::battle::{Battle, Participant, Server};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TeamAggregate {
-    pub players: usize,
-    pub valid_players: usize,
     pub avg_account_winrate: Option<f64>,
-    pub avg_weighted_winrate: Option<f64>,
-    pub avg_battles: Option<f64>,
     pub avg_ship_winrate: Option<f64>,
     pub avg_ship_dmg: Option<f64>,
 }
@@ -29,8 +25,10 @@ pub struct Battlefield {
 
 impl Battlefield {
     /// The roster order of the original ApeRadar (its default
-    /// `SortPlayersByShipTypeAndShipTierAndWinrateDescending`): ship class,
-    /// then tier descending, then account winrate descending.
+    /// `SortPlayersByShipTypeAndShipTierAndWinrateDescending`): ship class
+    /// (lexicographic WG type order), then tier descending, then account
+    /// winrate descending. ApeRadar has no nation key; equal keys keep the
+    /// original roster order because this is a stable sort.
     pub fn from_battle(battle: Battle) -> Self {
         let (mut allies, mut enemies): (Vec<_>, Vec<_>) = battle
             .participants
@@ -81,20 +79,12 @@ fn aperadar_order(left: &Participant, right: &Participant) -> Ordering {
 
 fn aggregate(team: &[Participant]) -> TeamAggregate {
     let mut account_winrates = Vec::new();
-    let mut weighted_winrates = Vec::new();
-    let mut battles = Vec::new();
     let mut ship_winrates = Vec::new();
     let mut ship_damage = Vec::new();
 
     for participant in team {
         if let Some(value) = participant.stats.account.winrate.known() {
             account_winrates.push(value);
-        }
-        if let Some(value) = participant.stats.weighted_winrate.known() {
-            weighted_winrates.push(value);
-        }
-        if let Some(value) = participant.stats.account.battles.known() {
-            battles.push(value);
         }
         if let Some(value) = participant.stats.ship.winrate.known() {
             ship_winrates.push(value);
@@ -105,11 +95,7 @@ fn aggregate(team: &[Participant]) -> TeamAggregate {
     }
 
     TeamAggregate {
-        players: team.len(),
-        valid_players: account_winrates.len(),
         avg_account_winrate: average(&account_winrates),
-        avg_weighted_winrate: average(&weighted_winrates),
-        avg_battles: average(&battles),
         avg_ship_winrate: average(&ship_winrates),
         avg_ship_dmg: average(&ship_damage),
     }
@@ -160,7 +146,6 @@ mod tests {
                 winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
                 avg_dmg: winrate.map_or(StatValue::Unavailable, |_| StatValue::Known(50_000.0)),
             },
-            weighted_winrate: winrate.map_or(StatValue::Unavailable, StatValue::Known),
             ..PlayerStats::default()
         };
         participant
@@ -197,8 +182,6 @@ mod tests {
         // class (BB < CA < DD), then tier descending, then winrate descending
         assert_eq!(ally_names, vec!["bb", "ca-top", "ca-mid", "dd"]);
         assert_eq!(battlefield.enemies.len(), 1);
-        assert_eq!(battlefield.ally_aggregate.players, 4);
-        assert_eq!(battlefield.ally_aggregate.valid_players, 4);
         assert_eq!(
             battlefield.ally_aggregate.avg_ship_winrate,
             Some((0.50 + 0.48 + 0.60 + 0.55) / 4.0)
@@ -230,6 +213,47 @@ mod tests {
     }
 
     #[test]
+    fn equal_sort_keys_keep_the_roster_order() {
+        let battle = Battle {
+            battle_type: "RandomBattle".into(),
+            map_name: None,
+            started_at: None,
+            server: Server::Asia,
+            participants: vec![
+                participant(
+                    "second",
+                    Relation::Ally,
+                    ShipClass::Battleship,
+                    10,
+                    Some(0.50),
+                ),
+                participant(
+                    "first",
+                    Relation::Ally,
+                    ShipClass::Battleship,
+                    10,
+                    Some(0.50),
+                ),
+                participant(
+                    "third",
+                    Relation::Ally,
+                    ShipClass::Battleship,
+                    10,
+                    Some(0.50),
+                ),
+            ],
+        };
+
+        let battlefield = Battlefield::from_battle(battle);
+        let names: Vec<_> = battlefield
+            .allies
+            .iter()
+            .map(|participant| participant.name.as_str())
+            .collect();
+        assert_eq!(names, vec!["second", "first", "third"]);
+    }
+
+    #[test]
     fn hidden_players_do_not_move_the_average() {
         let battle = Battle {
             battle_type: "RandomBattle".into(),
@@ -243,8 +267,7 @@ mod tests {
         };
 
         let battlefield = Battlefield::from_battle(battle);
-        assert_eq!(battlefield.ally_aggregate.valid_players, 1);
-        assert_eq!(battlefield.ally_aggregate.avg_weighted_winrate, Some(0.60));
         assert_eq!(battlefield.ally_aggregate.avg_ship_winrate, Some(0.60));
+        assert_eq!(battlefield.ally_aggregate.avg_account_winrate, Some(0.60));
     }
 }

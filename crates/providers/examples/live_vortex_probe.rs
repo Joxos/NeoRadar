@@ -21,7 +21,6 @@ fn main() {
             transport,
             VortexOptions {
                 secondary_server: None,
-                weighting: Default::default(),
             },
         );
         let participant = Participant::new(

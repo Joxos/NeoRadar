@@ -27,10 +27,11 @@ pub fn run() {
             commands::get_settings,
             commands::save_settings,
             commands::get_current_battle,
+            commands::get_current_phase,
             commands::refresh_battle,
+            commands::get_auto_refresh,
+            commands::set_auto_refresh,
             commands::load_battle,
-            commands::load_sample_battle,
-            commands::load_sample_results,
             commands::set_watch_status,
             commands::load_battle_results,
             commands::load_game_assets,
@@ -38,7 +39,7 @@ pub fn run() {
             commands::app_info
         ])
         .setup(|app| {
-            log::info!(target: "app", "NeoApeRadar {} starting", env!("CARGO_PKG_VERSION"));
+            log::info!(target: "app", "NeoRadar {} starting", env!("CARGO_PKG_VERSION"));
             let state = Arc::new(state::AppState::new().map_err(std::io::Error::other)?);
             app.manage(state.clone());
             tauri::async_runtime::spawn(watcher::run(app.handle().clone(), state));
@@ -46,5 +47,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running NeoApeRadar");
+        .expect("error while running NeoRadar");
 }

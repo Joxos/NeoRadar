@@ -1,4 +1,4 @@
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
 use neoradar_infrastructure::{
@@ -6,15 +6,16 @@ use neoradar_infrastructure::{
     WatchListStore, ensure_user_data_dir,
 };
 
-use crate::contracts::BattlefieldDto;
+use crate::contracts::{BattlePhase, BattlefieldDto};
 
 pub struct AppState {
     pub settings: RwLock<Settings>,
     pub settings_store: SettingsStore,
     pub watchlist: WatchListStore,
     pub catalog: Arc<ShipCatalog>,
-    pub current: RwLock<Option<BattlefieldDto>>,
+    pub current: RwLock<Option<(BattlefieldDto, BattlePhase)>>,
     pub loading: AtomicBool,
+    pub auto_refresh: AtomicBool,
     /// Lazily opened unpacker (game root it was opened from, unpacker).
     pub game_assets: Mutex<Option<(String, GameAssets)>>,
 }
@@ -33,6 +34,7 @@ impl AppState {
             catalog: Arc::new(catalog),
             current: RwLock::new(None),
             loading: AtomicBool::new(false),
+            auto_refresh: AtomicBool::new(true),
             game_assets: Mutex::new(None),
         })
     }
@@ -55,14 +57,31 @@ impl AppState {
         self.current
             .read()
             .unwrap_or_else(|error| error.into_inner())
-            .clone()
+            .as_ref()
+            .map(|(dto, _)| dto.clone())
     }
 
-    pub fn set_current(&self, dto: Option<BattlefieldDto>) {
+    pub fn current_phase(&self) -> Option<BattlePhase> {
+        self.current
+            .read()
+            .unwrap_or_else(|error| error.into_inner())
+            .as_ref()
+            .map(|(_, phase)| *phase)
+    }
+
+    pub fn set_current(&self, dto: BattlefieldDto, phase: BattlePhase) {
         *self
             .current
             .write()
-            .unwrap_or_else(|error| error.into_inner()) = dto;
+            .unwrap_or_else(|error| error.into_inner()) = Some((dto, phase));
+    }
+
+    pub fn auto_refresh(&self) -> bool {
+        self.auto_refresh.load(Ordering::SeqCst)
+    }
+
+    pub fn set_auto_refresh(&self, enabled: bool) {
+        self.auto_refresh.store(enabled, Ordering::SeqCst);
     }
 
     /// Serves one battle's game assets from the cached unpacker. Failures
@@ -79,18 +98,13 @@ impl AppState {
             .unwrap_or(true);
         if stale {
             if root.trim().is_empty() {
-                return GameAssetsDto {
-                    note: Some("未设置游戏目录，游戏内资产不可用。".to_string()),
-                    ..GameAssetsDto::default()
-                };
+                return GameAssetsDto::default();
             }
             match GameAssets::open(std::path::Path::new(&root)) {
                 Ok(assets) => *slot = Some((root, assets)),
                 Err(error) => {
-                    return GameAssetsDto {
-                        note: Some(format!("游戏内资产不可用：{error}")),
-                        ..GameAssetsDto::default()
-                    };
+                    log::warn!(target: "assets", "game assets unavailable: {error}");
+                    return GameAssetsDto::default();
                 }
             }
         }

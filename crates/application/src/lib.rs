@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use neoradar_domain::{Battle, Battlefield, DEFAULT_TEMPLATE, render_output};
+use neoradar_domain::{Battle, Battlefield};
 use thiserror::Error;
 
 /// Optional progress callback shared by the statistics providers. `done`/`total`
@@ -42,61 +42,21 @@ pub trait WatchList: Send + Sync {
     fn apply(&self, battle: &mut Battle);
 }
 
-/// In-game chat splits: insert a blank line every `max_chars` characters.
-pub fn chunk_text(text: &str, max_chars: usize) -> String {
-    if max_chars == 0 {
-        return text.to_string();
-    }
-    let characters: Vec<char> = text.chars().collect();
-    if characters.len() <= max_chars {
-        return text.to_string();
-    }
-    let mut output = String::with_capacity(text.len() + characters.len() / max_chars * 2);
-    for (index, character) in characters.into_iter().enumerate() {
-        if index > 0 && index % max_chars == 0 {
-            output.push_str("\n\n");
-        }
-        output.push(character);
-    }
-    output
-}
-
-#[derive(Debug)]
-pub struct LoadedBattle {
-    pub battlefield: Battlefield,
-    pub output_text: String,
-}
-
-/// The single load path: source -> stats enrichment -> battlefield -> output text.
+/// The single load path: source -> stats enrichment -> battlefield.
 /// The desktop shell only wires ports; it never computes any of this itself.
 pub struct BattleIntake {
     source: Box<dyn BattleSource>,
     stats: Box<dyn StatsProvider>,
     watchlist: Option<Box<dyn WatchList>>,
-    template: String,
-    data_source: String,
-    chunk_output: bool,
 }
 
 impl BattleIntake {
-    pub fn new(
-        source: impl BattleSource + 'static,
-        stats: impl StatsProvider + 'static,
-        data_source: impl Into<String>,
-    ) -> Self {
+    pub fn new(source: impl BattleSource + 'static, stats: impl StatsProvider + 'static) -> Self {
         Self {
             source: Box::new(source),
             stats: Box::new(stats),
             watchlist: None,
-            template: DEFAULT_TEMPLATE.to_string(),
-            data_source: data_source.into(),
-            chunk_output: false,
         }
-    }
-
-    pub fn with_template(mut self, template: impl Into<String>) -> Self {
-        self.template = template.into();
-        self
     }
 
     pub fn with_watchlist(mut self, watchlist: impl WatchList + 'static) -> Self {
@@ -104,27 +64,13 @@ impl BattleIntake {
         self
     }
 
-    pub fn with_chunking(mut self, chunk_output: bool) -> Self {
-        self.chunk_output = chunk_output;
-        self
-    }
-
-    pub async fn load(&self, path: &Path) -> Result<LoadedBattle, AppError> {
+    pub async fn load(&self, path: &Path) -> Result<Battlefield, AppError> {
         let mut battle = self.source.read(path).await?;
         battle = self.stats.enrich(battle).await?;
         if let Some(watchlist) = &self.watchlist {
             watchlist.apply(&mut battle);
         }
-        let battlefield = Battlefield::from_battle(battle);
-        let mut output_text = render_output(&battlefield, &self.template, &self.data_source);
-        if self.chunk_output {
-            output_text = chunk_text(&output_text, 140);
-        }
-
-        Ok(LoadedBattle {
-            battlefield,
-            output_text,
-        })
+        Ok(Battlefield::from_battle(battle))
     }
 }
 
@@ -161,7 +107,6 @@ mod tests {
                         winrate: StatValue::Known(0.60),
                         ..AccountStats::default()
                     },
-                    weighted_winrate: StatValue::Known(0.60),
                     ..PlayerStats::default()
                 };
             }
@@ -190,20 +135,18 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn load_runs_source_enrichment_battlefield_and_output() {
+    async fn load_runs_source_enrichment_and_battlefield_aggregation() {
         let intake = BattleIntake::new(
             FixedSource {
                 battle: sample_battle(),
             },
             KnownStats,
-            "Fixture",
         );
 
-        let loaded = intake.load(Path::new("ignored")).await.unwrap();
-        assert_eq!(loaded.battlefield.allies.len(), 1);
-        assert_eq!(loaded.battlefield.enemies.len(), 1);
-        assert!(loaded.output_text.contains("数据来源：Fixture"));
-        assert!(loaded.output_text.contains("60.0%"));
+        let battlefield = intake.load(Path::new("ignored")).await.unwrap();
+        assert_eq!(battlefield.allies.len(), 1);
+        assert_eq!(battlefield.enemies.len(), 1);
+        assert_eq!(battlefield.ally_aggregate.avg_account_winrate, Some(0.60));
     }
 
     #[tokio::test]
@@ -217,7 +160,7 @@ mod tests {
             }
         }
 
-        let intake = BattleIntake::new(FailingSource, KnownStats, "Fixture");
+        let intake = BattleIntake::new(FailingSource, KnownStats);
         let error = intake.load(Path::new("ignored")).await.unwrap_err();
         assert!(matches!(error, AppError::Format(_)));
     }

@@ -32,13 +32,4 @@ impl WatchStatus {
             Self::Cheater => "cheater",
         }
     }
-
-    pub fn label_zh(self) -> &'static str {
-        match self {
-            Self::None => "无",
-            Self::Positive => "正向关注",
-            Self::Negative => "负向关注",
-            Self::Cheater => "作弊嫌疑",
-        }
-    }
 }

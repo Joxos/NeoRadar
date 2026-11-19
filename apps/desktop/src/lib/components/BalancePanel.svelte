@@ -3,12 +3,13 @@
 
   import { buildBalanceChart } from '../chart';
   import { battleTypeLabel, deltaLabel, known, mapLabel, num, pct } from '../format';
-  import type {
-    AggregateDto,
-    BattlePhase,
-    BattleProgressEvent,
-    BattlefieldDto,
-    LogEntry
+  import {
+    BATTLE_PHASE,
+    type AggregateDto,
+    type BattlePhase,
+    type BattleProgressEvent,
+    type BattlefieldDto,
+    type LogEntry
   } from '../types';
 
   let {
@@ -22,8 +23,7 @@
     onresults,
     onretry,
     onopen,
-    onsetup,
-    onsample
+    onsetup
   }: {
     battle: BattlefieldDto | null;
     phase: BattlePhase;
@@ -36,10 +36,9 @@
     onretry: () => void;
     onopen: () => void;
     onsetup: () => void;
-    onsample: () => void;
   } = $props();
 
-  const loading = $derived(phase === 'loading');
+  const loading = $derived(phase === BATTLE_PHASE.Loading);
   const allyValues = $derived(
     (battle?.allies ?? [])
       .map((player) => known(player.stats.account.winrate))
@@ -56,7 +55,25 @@
   const delta = $derived(
     allyAverage != null && enemyAverage != null ? (allyAverage - enemyAverage) * 100 : null
   );
-  const chart = $derived(battle ? buildBalanceChart(allyValues, enemyValues) : null);
+  let chartWrap = $state<HTMLDivElement | null>(null);
+  let chartSize = $state({ width: 400, height: 320 });
+  $effect(() => {
+    const element = chartWrap;
+    if (!element) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) {
+        chartSize = { width, height };
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+  const chart = $derived(
+    battle ? buildBalanceChart(allyValues, enemyValues, chartSize.width, chartSize.height) : null
+  );
   const percent = $derived(
     progress && progress.total > 0
       ? Math.min(100, Math.round((progress.done / progress.total) * 100))
@@ -107,7 +124,7 @@
       {mapLabel(battle.mapName)} · {battleTypeLabel(battle.battleType)} · {battle.dataSource}
     {:else if needsSetup}
       首次运行
-    {:else if phase === 'error'}
+    {:else if phase === BATTLE_PHASE.Error}
       本场加载失败
     {:else if loading}
       正在加载
@@ -128,7 +145,7 @@
     </div>
   {/if}
 
-  <div class="chart-wrap">
+  <div class="chart-wrap" bind:this={chartWrap}>
     {#if loading && !battle}
       <div class="progress-block" aria-live="polite">
         {@render progressBar()}
@@ -136,7 +153,7 @@
     {:else if battle && chart}
       <svg
         id="balanceChart"
-        viewBox="0 0 400 320"
+        viewBox="0 0 {chart.width} {chart.height}"
         preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label="双方账号胜率分布"
@@ -157,20 +174,38 @@
         <path class="chart-line ally" d={chart.allyLine} />
         <path class="chart-line enemy" d={chart.enemyLine} />
 
-        <line class="chart-axis" x1="8" y1="160" x2="392" y2="160" />
-        <line class="chart-avg ally" x1={chart.allyAvgX} y1="92" x2={chart.allyAvgX} y2="228" />
-        <line class="chart-avg enemy" x1={chart.enemyAvgX} y1="92" x2={chart.enemyAvgX} y2="228" />
+        <line
+          class="chart-axis"
+          x1={chart.padX}
+          y1={chart.axisY}
+          x2={chart.width - chart.padX}
+          y2={chart.axisY}
+        />
+        <line
+          class="chart-avg ally"
+          x1={chart.allyAvgX}
+          y1={chart.avgY1}
+          x2={chart.allyAvgX}
+          y2={chart.avgY2}
+        />
+        <line
+          class="chart-avg enemy"
+          x1={chart.enemyAvgX}
+          y1={chart.avgY1}
+          x2={chart.enemyAvgX}
+          y2={chart.avgY2}
+        />
 
-        <text class="chart-avg-label ally" x={chart.allyAvgX} y="64" text-anchor="middle">
+        <text class="chart-avg-label ally" x={chart.allyAvgX} y={chart.allyLabelY} text-anchor="middle">
           我方 {pct(allyAverage)}
         </text>
-        <text class="chart-avg-label enemy" x={chart.enemyAvgX} y="272" text-anchor="middle">
+        <text class="chart-avg-label enemy" x={chart.enemyAvgX} y={chart.enemyLabelY} text-anchor="middle">
           敌方 {pct(enemyAverage)}
         </text>
 
         {#each chart.ticks as tick (tick.value)}
-          <line class="chart-tick" x1={tick.x} y1="157.5" x2={tick.x} y2="162.5" />
-          <text class="chart-label" x={tick.x} y="294" text-anchor="middle">{tick.value}</text>
+          <line class="chart-tick" x1={tick.x} y1={chart.tickY - 2.5} x2={tick.x} y2={chart.tickY + 2.5} />
+          <text class="chart-label" x={tick.x} y={chart.tickY} text-anchor="middle">{tick.value}</text>
         {/each}
 
         {#each chart.dots as dot, index (index)}
@@ -179,11 +214,11 @@
           </circle>
         {/each}
 
-        <text class="chart-axis-label" x="200" y="314" text-anchor="middle">账号胜率</text>
+        <text class="chart-axis-label" x={chart.width / 2} y={chart.axisLabelY} text-anchor="middle">账号胜率</text>
       </svg>
     {:else}
       <div class="chart-placeholder">
-        {#if phase === 'error'}
+        {#if phase === BATTLE_PHASE.Error}
           <span class="placeholder-title error">对局加载失败</span>
           <span class="placeholder-note error-note">{error ?? '未知错误'}</span>
           <div class="placeholder-actions">
@@ -195,7 +230,6 @@
           <span class="placeholder-note">选择 World of Warships 根目录后会自动检测对局。</span>
           <div class="placeholder-actions">
             <button class="copy-btn small" onclick={onsetup}>打开设置</button>
-            <button class="ghost-btn" onclick={onsample}>载入样例</button>
           </div>
         {:else}
           <span class="placeholder-title">等待对局数据</span>

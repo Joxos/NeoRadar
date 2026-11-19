@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NeoApeRadar",
+  "productName": "NeoRadar",
   "version": "0.1.0",
   "identifier": "com.joxos.neoradar",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "NeoApeRadar",
+        "title": "NeoRadar",
         "width": 1544,
         "height": 944,
         "minWidth": 1280,

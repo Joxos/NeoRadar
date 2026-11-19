@@ -12,6 +12,7 @@
   import SettingsPanel from './lib/components/SettingsPanel.svelte';
   import TitleBar from './lib/components/TitleBar.svelte';
   import Toast from './lib/components/Toast.svelte';
+  import { getAppInfo } from './lib/ipc';
   import { readPreviewOptions } from './lib/preview';
   import { BattleSession } from './lib/state/battleSession.svelte';
   import { RosterInteractions } from './lib/state/rosterInteractions.svelte';
@@ -19,7 +20,7 @@
   import { SettingsController } from './lib/state/settings.svelte';
   import { ThemeController } from './lib/state/theme.svelte';
   import { ToastController } from './lib/state/toast.svelte';
-  import type { SettingsDto } from './lib/types';
+  import type { AppInfoDto, SettingsDto } from './lib/types';
 
   const options = readPreviewOptions();
   const log = new RunLog();
@@ -28,6 +29,7 @@
   const settings = new SettingsController({ log, toast });
   const session = new BattleSession({ log, toast, settings });
   const roster = new RosterInteractions(session);
+  let appInfo = $state<AppInfoDto | null>(null);
   const rosterPlayers = $derived(
     session.battle ? [...session.battle.allies, ...session.battle.enemies] : []
   );
@@ -39,6 +41,14 @@
   }
 
   onMount(() => {
+    void getAppInfo()
+      .then((info) => {
+        appInfo = info;
+      })
+      .catch(() => {
+        // The version label is non-critical; the rest of the app still works.
+      });
+
     session.start(options, () => {
       // Preview-only overlays; the packaged app never passes these params.
       if (options.showSettings && settings.value) {
@@ -86,11 +96,15 @@
 
 <div class="app" data-phase={session.phase}>
   <TitleBar
+    appName={appInfo?.productName ?? ''}
+    appVersion={appInfo?.version ?? ''}
     theme={theme.current}
     battle={session.battle}
     phase={session.phase}
     elapsed={session.elapsed}
+    autoRefresh={session.autoRefresh}
     onToggleTheme={() => theme.toggle()}
+    onToggleAutoRefresh={() => void session.setAutoRefresh(!session.autoRefresh)}
     onAction={handleAction}
   />
   <BattleWorkspace

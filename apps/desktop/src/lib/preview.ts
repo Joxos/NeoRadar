@@ -1,4 +1,4 @@
-import type { ResultTab } from './types';
+import type { BattlefieldDto, ResultTab } from './types';
 
 /**
  * Dev/preview switches carried in the query string. They only affect the
@@ -38,4 +38,13 @@ function readResultTab(value: string | null): ResultTab | null {
 
 function readTheme(value: string | null): 'dark' | 'light' | null {
   return value === 'dark' || value === 'light' ? value : null;
+}
+
+/** Browser-only fixture loader; the packaged app never shows the demo battle. */
+export async function loadPreviewBattle(): Promise<BattlefieldDto> {
+  const response = await fetch('/sample-battle.json');
+  if (!response.ok) {
+    throw new Error(`浏览器预览样例加载失败（HTTP ${response.status}）。`);
+  }
+  return (await response.json()) as BattlefieldDto;
 }

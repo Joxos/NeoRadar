@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
 use neoradar_application::WatchList;
@@ -47,19 +47,6 @@ impl WatchListStore {
             path,
             data: Arc::new(RwLock::new(data)),
         }
-    }
-
-    pub fn path(&self) -> &Path {
-        &self.path
-    }
-
-    pub fn status(&self, server: Server, account_id: i64) -> WatchStatus {
-        let data = self.data.read().unwrap_or_else(|error| error.into_inner());
-        data.servers
-            .get(server.code())
-            .and_then(|server| server.get(&account_id.to_string()))
-            .and_then(|value| WatchStatus::from_code(value))
-            .unwrap_or(WatchStatus::None)
     }
 
     pub fn set(
@@ -166,16 +153,33 @@ mod tests {
         assert_eq!(battle.participants[1].watch_status, WatchStatus::Cheater);
 
         let reloaded = WatchListStore::load(&path);
-        assert_eq!(reloaded.status(Server::Asia, 42), WatchStatus::Positive);
-        assert_eq!(reloaded.status(Server::Eu, 42), WatchStatus::Cheater);
+        let mut reloaded_battle = Battle {
+            battle_type: "RandomBattle".into(),
+            map_name: None,
+            started_at: None,
+            server: Server::Asia,
+            participants: vec![participant(42, Server::Asia), participant(42, Server::Eu)],
+        };
+        reloaded.apply(&mut reloaded_battle);
+        assert_eq!(
+            reloaded_battle.participants[0].watch_status,
+            WatchStatus::Positive
+        );
+        assert_eq!(
+            reloaded_battle.participants[1].watch_status,
+            WatchStatus::Cheater
+        );
     }
 
     #[test]
     fn clearing_none_removes_the_entry() {
         let directory = tempfile::tempdir().unwrap();
-        let store = WatchListStore::load(directory.path().join("watchlist.json"));
+        let path = directory.path().join("watchlist.json");
+        let store = WatchListStore::load(&path);
         store.set(Server::Asia, 7, WatchStatus::Negative).unwrap();
         store.set(Server::Asia, 7, WatchStatus::None).unwrap();
-        assert_eq!(store.status(Server::Asia, 7), WatchStatus::None);
+        let data: WatchListData =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert!(data.servers.is_empty());
     }
 }

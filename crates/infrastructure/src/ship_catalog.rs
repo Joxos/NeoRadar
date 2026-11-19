@@ -15,8 +15,6 @@ pub enum CatalogError {
 
 #[derive(Debug, Deserialize)]
 struct CatalogFile {
-    version: String,
-    date: String,
     ships: HashMap<String, CatalogShip>,
 }
 
@@ -46,8 +44,6 @@ pub struct CatalogEntry {
 
 #[derive(Clone, Debug)]
 pub struct ShipCatalog {
-    version: String,
-    date: String,
     entries: HashMap<i64, CatalogEntry>,
 }
 
@@ -75,31 +71,7 @@ impl ShipCatalog {
                 },
             );
         }
-        Ok(Self {
-            version: file.version,
-            date: file.date,
-            entries,
-        })
-    }
-
-    pub fn version(&self) -> &str {
-        &self.version
-    }
-
-    pub fn date(&self) -> &str {
-        &self.date
-    }
-
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
-    }
-
-    pub fn entry(&self, id: i64) -> Option<&CatalogEntry> {
-        self.entries.get(&id)
+        Ok(Self { entries })
     }
 
     pub fn lookup(&self, id: i64, language: ShipNameLanguage) -> Option<ShipInfo> {
@@ -146,14 +118,6 @@ fn class_from_type(value: &str) -> ShipClass {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn bundled_catalog_contains_the_current_ship_set() {
-        let catalog = ShipCatalog::bundled().expect("catalog");
-        assert_eq!(catalog.len(), 1026);
-        assert!(!catalog.version().is_empty());
-        assert!(!catalog.date().is_empty());
-    }
 
     #[test]
     fn lookup_returns_localized_name_class_and_tier() {

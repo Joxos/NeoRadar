@@ -3,9 +3,13 @@ use serde_json::Value;
 use thiserror::Error;
 
 use neoradar_application::AppError;
-use neoradar_domain::{Participant, Server, StatValue, WeightingConfig, weighted_winrate};
+use neoradar_domain::{Participant, Server, StatValue};
 
 use crate::http::TransportError;
+
+/// Each provider keeps four participant requests in flight. The transport's
+/// rate limiter still spaces the actual HTTP calls.
+pub(crate) const FETCH_CONCURRENCY: usize = 4;
 
 #[derive(Debug, Error)]
 pub enum ProviderError {
@@ -15,8 +19,6 @@ pub enum ProviderError {
     Api(String),
     #[error("response could not be decoded: {0}")]
     Decode(String),
-    #[error("response is missing {0}")]
-    Missing(&'static str),
     #[error("URL could not be built: {0}")]
     Url(String),
 }
@@ -25,18 +27,6 @@ impl From<ProviderError> for AppError {
     fn from(error: ProviderError) -> Self {
         AppError::Stats(error.to_string())
     }
-}
-
-/// Split account statistics kept locally until the ship statistics arrive.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct SplitData {
-    pub solo_wr: f64,
-    pub solo_battles: f64,
-    pub div2_wr: f64,
-    pub div2_battles: f64,
-    pub div3_wr: f64,
-    pub div3_battles: f64,
-    pub account_winrate: Option<f64>,
 }
 
 pub fn known(value: Option<f64>) -> StatValue<f64> {
@@ -59,24 +49,6 @@ pub fn average(value: Option<f64>, battles: Option<f64>) -> StatValue<f64> {
         Some(_) => StatValue::Known(0.0),
         None => StatValue::Unavailable,
     }
-}
-
-pub fn weighted_value(
-    config: &WeightingConfig,
-    split: SplitData,
-    ship_winrate: f64,
-    ship_battles: f64,
-) -> StatValue<f64> {
-    weighted_winrate(
-        config,
-        (split.solo_wr, split.solo_battles),
-        (split.div2_wr, split.div2_battles),
-        (split.div3_wr, split.div3_battles),
-        (ship_winrate, ship_battles),
-    )
-    .or(split.account_winrate)
-    .map(StatValue::Known)
-    .unwrap_or(StatValue::Unavailable)
 }
 
 pub fn build_url(

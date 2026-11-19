@@ -5,7 +5,9 @@ import { open } from '@tauri-apps/plugin-dialog';
 
 import { DEFAULT_SETTINGS } from './settings';
 import type {
+  AppInfoDto,
   BattleEndedEvent,
+  BattlePhase,
   BattleProgressEvent,
   BattleResultsDto,
   BattleStateEvent,
@@ -25,22 +27,6 @@ function requireTauri(): void {
   }
 }
 
-export async function loadSampleBattle(): Promise<BattlefieldDto> {
-  if (!isTauri) {
-    const response = await fetch('/sample-battle.json');
-    if (!response.ok) {
-      throw new Error(`浏览器预览样例加载失败（HTTP ${response.status}）。`);
-    }
-    return (await response.json()) as BattlefieldDto;
-  }
-  return invoke<BattlefieldDto>('load_sample_battle');
-}
-
-/** The settlement paired with the sample battle. */
-export async function loadSampleResults(): Promise<BattleResultsDto> {
-  return invoke<BattleResultsDto>('load_sample_results');
-}
-
 export async function loadBattle(path: string): Promise<BattlefieldDto> {
   requireTauri();
   return invoke<BattlefieldDto>('load_battle', { path });
@@ -53,6 +39,23 @@ export async function getSettings(): Promise<SettingsDto> {
   return invoke<SettingsDto>('get_settings');
 }
 
+export async function getAppInfo(): Promise<AppInfoDto> {
+  if (!isTauri) {
+    return { productName: document.title, version: '' };
+  }
+  return invoke<AppInfoDto>('app_info');
+}
+
+export async function getAutoRefresh(): Promise<boolean> {
+  if (!isTauri) return true;
+  return invoke<boolean>('get_auto_refresh');
+}
+
+export async function setAutoRefresh(enabled: boolean): Promise<void> {
+  if (!isTauri) return;
+  await invoke('set_auto_refresh', { enabled });
+}
+
 export async function saveSettings(settings: SettingsDto): Promise<SettingsDto> {
   requireTauri();
   return invoke<SettingsDto>('save_settings', { settings });
@@ -61,6 +64,11 @@ export async function saveSettings(settings: SettingsDto): Promise<SettingsDto> 
 export async function getCurrentBattle(): Promise<BattlefieldDto | null> {
   if (!isTauri) return null;
   return invoke<BattlefieldDto | null>('get_current_battle');
+}
+
+export async function getCurrentPhase(): Promise<BattlePhase | null> {
+  if (!isTauri) return null;
+  return invoke<BattlePhase | null>('get_current_phase');
 }
 
 export async function refreshBattle(): Promise<BattlefieldDto | null> {

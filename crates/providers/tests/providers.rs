@@ -4,9 +4,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 
 use neoradar_application::StatsProvider;
-use neoradar_domain::{
-    Battle, Participant, Relation, Server, ShipInfo, StatValue, WeightingConfig, weighted_winrate,
-};
+use neoradar_domain::{Battle, Participant, Relation, Server, ShipInfo, StatValue};
 use neoradar_providers::http::{HttpTransport, TransportError};
 use neoradar_providers::{
     FallbackStatsProvider, VortexOptions, VortexProvider, WG_PUBLIC_APP_ID, WgOptions,
@@ -60,17 +58,6 @@ fn known(stat: StatValue<f64>) -> Option<f64> {
     stat.known()
 }
 
-fn expected_weighted() -> f64 {
-    weighted_winrate(
-        &WeightingConfig::default(),
-        (84.0 / 160.0, 160.0),
-        (0.0, 0.0),
-        (0.0, 0.0),
-        (9.0 / 16.0, 16.0),
-    )
-    .unwrap()
-}
-
 fn wg_routes(info_fixture: &'static str) -> Vec<(&'static str, &'static str)> {
     vec![
         (
@@ -98,7 +85,6 @@ async fn wg_public_maps_account_clan_and_ship_statistics() {
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.into(),
             secondary_server: None,
-            weighting: WeightingConfig::default(),
         },
     )
     .with_progress(Arc::new(move |done, total| {
@@ -112,9 +98,6 @@ async fn wg_public_maps_account_clan_and_ship_statistics() {
     assert!((known(participant.stats.account.winrate).unwrap() - 0.525).abs() < 1e-9);
     assert_eq!(known(participant.stats.ship.battles), Some(16.0));
     assert!((known(participant.stats.ship.winrate).unwrap() - 9.0 / 16.0).abs() < 1e-9);
-    assert!(
-        (known(participant.stats.weighted_winrate).unwrap() - expected_weighted()).abs() < 1e-9
-    );
     assert_eq!(participant.server, Server::Asia);
     assert_eq!(*seen.lock().unwrap(), vec![(0, 1), (1, 1)]);
 }
@@ -128,7 +111,6 @@ async fn wg_hidden_profile_keeps_hidden_stats_and_skips_ship_lookup() {
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.into(),
             secondary_server: None,
-            weighting: WeightingConfig::default(),
         },
     );
 
@@ -136,7 +118,6 @@ async fn wg_hidden_profile_keeps_hidden_stats_and_skips_ship_lookup() {
     let participant = &battle.participants[0];
     assert!(participant.is_hidden);
     assert_eq!(participant.stats.account.battles, StatValue::Hidden);
-    assert_eq!(participant.stats.weighted_winrate, StatValue::Hidden);
 }
 
 #[tokio::test]
@@ -161,7 +142,6 @@ async fn vortex_maps_search_account_clan_and_ship_statistics() {
         ]),
         VortexOptions {
             secondary_server: None,
-            weighting: WeightingConfig::default(),
         },
     )
     .with_progress(Arc::new(move |done, total| {
@@ -176,9 +156,6 @@ async fn vortex_maps_search_account_clan_and_ship_statistics() {
     assert!((known(participant.stats.account.winrate).unwrap() - 0.525).abs() < 1e-9);
     assert!(known(participant.stats.account.avg_exp).is_some());
     assert_eq!(known(participant.stats.ship.battles), Some(16.0));
-    assert!(
-        (known(participant.stats.weighted_winrate).unwrap() - expected_weighted()).abs() < 1e-9
-    );
     assert_eq!(*seen.lock().unwrap(), vec![(0, 1), (1, 1)]);
 }
 
@@ -189,7 +166,6 @@ async fn fallback_uses_vortex_when_wg_public_fails() {
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.into(),
             secondary_server: None,
-            weighting: WeightingConfig::default(),
         },
     );
     let vortex = VortexProvider::new(
@@ -209,7 +185,6 @@ async fn fallback_uses_vortex_when_wg_public_fails() {
         ]),
         VortexOptions {
             secondary_server: None,
-            weighting: WeightingConfig::default(),
         },
     );
     let fallback = FallbackStatsProvider::new(wg, vortex);

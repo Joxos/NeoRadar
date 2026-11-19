@@ -19,7 +19,6 @@ fn main() {
             nation: "usa".into(),
         }],
     });
-    println!("available: {}", dto.available);
     println!(
         "class icons: {:?}",
         dto.class_icons.keys().collect::<Vec<_>>()

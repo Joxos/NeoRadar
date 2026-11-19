@@ -164,6 +164,7 @@ fn visit_completed_replays(
         };
         if !name.to_ascii_lowercase().ends_with(".wowsreplay")
             || name.eq_ignore_ascii_case("temp.wowsreplay")
+            || path.with_extension("wowsreplay.temp").is_file()
         {
             continue;
         }
@@ -316,6 +317,20 @@ mod tests {
 
         let (path, _) = latest_completed_replay(&replay_dir).expect("completed replay");
         assert!(path.ends_with("20260101_130000_B.wowsreplay"));
+    }
+
+    #[test]
+    fn ignores_a_replay_that_still_has_a_temp_companion() {
+        let directory = tempfile::tempdir().unwrap();
+        let replay = directory.path().join("20260101_120000_A.wowsreplay");
+        std::fs::write(&replay, b"incomplete").unwrap();
+        std::fs::write(
+            replay.with_extension("wowsreplay.temp"),
+            b"game is still finalizing",
+        )
+        .unwrap();
+
+        assert!(latest_completed_replay(directory.path()).is_none());
     }
 
     #[test]

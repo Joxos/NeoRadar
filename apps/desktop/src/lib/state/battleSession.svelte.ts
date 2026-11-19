@@ -2,31 +2,34 @@ import { errorMessage } from '../errors';
 import { elapsedSince, formatPlayerStats, mapLabel } from '../format';
 import {
   copyText,
+  getAutoRefresh,
   getCurrentBattle,
+  getCurrentPhase,
   isTauri,
   loadBattle,
   loadBattleResults,
-  loadSampleBattle,
-  loadSampleResults,
   onBattleEnded,
   onBattleProgress,
   onBattleReady,
   onBattleState,
   pickReplay,
   refreshBattle,
+  setAutoRefresh as setAutoRefreshIpc,
   setWatchStatus
 } from '../ipc';
-import type {
-  BattleEndedEvent,
-  BattlePhase,
-  BattleProgressEvent,
-  BattleResultsDto,
-  BattleStateEvent,
-  BattlefieldDto,
-  PlayerDto,
-  ResultTab
+import {
+  BATTLE_PHASE,
+  BATTLE_PROGRESS_STAGE,
+  type BattleEndedEvent,
+  type BattlePhase,
+  type BattleProgressEvent,
+  type BattleResultsDto,
+  type BattleStateEvent,
+  type BattlefieldDto,
+  type PlayerDto,
+  type ResultTab
 } from '../types';
-import type { PreviewOptions } from '../preview';
+import { loadPreviewBattle, type PreviewOptions } from '../preview';
 import { refreshGameAssets } from './gameAssets.svelte';
 import type { RunLog } from './runLog.svelte';
 import type { SettingsController } from './settings.svelte';
@@ -47,13 +50,14 @@ const WATCH_RESULT_LABELS: Record<string, string> = {
  */
 export class BattleSession {
   battle = $state<BattlefieldDto | null>(null);
-  phase = $state<BattlePhase>('idle');
+  phase = $state<BattlePhase>(BATTLE_PHASE.Idle);
   error = $state<string | null>(null);
   progress = $state<BattleProgressEvent | null>(null);
   results = $state<BattleResultsDto | null>(null);
   resultsOpen = $state(false);
   resultTab = $state<ResultTab>('personal');
   now = $state(Date.now());
+  autoRefresh = $state(true);
 
   elapsed = $derived(this.battle ? elapsedSince(this.battle.startedAt, this.now) : '—');
 
@@ -84,8 +88,11 @@ export class BattleSession {
     this.#alive = true;
     this.log.push('info', '应用已启动');
     this.#timer = setInterval(() => {
-      // The clock freezes once the battle has ended.
-      if (this.phase !== 'ended') {
+      // Live battles tick; ended and historical battles are frozen.
+      if (
+        this.phase !== BATTLE_PHASE.Ended &&
+        this.phase !== BATTLE_PHASE.Historical
+      ) {
         this.now = Date.now();
       }
     }, 1000);
@@ -104,6 +111,17 @@ export class BattleSession {
     this.#listeners = [];
   }
 
+  async setAutoRefresh(enabled: boolean): Promise<void> {
+    this.autoRefresh = enabled;
+    try {
+      await setAutoRefreshIpc(enabled);
+    } catch (cause) {
+      const text = errorMessage(cause);
+      this.log.push('error', `自动刷新切换失败：${text}`, 'settings');
+      this.#toast.notify(text);
+    }
+  }
+
   async #run(options: PreviewOptions, afterBootstrap?: () => void): Promise<void> {
     const listeners: Array<() => void> = [];
     listeners.push(await onBattleState((payload) => this.#handleBattleState(payload)));
@@ -118,6 +136,13 @@ export class BattleSession {
       return;
     }
     this.#listeners = listeners;
+    void getAutoRefresh()
+      .then((enabled) => {
+        this.autoRefresh = enabled;
+      })
+      .catch(() => {
+        // The backend default is enabled; keep the local default.
+      });
 
     await this.#bootstrap(options);
     if (this.#alive) {
@@ -131,7 +156,7 @@ export class BattleSession {
     } catch (cause) {
       const text = errorMessage(cause);
       this.error = text;
-      this.phase = 'error';
+      this.phase = BATTLE_PHASE.Error;
       this.log.push('error', `设置读取失败：${text}`, 'settings');
       return;
     }
@@ -141,19 +166,19 @@ export class BattleSession {
         this.#settings.overrideGamePath('preview');
       }
       if (options.empty) {
-        this.phase = 'idle';
+        this.phase = BATTLE_PHASE.Idle;
         this.log.push('info', '预览：空对局布局', 'preview');
         return;
       }
-      this.phase = 'loading';
-      this.progress = { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
+      this.phase = BATTLE_PHASE.Loading;
+      this.progress = { stage: BATTLE_PROGRESS_STAGE.Source, done: 0, total: 0, message: '正在读取战斗文件' };
       try {
-        this.#applyBattle(await loadSampleBattle());
+        this.#applyBattle(await loadPreviewBattle());
         this.log.push('info', '浏览器预览：使用样例对局', 'preview');
       } catch (cause) {
         const text = errorMessage(cause);
         this.error = text;
-        this.phase = 'error';
+        this.phase = BATTLE_PHASE.Error;
         this.progress = null;
         this.log.push('error', text, 'preview');
       }
@@ -172,14 +197,15 @@ export class BattleSession {
     }
 
     if (!this.#settings.value?.gamePath) {
-      this.phase = 'idle';
+      this.phase = BATTLE_PHASE.Idle;
       this.log.push('warn', '尚未设置游戏目录，等待配置', 'settings');
       return;
     }
 
     const current = await getCurrentBattle().catch(() => null);
     if (current) {
-      this.#applyBattle(current);
+      const phase = (await getCurrentPhase().catch(() => null)) ?? BATTLE_PHASE.Ready;
+      this.#applyBattle(current, phase);
       this.log.push('info', '已恢复当前对局', 'load');
       return;
     }
@@ -187,7 +213,7 @@ export class BattleSession {
     await this.refresh();
   }
 
-  #applyBattle(dto: BattlefieldDto): void {
+  #applyBattle(dto: BattlefieldDto, phase: BattlePhase = BATTLE_PHASE.Ready): void {
     const key = `${dto.startedAt ?? ''}|${dto.mapName ?? ''}|${dto.allies.length}v${dto.enemies.length}|${dto.allies[0]?.name ?? ''}`;
     if (key !== this.#loadedKey) {
       this.#loadedKey = key;
@@ -198,7 +224,7 @@ export class BattleSession {
       );
     }
     this.battle = dto;
-    this.phase = 'ready';
+    this.phase = phase;
     this.error = null;
     this.progress = null;
     this.results = null;
@@ -207,33 +233,41 @@ export class BattleSession {
   }
 
   #handleBattleState(payload: BattleStateEvent): void {
-    if (payload.phase === 'loading') {
-      this.phase = 'loading';
+    if (payload.phase === BATTLE_PHASE.Loading) {
+      this.phase = BATTLE_PHASE.Loading;
       this.error = null;
       this.#resetProgressLog();
-      this.progress ??= { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
-    } else if (payload.phase === 'error') {
-      this.phase = 'error';
+      this.progress ??= {
+        stage: BATTLE_PROGRESS_STAGE.Source,
+        done: 0,
+        total: 0,
+        message: '正在读取战斗文件'
+      };
+    } else if (payload.phase === BATTLE_PHASE.Error) {
+      this.phase = BATTLE_PHASE.Error;
       this.progress = null;
       if (payload.message) {
         this.error = payload.message;
         // The Rust side already logged this failure; keep only the UI copy.
         this.log.push('error', payload.message, 'load', false);
       }
-    } else if (payload.phase === 'ready') {
-      this.phase = 'ready';
+    } else if (
+      payload.phase === BATTLE_PHASE.Ready ||
+      payload.phase === BATTLE_PHASE.Historical
+    ) {
+      this.phase = payload.phase;
       this.error = null;
       this.progress = null;
     }
   }
 
   #handleBattleProgress(payload: BattleProgressEvent): void {
-    if (payload.stage === 'done') {
+    if (payload.stage === BATTLE_PROGRESS_STAGE.Done) {
       this.progress = null;
       return;
     }
     this.progress = payload;
-    if (payload.stage !== 'stats' || payload.total === 0) {
+    if (payload.stage !== BATTLE_PROGRESS_STAGE.Stats || payload.total === 0) {
       return;
     }
     if (payload.done === 0) {
@@ -257,7 +291,7 @@ export class BattleSession {
     if (!this.battle) {
       return;
     }
-    this.phase = 'ended';
+    this.phase = BATTLE_PHASE.Ended;
     const name = payload.replayPath.split(/[\\/]/).pop() ?? '回放';
     this.log.push('success', `战斗结束：${name}`, 'results');
     this.#toast.notify(`战斗结束：${name}`);
@@ -285,13 +319,30 @@ export class BattleSession {
     }
   }
 
+  async #previewBattle(): Promise<void> {
+    this.#resetProgressLog();
+    this.phase = BATTLE_PHASE.Loading;
+    this.error = null;
+    this.progress = { stage: BATTLE_PROGRESS_STAGE.Source, done: 0, total: 0, message: '正在读取战斗文件' };
+    try {
+      this.#applyBattle(await loadPreviewBattle());
+    } catch (cause) {
+      const text = errorMessage(cause);
+      this.error = text;
+      this.phase = BATTLE_PHASE.Error;
+      this.progress = null;
+      this.log.push('error', text, 'preview');
+      this.#toast.notify(text);
+    }
+  }
+
   async refresh(): Promise<void> {
     if (!isTauri) {
-      await this.previewSample();
+      await this.#previewBattle();
       return;
     }
     if (!this.#settings.value?.gamePath) {
-      this.phase = 'idle';
+      this.phase = BATTLE_PHASE.Idle;
       this.error = null;
       this.progress = null;
       this.log.push('warn', '尚未设置游戏目录', 'settings');
@@ -300,8 +351,8 @@ export class BattleSession {
     }
     this.#resetProgressLog();
     this.error = null;
-    this.phase = 'loading';
-    this.progress = { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
+    this.phase = BATTLE_PHASE.Loading;
+    this.progress = { stage: BATTLE_PROGRESS_STAGE.Source, done: 0, total: 0, message: '正在读取战斗文件' };
     this.log.push('info', '开始加载最近对局', 'load');
     try {
       const dto = await refreshBattle();
@@ -309,7 +360,7 @@ export class BattleSession {
         this.#applyBattle(dto);
       } else {
         this.battle = null;
-        this.phase = 'idle';
+        this.phase = BATTLE_PHASE.Idle;
         this.error = null;
         this.progress = null;
         this.log.push('info', '未检测到 tempArenaInfo，等待对局', 'load');
@@ -317,34 +368,12 @@ export class BattleSession {
     } catch (cause) {
       const text = errorMessage(cause);
       if (text.includes('正在加载')) {
-        this.phase = 'loading';
+        this.phase = BATTLE_PHASE.Loading;
         return;
       }
       this.error = text;
-      this.phase = 'error';
+      this.phase = BATTLE_PHASE.Error;
       this.progress = null;
-      this.#toast.notify(text);
-    }
-  }
-
-  async previewSample(): Promise<void> {
-    this.#resetProgressLog();
-    this.phase = 'loading';
-    this.error = null;
-    this.progress = { stage: 'source', done: 0, total: 0, message: '正在读取战斗文件' };
-    this.log.push('info', '载入样例对局', 'preview');
-    try {
-      this.#applyBattle(await loadSampleBattle());
-      if (isTauri) {
-        // The checked-in sample demo pairs with the checked-in settlement.
-        this.results = await loadSampleResults();
-      }
-    } catch (cause) {
-      const text = errorMessage(cause);
-      this.error = text;
-      this.phase = 'error';
-      this.progress = null;
-      this.log.push('error', text, 'preview');
       this.#toast.notify(text);
     }
   }
@@ -356,26 +385,41 @@ export class BattleSession {
         return;
       }
       this.#resetProgressLog();
-      this.phase = 'loading';
+      this.phase = BATTLE_PHASE.Loading;
       this.error = null;
-      this.progress = { stage: 'source', done: 0, total: 0, message: '正在读取回放文件' };
+      this.progress = {
+        stage: BATTLE_PROGRESS_STAGE.Source,
+        done: 0,
+        total: 0,
+        message: '正在读取回放文件'
+      };
       this.log.push('info', `打开回放：${path.split(/[\\/]/).pop() ?? path}`, 'load');
-      this.#applyBattle(await loadBattle(path));
-      if (path.toLowerCase().endsWith('.wowsreplay')) {
+      const historical = path.toLowerCase().endsWith('.wowsreplay');
+      if (historical) {
+        // Otherwise the arena watcher would replace this replay a few seconds
+        // later with the current live battle.
+        await this.setAutoRefresh(false);
+      }
+      this.#applyBattle(
+        await loadBattle(path),
+        historical ? BATTLE_PHASE.Historical : BATTLE_PHASE.Ready
+      );
+      if (historical) {
         // A completed replay carries its settlement: load it silently so the
-        // 结算 button appears (historical demos used to have no entry point).
+        // 结算 button appears.
         void this.#loadResults(path, false);
       }
     } catch (cause) {
       const text = errorMessage(cause);
       this.error = text;
-      this.phase = 'error';
+      this.phase = BATTLE_PHASE.Error;
       this.progress = null;
       this.#toast.notify(text);
     }
   }
 
-  async toggleWatch(player: PlayerDto, status: string): Promise<void> {    if (player.accountId === null) {
+  async toggleWatch(player: PlayerDto, status: string): Promise<void> {
+    if (player.accountId === null) {
       this.log.push('warn', `${player.name} 没有账号 ID（可能是机器人）`, 'watch');
       this.#toast.notify('该玩家没有账号 ID（可能是机器人）');
       return;

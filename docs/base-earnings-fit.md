@@ -90,9 +90,11 @@ init_credits ≈ -60,297
 
 ## 4. 复跑
 
+在仓库根目录：
+
 ```powershell
 & 'C:\Users\xyg\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe' `
-  'D:\source\dsh\NeoApeRadar\scratch-shots\base-earnings-fit\fit_base_earnings.py'
+  '.\scratch-shots\base-earnings-fit\fit_base_earnings.py'
 ```
 
 产物：`report.md`（完整分析）、`dataset.csv`（629 行特征）、`credits_subset.csv`（30 行银币）、`model.json`（推荐 NNLS / OLS 参考 / 系数 / CI）、`metrics.json`（各模型 CV）、`verification.json`（837 名玩家的 interaction/击杀/exp 校验）。

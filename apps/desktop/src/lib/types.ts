@@ -24,7 +24,6 @@ export interface PlayerStatsDto {
   soloWinrate: StatDto;
   div2Winrate: StatDto;
   div3Winrate: StatDto;
-  weightedWinrate: StatDto;
 }
 
 export interface ShipDto {
@@ -65,11 +64,7 @@ export interface PlayerDto {
 }
 
 export interface AggregateDto {
-  players: number;
-  validPlayers: number;
   avgAccountWinrate: number | null;
-  avgWeightedWinrate: number | null;
-  avgBattles: number | null;
   avgShipWinrate: number | null;
   avgShipDmg: number | null;
 }
@@ -83,7 +78,6 @@ export interface BattlefieldDto {
   enemies: PlayerDto[];
   allyAggregate: AggregateDto;
   enemyAggregate: AggregateDto;
-  outputText: string;
   dataSource: string;
 }
 
@@ -93,7 +87,6 @@ export interface AppInfoDto {
 }
 
 export interface SettingsDto {
-  version: number;
   gamePath: string;
   server: string;
   secondaryServerEnabled: boolean;
@@ -103,25 +96,35 @@ export interface SettingsDto {
   maxAttempts: number;
   requestDelayMs: number;
   shipNameLanguage: string;
-  outputTemplate: string;
-  outputChunk: boolean;
-  weightSolo: number;
-  weightDiv2: number;
-  weightDiv3: number;
-  shipMaxWeight: number;
-  shipBattlesAtMaxWeight: number;
-  theme: string;
 }
 
-export type BattlePhase = 'idle' | 'loading' | 'ready' | 'error' | 'ended';
+export const BATTLE_PHASE = {
+  Idle: 'idle',
+  Loading: 'loading',
+  Ready: 'ready',
+  Historical: 'historical',
+  Ended: 'ended',
+  Error: 'error'
+} as const;
+
+export type BattlePhase = (typeof BATTLE_PHASE)[keyof typeof BATTLE_PHASE];
+
+export const BATTLE_PROGRESS_STAGE = {
+  Source: 'source',
+  Stats: 'stats',
+  Done: 'done'
+} as const;
+
+export type BattleProgressStage =
+  (typeof BATTLE_PROGRESS_STAGE)[keyof typeof BATTLE_PROGRESS_STAGE];
 
 export interface BattleStateEvent {
-  phase: string;
+  phase: BattlePhase;
   message: string | null;
 }
 
 export interface BattleProgressEvent {
-  stage: string;
+  stage: BattleProgressStage;
   done: number;
   total: number;
   message: string;
@@ -372,8 +375,6 @@ export interface GameAssetDto {
 
 /** Everything the UI needs from the game client for one battle. */
 export interface GameAssetsDto {
-  available: boolean;
-  note: string | null;
   shipIcons: Record<string, GameAssetDto>;
   shipDeadIcons: Record<string, GameAssetDto>;
   classIcons: Record<string, GameAssetDto>;

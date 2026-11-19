@@ -1051,7 +1051,7 @@ planes_killed_* 汇总、ships_lost、planes_lost、pt_reward_boost/slow。
 
 结算 JSON 在整局数据里的占比：原始约 143 KB，解压后的包流 7.9 MB，约 **1.8%**；但它承载了四个结算标签的全部原料。
 
-## 6. 对 NeoApeRadar 的接入现状（15.10）
+## 6. 对 NeoRadar 的接入现状（15.10）
 
 `crates/infrastructure/src/replay_results.rs` 现在负责四页结算的原料，经济公式拆到 `crates/infrastructure/src/replay_results/economy.rs`：
 

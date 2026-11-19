@@ -1,6 +1,7 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
-use neoradar_application::LoadedBattle;
 use neoradar_domain::{
     AccountStats, Battlefield, MarkOfExcellence, Participant, PlayerStats, ShipInfo, ShipStats,
     StatValue, TeamAggregate,
@@ -8,6 +9,27 @@ use neoradar_domain::{
 use neoradar_infrastructure::{
     BattleAchievement, BattleEconomy, BattleResultPlayer, BattleResults, SelfReport,
 };
+
+// The frontend also owns idle/ended; Rust does not emit every protocol value.
+#[allow(dead_code)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BattlePhase {
+    Idle,
+    Loading,
+    Ready,
+    Historical,
+    Ended,
+    Error,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BattleProgressStage {
+    Source,
+    Stats,
+    Done,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -20,20 +42,11 @@ pub struct BattlefieldDto {
     pub enemies: Vec<PlayerDto>,
     pub ally_aggregate: AggregateDto,
     pub enemy_aggregate: AggregateDto,
-    pub output_text: String,
     pub data_source: String,
 }
 
 impl BattlefieldDto {
-    pub fn from_loaded(loaded: &LoadedBattle, data_source: &str) -> Self {
-        Self::from_battlefield(&loaded.battlefield, &loaded.output_text, data_source)
-    }
-
-    pub fn from_battlefield(
-        battlefield: &Battlefield,
-        output_text: &str,
-        data_source: &str,
-    ) -> Self {
+    pub fn from_battlefield(battlefield: &Battlefield, data_source: &str) -> Self {
         Self {
             battle_type: battlefield.battle_type.clone(),
             map_name: battlefield.map_name.clone(),
@@ -53,7 +66,6 @@ impl BattlefieldDto {
                 .collect(),
             ally_aggregate: AggregateDto::from_aggregate(&battlefield.ally_aggregate),
             enemy_aggregate: AggregateDto::from_aggregate(&battlefield.enemy_aggregate),
-            output_text: output_text.to_string(),
             data_source: data_source.to_string(),
         }
     }
@@ -62,11 +74,7 @@ impl BattlefieldDto {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AggregateDto {
-    pub players: usize,
-    pub valid_players: usize,
     pub avg_account_winrate: Option<f64>,
-    pub avg_weighted_winrate: Option<f64>,
-    pub avg_battles: Option<f64>,
     pub avg_ship_winrate: Option<f64>,
     pub avg_ship_dmg: Option<f64>,
 }
@@ -74,11 +82,7 @@ pub struct AggregateDto {
 impl AggregateDto {
     fn from_aggregate(aggregate: &TeamAggregate) -> Self {
         Self {
-            players: aggregate.players,
-            valid_players: aggregate.valid_players,
             avg_account_winrate: aggregate.avg_account_winrate,
-            avg_weighted_winrate: aggregate.avg_weighted_winrate,
-            avg_battles: aggregate.avg_battles,
             avg_ship_winrate: aggregate.avg_ship_winrate,
             avg_ship_dmg: aggregate.avg_ship_dmg,
         }
@@ -176,6 +180,8 @@ pub struct BattleResultPlayerDto {
     pub achievements: Vec<BattleAchievement>,
 }
 
+type RosterExtras = HashMap<i64, (Option<i64>, Option<String>, Option<MarkOfExcellence>)>;
+
 impl BattleResultsDto {
     pub fn from_results(
         results: BattleResults,
@@ -204,10 +210,7 @@ impl BattleResultsDto {
 
         // The replay has no clan color / mastery / MoE; join them in from the
         // live roster (the same providers that feed the main screen).
-        let roster_extras: std::collections::HashMap<
-            i64,
-            (Option<i64>, Option<String>, Option<MarkOfExcellence>),
-        > = current
+        let roster_extras: RosterExtras = current
             .map(|battlefield| {
                 battlefield
                     .allies
@@ -264,10 +267,7 @@ impl BattleResultsDto {
 
 fn map_player(
     player: BattleResultPlayer,
-    roster_extras: &std::collections::HashMap<
-        i64,
-        (Option<i64>, Option<String>, Option<MarkOfExcellence>),
-    >,
+    roster_extras: &RosterExtras,
     self_account: i64,
     self_team_id: Option<u32>,
     catalog: &neoradar_infrastructure::ShipCatalog,
@@ -340,7 +340,6 @@ pub struct PlayerStatsDto {
     pub solo_winrate: StatDto,
     pub div2_winrate: StatDto,
     pub div3_winrate: StatDto,
-    pub weighted_winrate: StatDto,
 }
 
 impl PlayerStatsDto {
@@ -351,7 +350,6 @@ impl PlayerStatsDto {
             solo_winrate: StatDto::from_stat(&stats.solo_winrate),
             div2_winrate: StatDto::from_stat(&stats.div2_winrate),
             div3_winrate: StatDto::from_stat(&stats.div3_winrate),
-            weighted_winrate: StatDto::from_stat(&stats.weighted_winrate),
         }
     }
 }
@@ -486,7 +484,7 @@ mod tests {
             server: Server::Asia,
             participants: vec![self_player, enemy],
         });
-        let current = BattlefieldDto::from_battlefield(&battlefield, "", "Fixture");
+        let current = BattlefieldDto::from_battlefield(&battlefield, "Fixture");
 
         let results = BattleResults {
             account_id: 42,
@@ -545,7 +543,7 @@ mod tests {
             server: Server::Asia,
             participants: vec![self_player],
         });
-        let current = BattlefieldDto::from_battlefield(&battlefield, "", "Fixture");
+        let current = BattlefieldDto::from_battlefield(&battlefield, "Fixture");
         let results = BattleResults {
             account_id: 42,
             winner_team_id: Some(0),
@@ -567,5 +565,46 @@ mod tests {
         );
         assert_eq!(dto.map_name.as_deref(), Some("spaces/46_Estuary"));
         assert_eq!(dto.battle_type.as_deref(), Some("pvp"));
+    }
+
+    #[test]
+    fn battle_phases_match_the_frontend_contract() {
+        for (phase, expected) in [
+            (BattlePhase::Idle, "\"idle\""),
+            (BattlePhase::Loading, "\"loading\""),
+            (BattlePhase::Ready, "\"ready\""),
+            (BattlePhase::Historical, "\"historical\""),
+            (BattlePhase::Ended, "\"ended\""),
+            (BattlePhase::Error, "\"error\""),
+        ] {
+            assert_eq!(serde_json::to_string(&phase).unwrap(), expected);
+        }
+        for (stage, expected) in [
+            (BattleProgressStage::Source, "\"source\""),
+            (BattleProgressStage::Stats, "\"stats\""),
+            (BattleProgressStage::Done, "\"done\""),
+        ] {
+            assert_eq!(serde_json::to_string(&stage).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn checked_in_sample_battle_matches_the_contract() {
+        let dto: BattlefieldDto =
+            serde_json::from_str(include_str!("../../public/sample-battle.json"))
+                .expect("sample battle fixture");
+        assert_eq!(dto.allies.len(), 12);
+        assert_eq!(dto.enemies.len(), 12);
+        assert_eq!(dto.data_source, "Vortex");
+        assert!(dto.allies.iter().any(|player| player.relation == "self"));
+    }
+
+    #[test]
+    fn checked_in_sample_results_match_the_contract() {
+        let dto: BattleResultsDto =
+            serde_json::from_str(include_str!("../../public/sample-results.json"))
+                .expect("sample results fixture");
+        assert_eq!(dto.players.len(), 24);
+        assert!(dto.players.iter().any(|player| player.self_player));
     }
 }

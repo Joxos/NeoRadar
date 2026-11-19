@@ -7,7 +7,7 @@ use neoradar_infrastructure::{FileBattleSource, ShipCatalog, read_battle_results
 use neoradar_lib::{BattleResultsDto, BattlefieldDto};
 use neoradar_providers::{ReqwestTransport, TransportOptions, VortexOptions, VortexProvider};
 
-/// Regenerate the checked-in demo from a real replay.
+/// Regenerate the checked-in test fixtures from a real replay.
 ///
 /// The battle roster comes from the replay metadata, while account/ship
 /// statistics and clan tags come from the live Vortex API. No rows are
@@ -40,14 +40,13 @@ fn main() {
         transport,
         VortexOptions {
             secondary_server: None,
-            weighting: Default::default(),
         },
     );
-    let intake = BattleIntake::new(source, provider, "Vortex").with_chunking(true);
-    let loaded = runtime
+    let intake = BattleIntake::new(source, provider);
+    let battlefield = runtime
         .block_on(intake.load(replay))
         .expect("load real replay");
-    let battle = BattlefieldDto::from_loaded(&loaded, "Vortex");
+    let battle = BattlefieldDto::from_battlefield(&battlefield, "Vortex");
 
     let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public");
     std::fs::create_dir_all(&public).expect("public directory");
@@ -67,7 +66,7 @@ fn main() {
     .expect("write results sample");
 
     println!(
-        "wrote demo: {}/{} players, map={:?}, source={}",
+        "wrote fixtures: {}/{} players, map={:?}, source={}",
         battle.allies.len(),
         battle.enemies.len(),
         battle.map_name,

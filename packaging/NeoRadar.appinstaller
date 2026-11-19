@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <AppInstaller
-  Uri="__BASE_URL__/NeoApeRadar.appinstaller"
+  Uri="__BASE_URL__/NeoRadar.appinstaller"
   Version="__VERSION__"
   xmlns="http://schemas.microsoft.com/appx/appinstaller/2021">
   <MainPackage

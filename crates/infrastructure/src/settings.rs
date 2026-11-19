@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use neoradar_domain::{DEFAULT_TEMPLATE, Server, ShipNameLanguage, WeightingConfig};
+use neoradar_domain::{Server, ShipNameLanguage};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -9,7 +9,6 @@ use crate::paths::settings_file;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
-    pub version: u32,
     pub game_path: String,
     /// `auto`, `ru`, `eu`, `na`, `asia`, `cn`.
     pub server: String,
@@ -21,20 +20,11 @@ pub struct Settings {
     pub max_attempts: u32,
     pub request_delay_ms: u64,
     pub ship_name_language: String,
-    pub output_template: String,
-    pub output_chunk: bool,
-    pub weight_solo: f64,
-    pub weight_div2: f64,
-    pub weight_div3: f64,
-    pub ship_max_weight: f64,
-    pub ship_battles_at_max_weight: f64,
-    pub theme: String,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            version: 1,
             game_path: String::new(),
             server: "auto".to_string(),
             secondary_server_enabled: false,
@@ -44,27 +34,11 @@ impl Default for Settings {
             max_attempts: 3,
             request_delay_ms: 100,
             ship_name_language: "zh-cn".to_string(),
-            output_template: DEFAULT_TEMPLATE.to_string(),
-            output_chunk: true,
-            weight_solo: 5.0,
-            weight_div2: 2.0,
-            weight_div3: 1.0,
-            ship_max_weight: 20.0,
-            ship_battles_at_max_weight: 60.0,
-            theme: "dark".to_string(),
         }
     }
 }
 
 impl Settings {
-    pub fn configured_server(&self) -> Option<Server> {
-        if self.server.eq_ignore_ascii_case("auto") {
-            None
-        } else {
-            Server::from_realm(&self.server)
-        }
-    }
-
     pub fn secondary_server(&self) -> Option<Server> {
         if self.secondary_server_enabled {
             Server::from_realm(&self.secondary_server)
@@ -75,16 +49,6 @@ impl Settings {
 
     pub fn ship_language(&self) -> ShipNameLanguage {
         ShipNameLanguage::from_code(&self.ship_name_language).unwrap_or(ShipNameLanguage::Auto)
-    }
-
-    pub fn weighting(&self) -> WeightingConfig {
-        WeightingConfig {
-            account_solo_weight: self.weight_solo,
-            account_div2_weight: self.weight_div2,
-            account_div3_weight: self.weight_div3,
-            ship_max_weight_percent: self.ship_max_weight,
-            ship_battles_at_max_weight: self.ship_battles_at_max_weight,
-        }
     }
 
     pub fn validate(&self) -> Result<(), String> {
@@ -109,19 +73,6 @@ impl Settings {
         }
         if self.request_delay_ms > 2_000 {
             return Err("请求间隔不能超过 2000ms".into());
-        }
-        for (name, value) in [
-            ("单人权重", self.weight_solo),
-            ("双排权重", self.weight_div2),
-            ("三排权重", self.weight_div3),
-            ("单船最大权重", self.ship_max_weight),
-        ] {
-            if !value.is_finite() || value < 0.0 {
-                return Err(format!("{name} 必须是非负数"));
-            }
-        }
-        if !self.ship_battles_at_max_weight.is_finite() || self.ship_battles_at_max_weight < 0.0 {
-            return Err("单船权重封顶场次必须是非负数".into());
         }
         Ok(())
     }
@@ -153,10 +104,6 @@ impl Default for SettingsStore {
 impl SettingsStore {
     pub fn new(path: impl Into<PathBuf>) -> Self {
         Self { path: path.into() }
-    }
-
-    pub fn path(&self) -> &Path {
-        &self.path
     }
 
     pub fn load(&self) -> Settings {
@@ -198,8 +145,6 @@ mod tests {
         assert_eq!(settings.server, "auto");
         assert_eq!(settings.api_type, "auto");
         assert_eq!(settings.max_attempts, 3);
-        assert!(settings.output_chunk);
-        assert_eq!(settings.weighting().account_solo_weight, 5.0);
         assert!(settings.validate().is_ok());
     }
 
@@ -210,7 +155,6 @@ mod tests {
         let settings = Settings {
             game_path: r"C:\Games\World_of_Warships".into(),
             server: "ASIA".into(),
-            output_template: "hello {AllyAvgBattles}".into(),
             ..Settings::default()
         };
 

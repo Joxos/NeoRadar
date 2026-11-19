@@ -39,7 +39,6 @@
       onretry={() => void session.refresh()}
       onopen={() => void session.openReplay()}
       onsetup={onsettings}
-      onsample={() => void session.previewSample()}
     />
   </aside>
   <TeamTable

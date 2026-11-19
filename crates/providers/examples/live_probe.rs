@@ -24,7 +24,6 @@ fn main() {
             WgOptions {
                 app_id: WG_PUBLIC_APP_ID.to_string(),
                 secondary_server: None,
-                weighting: Default::default(),
             },
         );
         let participant = Participant::new(
@@ -60,8 +59,8 @@ fn main() {
             player.is_hidden
         );
         println!(
-            "ship battles={:?} winrate={:?} weighted={:?}",
-            player.stats.ship.battles, player.stats.ship.winrate, player.stats.weighted_winrate
+            "ship battles={:?} winrate={:?}",
+            player.stats.ship.battles, player.stats.ship.winrate
         );
         assert_ne!(player.stats.account.battles, StatValue::Unavailable);
     });

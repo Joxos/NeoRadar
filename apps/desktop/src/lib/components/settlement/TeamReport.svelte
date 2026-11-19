@@ -105,8 +105,7 @@
     ship: { battles: UNAVAILABLE, winrate: UNAVAILABLE, avgDmg: UNAVAILABLE },
     soloWinrate: UNAVAILABLE,
     div2Winrate: UNAVAILABLE,
-    div3Winrate: UNAVAILABLE,
-    weightedWinrate: UNAVAILABLE
+    div3Winrate: UNAVAILABLE
   };
 
   /** Right-click targets the roster participant so tagging works like the roster. */

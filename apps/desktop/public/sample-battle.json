@@ -62,10 +62,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.0
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4823676899332854
         }
       },
       "watchStatus": "none",
@@ -129,10 +125,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5273516304307011
         }
       },
       "watchStatus": "none",
@@ -196,10 +188,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5395045927278582
         }
       },
       "watchStatus": "none",
@@ -263,10 +251,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4969961110689225
         }
       },
       "watchStatus": "none",
@@ -330,10 +314,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.48685483265934953
         }
       },
       "watchStatus": "none",
@@ -397,10 +377,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.6428571428571429
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5206554040301241
         }
       },
       "watchStatus": "none",
@@ -464,10 +440,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4977061587853033
         }
       },
       "watchStatus": "none",
@@ -531,10 +503,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.6818181818181818
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.48824587981453427
         }
       },
       "watchStatus": "none",
@@ -596,10 +564,6 @@
           "value": null
         },
         "div3Winrate": {
-          "state": "unavailable",
-          "value": null
-        },
-        "weightedWinrate": {
           "state": "unavailable",
           "value": null
         }
@@ -665,10 +629,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.42857142857142855
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5466788361403243
         }
       },
       "watchStatus": "none",
@@ -732,10 +692,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.4852941176470588
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5102057011277645
         }
       },
       "watchStatus": "none",
@@ -799,10 +755,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 1.0
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5115414224779479
         }
       },
       "watchStatus": "none",
@@ -868,10 +820,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.0
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4772685282547127
         }
       },
       "watchStatus": "none",
@@ -935,10 +883,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5180975038458682
         }
       },
       "watchStatus": "none",
@@ -1002,10 +946,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.5790960451977402
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5260771956150223
         }
       },
       "watchStatus": "none",
@@ -1069,10 +1009,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5918200408997956
         }
       },
       "watchStatus": "none",
@@ -1136,10 +1072,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4178941202973643
         }
       },
       "watchStatus": "none",
@@ -1203,10 +1135,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.6666666666666666
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4922624804803145
         }
       },
       "watchStatus": "none",
@@ -1270,10 +1198,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.575
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.5236954270349362
         }
       },
       "watchStatus": "none",
@@ -1337,10 +1261,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.44244105409153955
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4737474726954368
         }
       },
       "watchStatus": "none",
@@ -1404,10 +1324,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.5142857142857142
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.520969811952458
         }
       },
       "watchStatus": "none",
@@ -1471,10 +1387,6 @@
         "div3Winrate": {
           "state": "unavailable",
           "value": null
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.45884054956685266
         }
       },
       "watchStatus": "none",
@@ -1538,10 +1450,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.5
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.4964694876223373
         }
       },
       "watchStatus": "none",
@@ -1605,10 +1513,6 @@
         "div3Winrate": {
           "state": "known",
           "value": 0.4
-        },
-        "weightedWinrate": {
-          "state": "known",
-          "value": 0.48673574878348813
         }
       },
       "watchStatus": "none",
@@ -1616,23 +1520,14 @@
     }
   ],
   "allyAggregate": {
-    "players": 12,
-    "validPlayers": 11,
     "avgAccountWinrate": 0.5130017858471675,
-    "avgWeightedWinrate": 0.5098280235632833,
-    "avgBattles": 8374.636363636364,
     "avgShipWinrate": 0.49994818922078893,
     "avgShipDmg": 72258.44694767923
   },
   "enemyAggregate": {
-    "players": 12,
-    "validPlayers": 12,
     "avgAccountWinrate": 0.5023099265062262,
-    "avgWeightedWinrate": 0.49865653058738224,
-    "avgBattles": 7574.916666666667,
     "avgShipWinrate": 0.4472162518791554,
     "avgShipDmg": 73272.3464692991
   },
-  "outputText": "我方 账号 51.3% · 单船 50.0%  ｜  敌方 账号 50.2% · 单船 44.7%\n账号场均 8,375 / 7,575  ｜  单船场均伤害 72,258 / 73,272\n数据来源：Vortex · 仅供参考",
   "dataSource": "Vortex"
 }

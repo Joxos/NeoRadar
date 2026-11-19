@@ -1,8 +1,6 @@
-use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use serde::de::DeserializeOwned;
 use serde_json::Value;
 use thiserror::Error;
 use tokio::sync::Mutex;
@@ -77,7 +75,7 @@ impl ReqwestTransport {
     pub fn new(options: &TransportOptions) -> Result<Self, TransportError> {
         let mut builder = reqwest::Client::builder()
             .timeout(options.timeout)
-            .user_agent(format!("NeoApeRadar/{}", env!("CARGO_PKG_VERSION")));
+            .user_agent(format!("NeoRadar/{}", env!("CARGO_PKG_VERSION")));
 
         if !options.proxy_url.trim().is_empty() {
             let proxy = reqwest::Proxy::all(options.proxy_url.trim())
@@ -141,10 +139,3 @@ impl HttpTransport for ReqwestTransport {
 fn backoff(attempt: u32) -> Duration {
     Duration::from_millis(350 * u64::from(attempt))
 }
-
-/// Shared dictionary parsing helper for tests and future transports.
-pub fn parse_json<T: DeserializeOwned>(value: Value) -> Result<T, TransportError> {
-    serde_json::from_value(value).map_err(|error| TransportError::Json(error.to_string()))
-}
-
-pub type SharedTransport = Arc<dyn HttpTransport>;

@@ -33,7 +33,6 @@
         <span class="detail-col-title">账号</span>
         <div class="detail-row"><span>场次</span><b>{num(known(account.battles))}</b></div>
         <div class="detail-row"><span>胜率</span><b>{pct(known(account.winrate))}</b></div>
-        <div class="detail-row"><span>加权</span><b>{pct(known(stats.weightedWinrate))}</b></div>
         <div class="detail-row"><span>场均经验</span><b>{num(known(account.avgExp))}</b></div>
       </div>
       <div class="detail-divider"></div>
