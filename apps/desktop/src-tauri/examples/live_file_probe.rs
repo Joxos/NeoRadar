@@ -40,7 +40,7 @@ fn main() {
         ..Settings::default()
     };
     let server = resolve_server(&settings.game_path).expect("server");
-    let catalog = Arc::new(ShipCatalog::bundled().expect("catalog"));
+    let catalog = Arc::new(ShipCatalog::empty());
     let source = FileBattleSource::new(server, catalog, ShipNameLanguage::ZhCn);
     let transport = Arc::new(
         ReqwestTransport::new(&TransportOptions {

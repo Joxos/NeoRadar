@@ -36,5 +36,5 @@ pub use replay_results::{
 };
 pub use server_resolver::{ServerResolveError, resolve_server};
 pub use settings::{Settings, SettingsError, SettingsStore};
-pub use ship_catalog::{CatalogError, ShipCatalog};
+pub use ship_catalog::{CatalogEntry, CatalogError, ShipCatalog};
 pub use watchlist::{WatchListData, WatchListError, WatchListStore};

@@ -161,7 +161,7 @@ async fn load_once(
         ),
     };
 
-    let source = FileBattleSource::new(server, state.catalog.clone(), settings.ship_language());
+    let source = FileBattleSource::new(server, state.catalog_snapshot(), settings.ship_language());
     log::info!(target: "provider", "using {label} · server={}", server.code());
     let intake = BattleIntake::new(source, provider).with_watchlist(state.watchlist.clone());
 

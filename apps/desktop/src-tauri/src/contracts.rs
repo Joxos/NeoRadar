@@ -430,9 +430,20 @@ mod tests {
     use neoradar_domain::{
         Battle, Battlefield, Participant, Relation, Server, ShipClass, ShipInfo, ShipNameLanguage,
     };
-    use neoradar_infrastructure::{BattleResultPlayer, BattleResults, ShipCatalog};
+    use neoradar_infrastructure::{BattleResultPlayer, BattleResults, CatalogEntry, ShipCatalog};
 
     use super::*;
+
+    fn test_catalog() -> ShipCatalog {
+        ShipCatalog::from_entries([CatalogEntry {
+            id: 3_248_404_240,
+            name_zh_cn: "斯塔滕兰".into(),
+            name_en_us: "Statenland".into(),
+            nation: "netherlands".into(),
+            class: ShipClass::Cruiser,
+            tier: 8,
+        }])
+    }
 
     fn player(account_id: i64, name: &str, team_id: u32, ship_id: i64) -> BattleResultPlayer {
         BattleResultPlayer {
@@ -460,7 +471,7 @@ mod tests {
 
     #[test]
     fn maps_results_to_self_team_win_and_catalog_ship() {
-        let catalog = ShipCatalog::bundled().expect("catalog");
+        let catalog = test_catalog();
         let self_ship = ShipInfo {
             id: 3_248_404_240,
             name: "Statenland".into(),
@@ -525,7 +536,7 @@ mod tests {
 
     #[test]
     fn falls_back_to_the_current_battle_map_when_metadata_is_missing() {
-        let catalog = ShipCatalog::bundled().expect("catalog");
+        let catalog = test_catalog();
         let ship = ShipInfo {
             id: 3_248_404_240,
             name: "Statenland".into(),

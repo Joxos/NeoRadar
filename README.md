@@ -78,8 +78,8 @@ target/release/bundle/nsis/latest.json
 - **真实战绩**：WG Public（批量 account list/info/clans + 每名玩家的 ship stats），Vortex（search/account/clans/ship）；每名玩家的取数四条并发，限流器仍按默认 100ms 间隔排队；支持重试、超时、HTTP 代理、隐藏战绩、军团标签。CN/RU 的 Vortex 军团标签通过 `/api/accounts/{id}/clans/` 单独取回。
 - **账号与单船数据**：像海猴雷达一样把账号（场次、胜率）和单船（场次、胜率、场均伤害）做纵列紧凑堆叠，而不是横向铺开；胜率数字沿用旧版 `ColorStyle=2` 的 47/49/52/54/56/60/65% 分段颜色，不再给数字套色块。
 - **成分标签**：方形色块 + 单色符号（▼ 偏低 / ▲ 优秀 / ⊘ 隐藏战绩）；色块是随行高放大的正方形（约 60–78px），相邻行之间只留 2px 左右的分隔缝，色块颜色与数字同一套胜率分段；只保留视觉标签，不显示文字名单，也不再显示“有效人数”。
-- **船只目录与图标**：内置 1026 艘船的 2026 版百科数据（中/英名称、舰种、等级、国家）；舰种图标运行时从游戏客户端解包（`gui/fla/minimap/ship_icons/minimap_*.svg`，战列双斜杠、巡洋单斜杠、驱逐三角，另有航母/潜艇），源文件为竖向 9:16，左侧顺时针 90°、右侧逆时针 90°，盾牌尖端朝中栏，不做水平镜像；源文件是给亮色面的 `#333/白`，暗色主题整体反转。等级罗马数字移到船名行（与船名同级），不再挤在舰种图标旁边。
-- **测试 fixture**：`apps/desktop/public/sample-battle.json` 和 `sample-results.json` 由真实 15.10 回放生成，只用于浏览器预览和契约测试，不再作为应用内“载入样例”功能；Tauri 命令与中栏入口已移除。`sample-results.json` 目前由 46_Estuary（2026-11-16）回放生成，`sample-battle.json` 仍是 50_Gold_harbor 的 12v12 数据。重新生成：`cargo run -p neoradar --example generate_sample -- <path-to.wowsreplay>`（对局），`cargo run -p neoradar --example dump_results_sample -- <path-to.wowsreplay>`（结算）。
+- **船只目录与图标**：船只名称/舰种/等级/国家在运行时从游戏客户端 `GameParams.data` + `global.mo` 解析，仓库不保存船只目录；解析失败时回退 `#id`。舰种图标运行时从游戏客户端解包（`gui/fla/minimap/ship_icons/minimap_*.svg`，战列双斜杠、巡洋单斜杠、驱逐三角，另有航母/潜艇），源文件为竖向 9:16，左侧顺时针 90°、右侧逆时针 90°，盾牌尖端朝中栏，不做水平镜像；源文件是给亮色面的 `#333/白`，暗色主题整体反转。等级罗马数字移到船名行（与船名同级），不再挤在舰种图标旁边。
+- **测试 fixture**：`apps/desktop/public/sample-battle.json` 和 `sample-results.json` 由真实 15.10 回放生成，只用于浏览器预览和契约测试，不再作为应用内“载入样例”功能；Tauri 命令与中栏入口已移除。`sample-results.json` 目前由 46_Estuary（2026-11-16）回放生成，`sample-battle.json` 仍是 50_Gold_harbor 的 12v12 数据。重新生成（`WOWS_GAME_PATH` 指向游戏根目录）：`$env:WOWS_GAME_PATH='C:\Games\World_of_Warships'; cargo run -p neoradar --example generate_sample -- <path-to.wowsreplay>`（对局），`cargo run -p neoradar --example dump_results_sample -- <path-to.wowsreplay>`（结算）。
 - **首屏与加载**：应用启动即渲染完整三栏结构；没有 `tempArenaInfo` 时只显示骨架占位和“等待对局”，不伪造数据。加载时不再切换整页，只在中栏显示一条进度条和一行进度小字，玩家数据返回时用真实 `done/total` 更新。
 - **日志**：战力对比图下方 RUN LOG 是当前会话的即时 UI 视图，只有级别和消息；Rust 与前端统一通过 `tauri-plugin-log` 输出到 stdout 和 `%LOCALAPPDATA%\com.joxos.neoradar\logs\NeoRadar.log`，默认 `Info` 级别、单文件 5MB 轮转保留一份。分类包括 `load` / `provider` / `results` / `watch` / `settings` / `update` / `preview` / `ui`。
 - **自己标记**：`tempArenaInfo` 的 relation=0 玩家会显示“你”标记和高亮行。
@@ -154,7 +154,7 @@ docs/                ADR、设计规范与回放结构文档
 - 截图功能与展示已整体移除（标题栏不再有截图按钮）。
 - NSIS 安装包已支持应用内更新检查，更新源为 GitHub Releases 的 `latest.json`；需要仓库 Secrets 配置 updater 私钥。未做 Authenticode 签名时，首次运行 setup 可能有 SmartScreen 提示。
 - 旧版 ApeRadar 的 user.config / WatchList 不迁移；不读取 `%LOCALAPPDATA%\ApeRadar`。
-- 船只目录是内置版本，尚未做自动更新；新船会显示 `#id`。
+- 船只目录在运行时从游戏客户端解析；游戏目录不可用或解析失败时，船只名称回退 `#id`、舰种/等级为未知。
 - 日志文件是单文件轮转（KeepOne），没有长期归档/UI 导出；RUN LOG 只在当前会话内存中，重启清空。
 - 舰种图标、船剪影等游戏素材为 Wargaming 游戏资源，运行时从本地客户端解包、仅作界面兼容使用，仓库不保存游戏内素材；升级大版本后若解包路径变化，`game_assets` 模块需要同步调整。
 - Store 分发暂不支持：当前是 NSIS 侧载发布；如果以后上架 Store，需要单独的 MSIX/Store 打包和数据路径方案。

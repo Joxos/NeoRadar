@@ -5,7 +5,7 @@ NeoRadar 的基础设施适配层：把 Windows 文件系统、游戏目录、�
 ## 职责
 
 - 读取 `tempArenaInfo.json` 和 `.wowsreplay` 中的战斗元数据。
-- 把 `tempArenaInfo.json` 映射成领域 `Battle`，并从内置船只目录补全名称/舰种/等级/国家。
+- 把 `tempArenaInfo.json` 映射成领域 `Battle`，并从游戏客户端解包的船只目录补全名称/舰种/等级/国家。
 - 在已完成回放中提取结算 JSON，并转换成 UI 使用的结算/经济数据模型。
 - 运行时从游戏客户端解包图标、船剪影和本地化文本，不把游戏素材存入仓库。
 - 读写设置、关注名单和用户数据目录，处理并发的原子写入。
@@ -24,7 +24,7 @@ NeoRadar 的基础设施适配层：把 Windows 文件系统、游戏目录、�
 | `replay_results/economy.rs` | 将 `privateDataList` 映射为游戏内“银币与经验”两列 |
 | `server_resolver.rs` | 单服务器自动识别：读取 `profile/clientrunner.log` 最后一个 `Selected realm:` |
 | `settings.rs` | 设置模型、校验、JSON 原子保存、坏文件备份 |
-| `ship_catalog.rs` | 编译进二进制的 `resources/ships.json` 目录，按语言返回 `ShipInfo` |
+| `ship_catalog.rs` | 从游戏 `GameParams.data` + `global.mo` 构建运行时船只目录，按语言返回 `ShipInfo` |
 | `watchlist.rs` | 按服务器/账号保存关注状态，并在加载战斗时应用 |
 
 ## 关键约束

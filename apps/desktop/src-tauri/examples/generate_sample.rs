@@ -26,7 +26,13 @@ fn main() {
         .build()
         .expect("tokio runtime");
 
-    let catalog = Arc::new(ShipCatalog::bundled().expect("catalog"));
+    let catalog = Arc::new(
+        ShipCatalog::from_game(Path::new(
+            &std::env::var("WOWS_GAME_PATH")
+                .expect("set WOWS_GAME_PATH to the installed game directory"),
+        ))
+        .expect("catalog"),
+    );
     let source = FileBattleSource::new(Server::Cn, catalog.clone(), ShipNameLanguage::ZhCn);
     let transport = Arc::new(
         ReqwestTransport::new(&TransportOptions {

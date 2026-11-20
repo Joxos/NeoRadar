@@ -129,7 +129,7 @@ pub async fn load_battle_results(
         Ok(BattleResultsDto::from_results(
             results,
             current.as_ref(),
-            &state.catalog,
+            &state.catalog_snapshot(),
             language,
         ))
     })

@@ -158,7 +158,7 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 - Cargo workspace：`domain` / `application` / `infrastructure` / `providers` / `desktop`，依赖方向符合上面的约束。
 - `tempArenaInfo.json` 与 `.wowsreplay` 读取；Windows 文件共享；二进制头 / 长度上限 / 截断保护；fixture 测试。
 - `StatValue`、账号/单船统计、球队聚合；24 人样例走通 `BattleSource → StatsProvider → Battlefield → DTO`；输出文本链路已移除。
-- 内置 1026 艘船的 2026 版百科目录（中/英名称、舰种、等级、国家）；舰种图标改用游戏 `gui/fla/minimap/ship_icons_self` 的切角图标（BB/CA/DD/CV/SS 五张 SVG，内联 SVG 深/浅色自适应），等级数字跟在图标右侧；文件来源的 `shipId` 会解析成真实舰船。
+- 船只名称/舰种/等级/国家在运行时从游戏 `GameParams.data` + `global.mo` 解析，仓库不保存船只目录；解析失败回退 `#id`/未知；舰种图标改用游戏 `gui/fla/minimap/ship_icons_self` 的切角图标（BB/CA/DD/CV/SS 五张 SVG，内联 SVG 深/浅色自适应），等级数字跟在图标右侧；文件来源的 `shipId` 会解析成真实舰船。
 - WG Public / Vortex Provider：批量 account list/info/clans、每名玩家 ship stats；Vortex search/account/ship；transport 限流（100ms）、重试、超时、HTTP 代理；隐藏战绩、军团标签、fallback。
 - 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。CN Vortex 已用真实玩家 `用户_43255140057` 验证：1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742。
 - **CN 结算验证**：用真实 CN replay 解析出 24 人、胜负、时长、伤害/击杀/经验；结算面板与结束检测已接入。
@@ -177,7 +177,7 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 - 游戏内资产依赖客户端 idx/pkg；GameParams 解析失败时素材不可用，不合成替代；结算字段索引来自内置 wows-constants，不能仅靠安装目录自动推导。
 - CN Vortex 已用真实玩家验证（1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742）；RU 真机链路未验证，仅 fixture。Yuyuko Provider 未接入（当前是通用 HTTP 代理设置）。
 - GitHub Releases 更新链路已接入（需要仓库 Secrets）；Store 分发未做。
-- 船只目录自动更新；旧版 ApeRadar 数据迁移（按决策不做）。
+- 船只目录运行时自动解析；旧版 ApeRadar 数据迁移（按决策不做）。
 - `ts-rs` 类型生成、`vitest` 组件测试、`insta` 快照、结构化文件日志：当前用显式 DTO + 手写 TS 类型 + 断言测试。
 - NSIS 在干净机器上的安装/升级/卸载验收。
 

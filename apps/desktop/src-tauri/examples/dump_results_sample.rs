@@ -14,7 +14,9 @@ fn main() {
         .nth(1)
         .expect("usage: dump_results_sample <path-to.wowsreplay>");
     let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public");
-    let catalog = ShipCatalog::bundled().expect("catalog");
+    let game_root = std::env::var("WOWS_GAME_PATH")
+        .expect("set WOWS_GAME_PATH to the installed game directory");
+    let catalog = ShipCatalog::from_game(Path::new(&game_root)).expect("catalog");
     let results = read_battle_results(Path::new(&replay)).expect("battle results");
     let dto = BattleResultsDto::from_results(results, None, &catalog, ShipNameLanguage::ZhCn);
 

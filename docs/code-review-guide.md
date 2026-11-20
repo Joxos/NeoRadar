@@ -194,7 +194,7 @@ main.rs
 5. `crates/infrastructure/src/settings.rs`：默认值、校验、原子写、坏 JSON 备份。
 6. `crates/infrastructure/src/watchlist.rs`：按服务器/账号持久化、锁。
 7. `crates/infrastructure/src/server_resolver.rs`：`Selected realm:`、单服务器自动识别、失败。
-8. `crates/infrastructure/src/ship_catalog.rs`：内置目录、语言回退、未知船。
+8. `crates/infrastructure/src/ship_catalog.rs`：运行时 GameParams/global.mo、语言回退、未知船。
 9. `crates/infrastructure/tests/arena_files.rs`：共享读、截断、错误头。
 
 要回答：
