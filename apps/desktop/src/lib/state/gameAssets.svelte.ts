@@ -45,18 +45,6 @@ export function achievementName(id: number): string | undefined {
   return gameAssets.current?.achievementNames[String(id)];
 }
 
-export function achievementType(id: number): string | undefined {
-  return gameAssets.current?.achievementTypes[String(id)];
-}
-
-export function achievementDescription(id: number): string | undefined {
-  return gameAssets.current?.achievementDescriptions[String(id)];
-}
-
-export function achievementRestriction(id: number): string | undefined {
-  return gameAssets.current?.achievementRestrictions[String(id)];
-}
-
 export function masteryIconSrc(sign: string | null | undefined): string | undefined {
   return sign ? dataUri(gameAssets.current?.masteryIcons[sign]) : undefined;
 }

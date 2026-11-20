@@ -77,12 +77,6 @@ pub struct GameAssetsDto {
     pub achievement_icons: BTreeMap<String, GameAsset>,
     /// achievement id -> localized name from the client's `global.mo`
     pub achievement_names: BTreeMap<String, String>,
-    /// achievement id -> `IDS_ACHIEVEMENT_TYPE_*` label (e.g. 英勇成就)
-    pub achievement_types: BTreeMap<String, String>,
-    /// achievement id -> the tooltip's condition description
-    pub achievement_descriptions: BTreeMap<String, String>,
-    /// achievement id -> the tooltip's battle-restriction line
-    pub achievement_restrictions: BTreeMap<String, String>,
     /// Mastery badge sign (`Sign_1`, ...) -> `gui/mastery_system/<sign>_big.png`
     pub mastery_icons: BTreeMap<String, GameAsset>,
     /// `p<grade>`/`d<grade>` -> `gui/ship_achievements/excellence_mark*/big/mark_<grade>.png`
@@ -171,8 +165,8 @@ fn ribbon_icon_path(key: &str) -> Option<String> {
     Some(format!("gui/ribbons/ribbon_{name}.png"))
 }
 
-/// `id -> index` (ships) and `id -> achievement meta` (achievements) from
-/// GameParams; the meta feeds the client's `AchievementTooltip` template.
+/// `id -> index` (ships) and `id -> uiName` (achievements) from GameParams;
+/// achievements expose icon and name only.
 #[derive(Default)]
 struct ParamsTables {
     ship_index: HashMap<i64, String>,
@@ -192,15 +186,6 @@ struct ShipMeta {
 #[derive(Default)]
 struct AchMeta {
     ui_name: String,
-    /// `IDS_ACHIEVEMENT_TYPE_*` key part, e.g. `honorable`.
-    ui_type: String,
-    /// Localization key of the battle-restriction line.
-    restriction_ids: String,
-    /// Localization key of the multiplicity line.
-    multiple_ids: String,
-    hide_multiplicity: bool,
-    /// `constants` block used by `%(name)s` placeholders in descriptions.
-    constants: HashMap<String, String>,
 }
 
 fn int_of(value: &Value) -> Option<i64> {
@@ -313,36 +298,8 @@ fn parse_game_params(data: Vec<u8>) -> Result<ParamsTables, GameAssetsError> {
                 );
             }
             "Achievement" if id != 0 => {
-                let constants = field(&param, "constants")
-                    .and_then(dict_of)
-                    .map(|dict| {
-                        dict.inner()
-                            .iter()
-                            .filter_map(|(key, value)| {
-                                let key = match key {
-                                    HashableValue::String(key) => key.inner().clone(),
-                                    _ => return None,
-                                };
-                                Some((key, format_constant(value)?))
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default();
                 let meta = AchMeta {
                     ui_name: if ui_name.is_empty() { index } else { ui_name },
-                    ui_type: field(&param, "uiType")
-                        .and_then(string_of)
-                        .unwrap_or_default(),
-                    restriction_ids: field(&param, "uiRestrictionIDS")
-                        .and_then(string_of)
-                        .unwrap_or_default(),
-                    multiple_ids: field(&param, "multipleIDS")
-                        .and_then(string_of)
-                        .unwrap_or_default(),
-                    hide_multiplicity: field(&param, "uiHideMultiplicity")
-                        .map(|value| matches!(value, Value::Bool(true)))
-                        .unwrap_or(false),
-                    constants,
                 };
                 tables.achievements.insert(id, meta);
             }
@@ -534,39 +491,7 @@ impl GameAssets {
                 .localization
                 .get(&format!("IDS_ACHIEVEMENT_{}", meta.ui_name))
             {
-                dto.achievement_names.insert(key.clone(), name.clone());
-            }
-            if let Some(kind) = self.localization.get(&format!(
-                "IDS_ACHIEVEMENT_TYPE_{}",
-                meta.ui_type.to_uppercase()
-            )) {
-                dto.achievement_types.insert(key.clone(), kind.clone());
-            }
-            if let Some(description) = self
-                .localization
-                .get(&format!("IDS_ACHIEVEMENT_DESCRIPTION_{}", meta.ui_name))
-            {
-                dto.achievement_descriptions.insert(
-                    key.clone(),
-                    render_placeholders(description, &meta.constants),
-                );
-            }
-            // The client's tooltip joins the restriction and multiplicity lines.
-            let restriction = [
-                meta.restriction_ids.as_str(),
-                if meta.hide_multiplicity {
-                    ""
-                } else {
-                    meta.multiple_ids.as_str()
-                },
-            ]
-            .iter()
-            .filter_map(|key| self.localization.get(*key))
-            .map(|text| render_placeholders(text, &meta.constants))
-            .collect::<Vec<_>>()
-            .join(" ");
-            if !restriction.is_empty() {
-                dto.achievement_restrictions.insert(key, restriction);
+                dto.achievement_names.insert(key, name.clone());
             }
         }
         for key in &request.ribbon_keys {
@@ -634,73 +559,6 @@ fn class_from_species(value: &str) -> ShipClass {
     }
 }
 
-fn format_constant(value: &Value) -> Option<String> {
-    match value {
-        Value::String(value) => Some(value.inner().clone()),
-        Value::I64(value) => Some(value.to_string()),
-        Value::Int(value) => Some(value.to_string()),
-        Value::F64(value) => Some(format_number(*value)),
-        Value::Bool(value) => Some(value.to_string()),
-        _ => None,
-    }
-}
-
-fn format_number(value: f64) -> String {
-    if !value.is_finite() {
-        return value.to_string();
-    }
-    if value.fract() == 0.0 {
-        return (value as i64).to_string();
-    }
-    value.to_string()
-}
-
-/// Render the client's Python-style `%(name)s` description placeholders from
-/// the achievement's `constants` block.
-fn render_placeholders(text: &str, constants: &HashMap<String, String>) -> String {
-    let mut output = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(start) = rest.find("%(") {
-        output.push_str(&rest[..start]);
-        let after = &rest[start + 2..];
-        let Some(end) = after.find(')') else {
-            output.push_str("%(");
-            rest = after;
-            continue;
-        };
-        let name = &after[..end];
-        let mut chars = after[end + 1..].chars();
-        let Some(kind) = chars.next() else {
-            output.push_str("%(");
-            rest = after;
-            continue;
-        };
-        if kind != 's' && kind != 'd' {
-            output.push_str("%(");
-            rest = after;
-            continue;
-        }
-        match placeholder_value(name, constants) {
-            Some(value) => output.push_str(&value),
-            None => output.push_str(&rest[start..start + 2 + end + 2]),
-        }
-        rest = &after[end + 1 + kind.len_utf8()..];
-    }
-    output.push_str(rest);
-    output
-}
-
-fn placeholder_value(name: &str, constants: &HashMap<String, String>) -> Option<String> {
-    if let Some(value) = constants.get(name) {
-        return Some(value.clone());
-    }
-    let base = name.strip_suffix("_percent")?;
-    let raw = constants.get(base)?;
-    let value = raw.parse::<f64>().ok()?;
-    let percent = if value <= 1.0 { value * 100.0 } else { value };
-    Some(format!("{}%", format_number(percent)))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -719,24 +577,5 @@ mod tests {
         let dto = GameAssetsDto::default();
         assert!(dto.ship_icons.is_empty());
         assert!(dto.achievement_icon.is_none());
-    }
-
-    #[test]
-    fn renders_python_placeholders_from_achievement_constants() {
-        let constants = HashMap::from([
-            ("victimsCount".to_string(), "6".to_string()),
-            ("damageRatio".to_string(), "0.2".to_string()),
-        ]);
-        assert_eq!(
-            render_placeholders(
-                "至少对%(victimsCount)s艘敌方舰船造成伤害，每艘至少%(damageRatio_percent)s。",
-                &constants
-            ),
-            "至少对6艘敌方舰船造成伤害，每艘至少20%。"
-        );
-        assert_eq!(
-            render_placeholders("未知 %(missing)s 占位符", &constants),
-            "未知 %(missing)s 占位符"
-        );
     }
 }

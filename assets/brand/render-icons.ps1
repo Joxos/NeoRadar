@@ -78,7 +78,9 @@ import struct
 import sys
 from PIL import Image
 
-full_src, small_src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+full_src, small_src, dst, preview_dst = (
+    sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4],
+)
 sizes = [
     (16, 'small'), (20, 'small'), (24, 'small'), (32, 'small'),
     (40, 'small'), (48, 'small'), (64, 'small'), (128, 'full'), (256, 'full'),
@@ -108,6 +110,9 @@ for _, payload in frames:
     output += payload
 with open(dst, 'wb') as handle:
     handle.write(output)
+
+preview = Image.open(small_src).convert('RGBA').resize((64, 64), Image.LANCZOS)
+preview.save(preview_dst, format='PNG')
 '@ | Set-Content -Path $icoScript -Encoding UTF8
 
 try {
@@ -117,10 +122,12 @@ try {
     Render-Svg -SvgPath (Join-Path $brandDir 'neoradar-sonar-small.svg') -Width 1024 -Height 1024 -OutputPath $smallRender
 
     $icoPath = Join-Path $iconsDir 'icon.ico'
-    & $python $icoScript $fullRender $smallRender $icoPath
+    $previewPath = Join-Path $root 'apps\desktop\public\app-icon.png'
+    & $python $icoScript $fullRender $smallRender $icoPath $previewPath
     if ($LASTEXITCODE -ne 0) { throw "Failed to write $icoPath" }
 
     "icon   icon.ico  $((Get-Item $icoPath).Length) bytes"
+    "icon   app-icon.png  $((Get-Item $previewPath).Length) bytes"
 }
 finally {
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue

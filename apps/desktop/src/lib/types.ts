@@ -380,9 +380,6 @@ export interface GameAssetsDto {
   achievementIcon: GameAssetDto | null;
   achievementIcons: Record<string, GameAssetDto>;
   achievementNames: Record<string, string>;
-  achievementTypes: Record<string, string>;
-  achievementDescriptions: Record<string, string>;
-  achievementRestrictions: Record<string, string>;
   masteryIcons: Record<string, GameAssetDto>;
   moeIcons: Record<string, GameAssetDto>;
   texts: Record<string, string>;

@@ -17,7 +17,7 @@ NeoRadar 的基础设施适配层：把 Windows 文件系统、游戏目录、�
 | --- | --- |
 | `arena.rs` | 读取 `tempArenaInfo.json` 或 replay 头部的 JSON；查找最新战斗文件/已完成回放；`battle_from_arena` 映射为 `Battle` |
 | `file_source.rs` | `BattleSource` 的本地实现：arena → domain battle，再用 `ShipCatalog` 补船名 |
-| `game_assets.rs` | 从 `res_packages` 解包船只/勋带/成就/舰种图标和成就文本，统一输出 `GameAssetsDto` |
+| `game_assets.rs` | 从 `res_packages` 解包船只/勋带/成就/舰种图标和成就名称，统一输出 `GameAssetsDto` |
 | `game_data.rs` | 从 `game_info.xml` 和目录布局发现客户端 build（内部模块） |
 | `paths.rs` | 用户数据目录、设置文件、关注名单文件路径 |
 | `replay_results.rs` | 从完成回放的 packet stream 提取结算 JSON，映射玩家/武器/成就/交互数据 |

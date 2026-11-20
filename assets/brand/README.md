@@ -28,6 +28,7 @@ The central diamond is also used, reduced, in the app title bar.
 Generated file:
 
 - `apps/desktop/src-tauri/icons/icon.ico` (16, 20, 24, 32, 40, 48, 64, 128, 256)
+- `apps/desktop/public/app-icon.png` (64 px preview used by the title bar; same artwork as the small ICO frames)
 
 Tauri NSIS uses this `.ico` for the installer, shortcuts and the executable.
 There are no MSIX tile PNGs in the repository.

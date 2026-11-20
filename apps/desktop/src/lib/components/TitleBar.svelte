@@ -58,17 +58,7 @@
 
 <header class="titlebar" data-tauri-drag-region>
   <div class="brand" data-tauri-drag-region>
-    <svg
-      class="brand-mark"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10.2" stroke="currentColor" stroke-width="1" opacity=".28" />
-      <path d="M12 12 L20.8 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-      <circle cx="19.2" cy="9.9" r="1.15" fill="currentColor" />
-      <path d="M12 16 L14.5 12 L12 8 L9.5 12 Z" fill="currentColor" />
-    </svg>
+    <img class="brand-mark" src="/app-icon.png" alt="" aria-hidden="true" />
     {#if appName}<span class="brand-name">{appName}</span>{/if}
     {#if appVersion}<span class="brand-ver">{appVersion}</span>{/if}
   </div>

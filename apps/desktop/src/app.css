@@ -109,7 +109,7 @@ button { font-family: inherit; }
   user-select: none;
 }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 226px; }
-.brand-mark { width: 23px; height: 23px; color: var(--accent); flex: 0 0 auto; }
+.brand-mark { width: 23px; height: 23px; border-radius: 5px; object-fit: contain; flex: 0 0 auto; }
 .brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.2px; }
 .brand-ver {
   font: 9.5px/1 var(--font-mono);
