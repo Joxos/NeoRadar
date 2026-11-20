@@ -67,7 +67,7 @@ target/release/bundle/nsis/latest.json
 ### 首次使用
 
 1. 点右上角齿轮，选择 **游戏根目录**（包含 `replays` 与 `profile/clientrunner.log` 的 World of Warships 目录）。
-2. 服务器保持 `自动识别`；如果自动识别失败，手动选择 ASIA / EU / NA / RU / CN。
+2. 服务器会在加载对局时自动读取 `profile/clientrunner.log`；如果识别失败，先启动一次游戏再重试。
 3. 数据源保持 `自动`：普通服务器走 WG Public，失败回退 Vortex；RU/CN 直接走 Vortex。需要代理时填写 HTTP 代理。
 4. 保存后，程序每 1.5 秒检查 `replays` 下的 `tempArenaInfo.json`；开战自动加载。也可以点刷新或“打开回放”。
 5. 右键任意玩家行可标记 **正向 / 负向 / 作弊嫌疑 / 清除关注**；关注会持久化并按服务器区分。
@@ -85,11 +85,11 @@ target/release/bundle/nsis/latest.json
 - **自己标记**：`tempArenaInfo` 的 relation=0 玩家会显示“你”标记和高亮行。
 - **排序**：主界面按原版 ApeRadar 默认 `PlayerListSortBy=0` 排列：舰种（AirCarrier → Battleship → Cruiser → Destroyer → Submarine）→ 等级降序 → 账号胜率降序。**没有国家排序**；完全相同键的玩家保持 `tempArenaInfo` 原始顺序（稳定排序），分队不会额外分组。
 - **自动加载**：轮询 `replays` 目录、300ms 防抖、启动时只自动加载 10 分钟内写过的对局；顶部“自动刷新”开关可暂停自动加载，打开历史 `.wowsreplay` 会自动暂停，避免几秒后被当前对局替换；支持手动刷新、打开 `.wowsreplay` / `tempArenaInfo.json`。
-- **服务器**：读取 `profile/clientrunner.log` 的 `Selected realm:`；支持手动指定、副服务器（跨服对局）。
+- **服务器**：读取 `profile/clientrunner.log` 的 `Selected realm:`；单服务器自动识别，不支持手动指定或副服务器。
 - **战力对比**：账号胜率 KDE（横轴按本场双方数据自适应，限制在 0–100%，不再固定满轴）；双方账号/单船平均胜率、单船场均伤害。中栏使用自适应上下限（`--analysis-min` / `--analysis-max`，首选取 `27vw`），在窄窗口收缩、宽窗口放宽；图表用 `ResizeObserver` 按实际宽高重算坐标（点、均线、刻度、标签都随容器缩放），不再绑定 400×320 画布；不再显示双方有效数据个数。
 - **输出**：输出文本链路已整体移除；右键“复制战绩”仍使用旧版海猴雷达的单玩家格式（去掉推广语）。
 - **关注名单**：右键正向/负向/作弊切换；点击当前选中状态即取消；不再有关注命中面板。
-- **设置**：`%LOCALAPPDATA%\com.joxos.neoradar\settings.json`，原子写入；关注名单 `watchlist.json`。设置页只保留“游戏与服务器”和“数据源”两栏；游戏数据扫描入口已移除。
+- **设置**：`%LOCALAPPDATA%\com.joxos.neoradar\settings.json`，原子写入；关注名单 `watchlist.json`。设置页只保留“游戏”和“数据源”两栏；游戏数据扫描入口已移除。
 - **战斗结束与结算**：检测到新的已完成 `.wowsreplay` 时标记“战斗结束”，解析 replay 的公共战绩、每敌人 `interactions` 与私有经济数组，自动打开全屏四页结算：**个人成绩 / 队伍成绩 / 详细报告 / 银币与经验**。个人页含战斗所得、战斗表现勋带（折行排布）、被击毁信息，以及全局经验右侧的**效率徽章（卓越印记/精通徽章）与本场成就展示**（hover 按解包出的 `AchievementTooltip`/`TooltipMarkOfExcellencePersonal`/`TooltipMastery` 模板显示名称、类型、获得、描述与限制）；队伍页按经验排序（表头击沉/击落/经验/成就四列可点击排序，表头与数据共用同一张表）、击沉舰船的名称/玩家名与船标按游戏内样式镂空（客户端 `ship_dead_icons` 素材 + 透明填充细描边）、右键打关注 tag；详细报告含受伤敌舰伤害轮播（支持滚轮横滚）；银币与经验按无高账/战舰高账两列还原获得、加成、支出与最终收益（逐行向上取整）。打开历史回放会自动带出对应结算，“结算”按钮直接可用。基础银币/经验直接取 demo 的 `init_economics[0]/[3]`；字段索引按当前客户端 build 的常量集中维护，大版本更新需校准。
 - **游戏内资产解包**：游戏内素材不入库，由 `crates/infrastructure/src/game_assets.rs` 一个模块统一负责：运行时从游戏安装目录（`bin/<build>/idx` + `res_packages`，ISFP 容器）解包所需资产，以统一的 `GameAssetsDto` 表示（base64 blob + 名称/颜色表）供 UI 使用。覆盖：每艘船剪影（`ship_icons`/`ship_dead_icons`）、舰种 SVG、勋带（`gui/ribbons`）、成就图标与名称（`gui/achievements` + `global.mo`）、队伍成绩表头图标（`gui/service_kit/battle_results/icon_stat_*`）。没有游戏安装时这些素材一律不显示，不使用合成替代。探测命令：`cargo run -p neoradar-infrastructure --example game_assets_probe -- <游戏根目录>`。
 - **桌面集成**：托盘（显示/隐藏/退出）、窗口位置/大小恢复、无边框标题栏、深/浅色主题。

@@ -16,9 +16,7 @@ use tokio::task::JoinSet;
 use neoradar_application::{AppError, ProgressSink, StatsProvider};
 use neoradar_domain::{Battle, Participant, PlayerStats, Server, StatValue};
 
-use crate::common::{
-    FETCH_CONCURRENCY, ProviderError, build_url, group_participants, known, parse_value, winrate,
-};
+use crate::common::{FETCH_CONCURRENCY, ProviderError, build_url, known, parse_value, winrate};
 use crate::http::HttpTransport;
 
 const ACCOUNT_FIELDS: &str = "hidden_profile,statistics.pvp.wins,statistics.pvp.battles,statistics.pvp_solo.wins,statistics.pvp_solo.battles,statistics.pvp_div2.wins,statistics.pvp_div2.battles,statistics.pvp_div3.wins,statistics.pvp_div3.battles";
@@ -28,11 +26,10 @@ const CLAN_EXTRA: &str = "clan";
 const SHIP_FIELDS: &str = "pvp.wins,pvp.battles,pvp.damage_dealt";
 const SHIP_EXTRA: &str = "pvp_solo,pvp_div2,pvp_div3";
 
-/// WG Public configuration; `secondary_server` groups enemies separately.
+/// WG Public configuration.
 #[derive(Clone, Debug)]
 pub struct WgOptions {
     pub app_id: String,
-    pub secondary_server: Option<Server>,
 }
 
 /// WG Public API implementation of [`StatsProvider`].
@@ -72,7 +69,7 @@ impl WgPublicProvider {
         if total > 0 {
             self.report(0, total);
         }
-        let groups = group_participants(&participants, primary, self.options.secondary_server);
+        let groups = vec![(primary, (0..participants.len()).collect::<Vec<_>>())];
         let mut done = 0;
         for (server, indices) in groups {
             self.fetch_group(&mut participants, &indices, server, &mut done, total)

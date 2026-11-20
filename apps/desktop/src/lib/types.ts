@@ -88,9 +88,6 @@ export interface AppInfoDto {
 
 export interface SettingsDto {
   gamePath: string;
-  server: string;
-  secondaryServerEnabled: boolean;
-  secondaryServer: string;
   apiType: string;
   proxyUrl: string;
   maxAttempts: number;

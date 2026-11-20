@@ -6,8 +6,8 @@ use std::time::Duration;
 use neoradar_application::{AppError, BattleIntake, ProgressSink, StatsProvider};
 use neoradar_infrastructure::{FileBattleSource, latest_arena_file, resolve_server};
 use neoradar_providers::{
-    FallbackStatsProvider, HttpTransport, ReqwestTransport, TransportOptions, VortexOptions,
-    VortexProvider, WG_PUBLIC_APP_ID, WgOptions, WgPublicProvider,
+    FallbackStatsProvider, HttpTransport, ReqwestTransport, TransportOptions, VortexProvider,
+    WG_PUBLIC_APP_ID, WgOptions, WgPublicProvider,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
@@ -97,8 +97,8 @@ async fn load_once(
     path: &Path,
 ) -> Result<BattlefieldDto, String> {
     let settings = state.settings();
-    let server = resolve_server(&settings.server, &settings.game_path).map_err(|_| {
-        "无法自动识别服务器。请打开设置手动选择服务器，或确认游戏路径。".to_string()
+    let server = resolve_server(&settings.game_path).map_err(|_| {
+        "无法自动识别服务器。请先启动一次游戏，确认客户端日志已生成后重试。".to_string()
     })?;
 
     let transport: Arc<dyn HttpTransport> = Arc::new(
@@ -111,12 +111,9 @@ async fn load_once(
         .map_err(|error| format!("无法创建 HTTP 客户端：{error}"))?,
     );
 
-    let secondary_server = settings.secondary_server();
     let wg_options = WgOptions {
         app_id: WG_PUBLIC_APP_ID.to_string(),
-        secondary_server,
     };
-    let vortex_options = VortexOptions { secondary_server };
     let progress_app = app.clone();
     let progress: ProgressSink = Arc::new(move |done, total| {
         let message = if total > 0 {
@@ -136,10 +133,7 @@ async fn load_once(
     let api_type = settings.api_type.to_ascii_lowercase();
     let (provider, label): (Box<dyn StatsProvider>, &'static str) = match api_type.as_str() {
         "vortex" => (
-            Box::new(
-                VortexProvider::new(transport.clone(), vortex_options)
-                    .with_progress(progress.clone()),
-            ),
+            Box::new(VortexProvider::new(transport.clone()).with_progress(progress.clone())),
             "Vortex",
         ),
         "wg" if !server.is_vortex_required() => (
@@ -150,24 +144,18 @@ async fn load_once(
             "WG Public",
         ),
         "wg" => (
-            Box::new(
-                VortexProvider::new(transport.clone(), vortex_options)
-                    .with_progress(progress.clone()),
-            ),
+            Box::new(VortexProvider::new(transport.clone()).with_progress(progress.clone())),
             "Vortex",
         ),
         _ if server.is_vortex_required() => (
-            Box::new(
-                VortexProvider::new(transport.clone(), vortex_options)
-                    .with_progress(progress.clone()),
-            ),
+            Box::new(VortexProvider::new(transport.clone()).with_progress(progress.clone())),
             "Vortex",
         ),
         _ => (
             Box::new(FallbackStatsProvider::new(
                 WgPublicProvider::new(transport.clone(), wg_options)
                     .with_progress(progress.clone()),
-                VortexProvider::new(transport, vortex_options).with_progress(progress.clone()),
+                VortexProvider::new(transport).with_progress(progress.clone()),
             )),
             "WG Public",
         ),

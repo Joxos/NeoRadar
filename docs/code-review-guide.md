@@ -193,7 +193,7 @@ main.rs
 4. `crates/infrastructure/src/paths.rs`：`%LOCALAPPDATA%\com.joxos.neoradar`（与 NSIS 安装目录分离）。
 5. `crates/infrastructure/src/settings.rs`：默认值、校验、原子写、坏 JSON 备份。
 6. `crates/infrastructure/src/watchlist.rs`：按服务器/账号持久化、锁。
-7. `crates/infrastructure/src/server_resolver.rs`：`Selected realm:`、手动覆盖、失败。
+7. `crates/infrastructure/src/server_resolver.rs`：`Selected realm:`、单服务器自动识别、失败。
 8. `crates/infrastructure/src/ship_catalog.rs`：内置目录、语言回退、未知船。
 9. `crates/infrastructure/tests/arena_files.rs`：共享读、截断、错误头。
 
@@ -216,11 +216,11 @@ main.rs
 
 1. `crates/providers/src/lib.rs`：导出面、`WG_PUBLIC_APP_ID`。
 2. `crates/providers/src/http.rs`（141 行）：`RateLimiter`、重试、退避、超时、状态码、代理、User-Agent。
-3. `crates/providers/src/common.rs`：URL 构造、`group_participants`、`winrate`/`average`。
+3. `crates/providers/src/common.rs`：URL 构造、`winrate`/`average`。
 4. `crates/providers/src/wg.rs`：envelope、account/ship/clan 映射、hidden。
 5. `crates/providers/src/vortex.rs`（453 行）：search/account/clan/ship、MoE、`JoinSet` 并发、错误路径。
 6. `crates/providers/src/fallback.rs`：WG → Vortex 的回退条件与错误合并。
-7. `crates/providers/tests/providers.rs`：fixture 映射、hidden、fallback、secondary server。
+7. `crates/providers/tests/providers.rs`：fixture 映射、hidden、fallback。
 
 要回答：
 
@@ -229,7 +229,7 @@ main.rs
 - 204/空 body/非 JSON 成功响应会怎样？
 - 4 并发 `JoinSet` 中某一个失败时，其他请求是否被取消？会不会留下半写 participant？
 - 隐藏战绩、缺失字段、null、字符串数字、额外字段是否都容错？
-- 副服务器（secondary server）只影响敌人还是全部？分组是否正确？
+- 自动识别失败时，UI 是否提示先启动游戏并重试？
 - fallback 成功后 UI 的 `data_source` 是否仍显示 “WG Public”？
 - API ID、代理、账号 ID 是否进入日志？是否有隐私风险？
 - 真实网络链路（CN/RU）与 fixture 的差距在哪里？
@@ -417,7 +417,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 - domain：关系、排序、hidden 聚合。
 - application：单一 load 路径、错误传播。
 - infrastructure：arena、设置、关注名单、server resolver、ship catalog、replay 映射、economy。
-- providers：fixture 映射、hidden、fallback、secondary server。
+- providers：fixture 映射、hidden、fallback。
 - contracts：sample JSON、phase 序列化、结果映射。
 
 明显缺口：
@@ -471,7 +471,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 
 **1 天**：加阶段 2（domain）+ 阶段 4（providers）+ 阶段 8 的 `battleSession`/`ipc`。
 
-**2 天全量**：按第 2–12 节顺序全部读完，补手工矩阵（无网络、损坏 replay、隐藏战绩、双服务器、历史回放、深/浅色、125%/150% DPI、NSIS 安装/更新/卸载）。
+**2 天全量**：按第 2–12 节顺序全部读完，补手工矩阵（无网络、损坏 replay、隐藏战绩、历史回放、深/浅色、125%/150% DPI、NSIS 安装/更新/卸载）。
 
 ---
 
@@ -481,7 +481,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 2. 半写入的 arena/replay 是否只会报错，不会崩溃/伪造数据？
 3. 网络失败/部分玩家失败时，UI 是否把“不可用”当成“0”？
 4. `Known` / `Hidden` / `Unavailable` 是否端到端保持区分？
-5. 主/副服务器的账号 ID、军团、关注状态是否按服务器隔离？
+5. 单服务器自动识别失败时，账号 ID、军团、关注状态是否按已识别服务器隔离？
 6. 结算的每个硬编码下标是否有界？短数组会返回什么？
 7. 经济页的 ceil/负值/惩罚/补偿是否有真值或明确近似？
 8. 恶意/损坏的游戏文件或 replay 是否可能让应用卡死/占满内存？

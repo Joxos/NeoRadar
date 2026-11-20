@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use neoradar_application::StatsProvider;
 use neoradar_domain::{Battle, Participant, Relation, Server, ShipClass, ShipInfo};
-use neoradar_providers::{ReqwestTransport, TransportOptions, VortexOptions, VortexProvider};
+use neoradar_providers::{ReqwestTransport, TransportOptions, VortexProvider};
 
 fn main() {
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -21,12 +21,7 @@ fn main() {
             })
             .expect("transport"),
         );
-        let provider = VortexProvider::new(
-            transport,
-            VortexOptions {
-                secondary_server: None,
-            },
-        );
+        let provider = VortexProvider::new(transport);
         let participant = Participant::new(
             "用户_43255140057",
             Relation::SelfPlayer,

@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use neoradar_domain::{Server, ShipNameLanguage};
+use neoradar_domain::ShipNameLanguage;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -17,10 +17,6 @@ use crate::paths::settings_file;
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
     pub game_path: String,
-    /// `auto`, `ru`, `eu`, `na`, `asia`, `cn`.
-    pub server: String,
-    pub secondary_server_enabled: bool,
-    pub secondary_server: String,
     /// `auto`, `wg`, `vortex`.
     pub api_type: String,
     pub proxy_url: String,
@@ -33,9 +29,6 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             game_path: String::new(),
-            server: "auto".to_string(),
-            secondary_server_enabled: false,
-            secondary_server: "ru".to_string(),
             api_type: "auto".to_string(),
             proxy_url: String::new(),
             max_attempts: 3,
@@ -46,15 +39,6 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// Optional secondary region used to query enemies separately.
-    pub fn secondary_server(&self) -> Option<Server> {
-        if self.secondary_server_enabled {
-            Server::from_realm(&self.secondary_server)
-        } else {
-            None
-        }
-    }
-
     /// Parsed ship-name language, falling back to `Auto`.
     pub fn ship_language(&self) -> ShipNameLanguage {
         ShipNameLanguage::from_code(&self.ship_name_language).unwrap_or(ShipNameLanguage::Auto)
@@ -62,16 +46,6 @@ impl Settings {
 
     /// Validate enum-like values and retry/delay bounds.
     pub fn validate(&self) -> Result<(), String> {
-        if !["auto", "ru", "eu", "na", "asia", "cn"]
-            .contains(&self.server.to_ascii_lowercase().as_str())
-        {
-            return Err("服务器必须是 auto / ru / eu / na / asia / cn".into());
-        }
-        if !["auto", "ru", "eu", "na", "asia", "cn"]
-            .contains(&self.secondary_server.to_ascii_lowercase().as_str())
-        {
-            return Err("副服务器必须是 ru / eu / na / asia / cn".into());
-        }
         if !["auto", "wg", "vortex"].contains(&self.api_type.to_ascii_lowercase().as_str()) {
             return Err("数据源必须是 auto / wg / vortex".into());
         }
@@ -159,7 +133,6 @@ mod tests {
     #[test]
     fn defaults_are_a_complete_usable_profile() {
         let settings = Settings::default();
-        assert_eq!(settings.server, "auto");
         assert_eq!(settings.api_type, "auto");
         assert_eq!(settings.max_attempts, 3);
         assert!(settings.validate().is_ok());
@@ -171,7 +144,6 @@ mod tests {
         let store = SettingsStore::new(directory.path().join("settings.json"));
         let settings = Settings {
             game_path: r"C:\Games\World_of_Warships".into(),
-            server: "ASIA".into(),
             ..Settings::default()
         };
 

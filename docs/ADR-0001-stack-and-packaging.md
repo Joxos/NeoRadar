@@ -80,7 +80,7 @@ notify(FileSystemWatcher)
   → debounce 250ms + fallback poll 5s
   → BattleSource::latest()
   → parse tempArenaInfo.json / .wowsreplay
-  → resolve Server（ClientRunner.log "Selected realm: " 或设置）
+  → resolve Server（ClientRunner.log "Selected realm: "；单服务器自动识别）
   → StatsProvider 选择（CN/RU → Vortex；其余 WG Public；可选 Yuyuko 代理）
   → 限流 + 重试 + 取消
   → normalize → PlayerStats
@@ -137,7 +137,7 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 - 前端：`svelte-check`、`vite build`；`vitest` 组件测试待接入。
 - 契约：真实 `tempArenaInfo.json` / `.wowsreplay` fixture；WG Public 的固定响应 fixture；Vortex 的固定响应 fixture；sample JSON 的 DTO 反序列化测试。
 - 性能预算（待测量）：冷启动到可交互 < 800ms；空闲内存 < 180MB；空闲 CPU < 0.5%；开战加载在 2.5s 内进入 `Ready`（网络正常时）。
-- 手工验收：Windows 11 25H2、NSIS 安装/升级/卸载、无网络、损坏 replay、隐藏战绩、双服务器、深/浅色、125%/150% DPI。
+- 手工验收：Windows 11 25H2、NSIS 安装/升级/卸载、无网络、损坏 replay、隐藏战绩、深/浅色、125%/150% DPI。
 
 ## 后果
 
@@ -162,7 +162,7 @@ DTO 全部显式定义在 `src-tauri/src/contracts`，用 `ts-rs` 导出到 `app
 - WG Public / Vortex Provider：批量 account list/info/clans、每名玩家 ship stats；Vortex search/account/ship；transport 限流（100ms）、重试、超时、HTTP 代理；隐藏战绩、军团标签、fallback。
 - 真实 WG Public ASIA 链路已用 `live_probe` / `live_file_probe` 验证；Vortex 以 fixture 验证（search/account/ship 结构来自真实响应）。CN Vortex 已用真实玩家 `用户_43255140057` 验证：1217 场、53.7% 账号胜率、单船 58 场、51.7%、场均 114,742。
 - **CN 结算验证**：用真实 CN replay 解析出 24 人、胜负、时长、伤害/击杀/经验；结算面板与结束检测已接入。
-- 服务器自动判定（`profile/clientrunner.log` 的 `Selected realm:`）、手动服务器、副服务器。
+- 服务器自动判定（`profile/clientrunner.log` 的 `Selected realm:`）；单服务器自动识别，不支持手动指定或副服务器。
 - replay 目录 1.5s 轮询 + 300ms 防抖；启动时只自动加载 10 分钟内写过的对局；顶部“自动刷新”开关可暂停，打开历史回放会自动暂停；支持手动刷新/打开回放。
 - 设置 JSON（原子写）+ 设置界面；关注名单 JSON + 右键玩家菜单（三种状态切换、点当前状态取消、独立取消关注、复制玩家战绩）。自动复制、输出文本、上等马/下等马/隐藏马阈值与名单已按反馈移除。
 - Tauri 命令/事件、托盘（显示/隐藏/退出）、窗口状态恢复、原生文件对话框。

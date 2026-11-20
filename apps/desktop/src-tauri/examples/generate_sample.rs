@@ -5,7 +5,7 @@ use neoradar_application::BattleIntake;
 use neoradar_domain::{Server, ShipNameLanguage};
 use neoradar_infrastructure::{FileBattleSource, ShipCatalog, read_battle_results};
 use neoradar_lib::{BattleResultsDto, BattlefieldDto};
-use neoradar_providers::{ReqwestTransport, TransportOptions, VortexOptions, VortexProvider};
+use neoradar_providers::{ReqwestTransport, TransportOptions, VortexProvider};
 
 /// Regenerate the checked-in test fixtures from a real replay.
 ///
@@ -36,12 +36,7 @@ fn main() {
         })
         .expect("transport"),
     );
-    let provider = VortexProvider::new(
-        transport,
-        VortexOptions {
-            secondary_server: None,
-        },
-    );
+    let provider = VortexProvider::new(transport);
     let intake = BattleIntake::new(source, provider);
     let battlefield = runtime
         .block_on(intake.load(replay))

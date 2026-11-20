@@ -27,7 +27,6 @@ fn main() {
             transport,
             WgOptions {
                 app_id: WG_PUBLIC_APP_ID.to_string(),
-                secondary_server: None,
             },
         );
         let participant = Participant::new(

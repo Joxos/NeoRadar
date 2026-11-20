@@ -14,7 +14,7 @@ NeoRadar 的外部统计源适配层：实现 `application::StatsProvider`，通
 
 | 文件 | 职责 |
 | --- | --- |
-| `common.rs` | URL 构建、JSON 解析、`StatValue` 转换、参与者分组 |
+| `common.rs` | URL 构建、JSON 解析、`StatValue` 转换 |
 | `http.rs` | `HttpTransport` 端口、`ReqwestTransport`、限速器、重试/退避 |
 | `wg.rs` | WG Public API；账号/军团/舰船 PvP、solo/div2/div3 统计 |
 | `vortex.rs` | Vortex API；RU/CN 必需的数据源，额外提供 mastery/MOE 字段 |
@@ -27,7 +27,7 @@ NeoRadar 的外部统计源适配层：实现 `application::StatsProvider`，通
 - `ReqwestTransport` 的限速器是每个 transport 实例一个，重试只对 429/5xx 和请求错误生效；4xx 直接失败。
 - 所有 HTTP 请求默认带 `NeoRadar/<Cargo version>` User-Agent。
 - WG Public 不支持 CN/RU 统计；这两区需要 Vortex。`Server::is_vortex_required()` 由上层决定数据源。
-- `group_participants` 的约定是：配置了副服务器时，友方走主服务器，敌方走副服务器；没有副服务器时全部走主服务器。
+- 每局只使用一个自动检测出的服务器；不再支持副服务器或跨服分组。
 - 外部字段缺失时用 `StatValue::Unavailable`；玩家隐藏时由上层/数据源语义决定 `Hidden`，不要用 `-1` 或 `0` 冒充。
 - `FETCH_CONCURRENCY = 4` 只控制同时在途的账号请求；实际请求间隔仍由 transport 的限速器控制。
 

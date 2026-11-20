@@ -36,11 +36,10 @@ fn main() {
 
     let settings = Settings {
         game_path: root.to_string_lossy().to_string(),
-        server: "auto".into(),
         api_type: "wg".into(),
         ..Settings::default()
     };
-    let server = resolve_server(&settings.server, &settings.game_path).expect("server");
+    let server = resolve_server(&settings.game_path).expect("server");
     let catalog = Arc::new(ShipCatalog::bundled().expect("catalog"));
     let source = FileBattleSource::new(server, catalog, ShipNameLanguage::ZhCn);
     let transport = Arc::new(
@@ -54,7 +53,6 @@ fn main() {
         transport,
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.to_string(),
-            secondary_server: None,
         },
     );
     let intake = BattleIntake::new(source, provider);

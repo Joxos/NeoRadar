@@ -22,7 +22,7 @@ NeoRadar 的基础设施适配层：把 Windows 文件系统、游戏目录、�
 | `paths.rs` | 用户数据目录、设置文件、关注名单文件路径 |
 | `replay_results.rs` | 从完成回放的 packet stream 提取结算 JSON，映射玩家/武器/成就/交互数据 |
 | `replay_results/economy.rs` | 将 `privateDataList` 映射为游戏内“银币与经验”两列 |
-| `server_resolver.rs` | 显式服务器优先；`auto` 读取 `Selected realm:` |
+| `server_resolver.rs` | 单服务器自动识别：读取 `profile/clientrunner.log` 最后一个 `Selected realm:` |
 | `settings.rs` | 设置模型、校验、JSON 原子保存、坏文件备份 |
 | `ship_catalog.rs` | 编译进二进制的 `resources/ships.json` 目录，按语言返回 `ShipInfo` |
 | `watchlist.rs` | 按服务器/账号保存关注状态，并在加载战斗时应用 |

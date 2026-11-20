@@ -9,8 +9,7 @@ use neoradar_application::StatsProvider;
 use neoradar_domain::{Battle, Participant, Relation, Server, ShipInfo, StatValue};
 use neoradar_providers::http::{HttpTransport, TransportError};
 use neoradar_providers::{
-    FallbackStatsProvider, VortexOptions, VortexProvider, WG_PUBLIC_APP_ID, WgOptions,
-    WgPublicProvider,
+    FallbackStatsProvider, VortexProvider, WG_PUBLIC_APP_ID, WgOptions, WgPublicProvider,
 };
 
 struct FixtureTransport {
@@ -86,7 +85,6 @@ async fn wg_public_maps_account_clan_and_ship_statistics() {
         transport(wg_routes(include_str!("fixtures/wg_account_info.json"))),
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.into(),
-            secondary_server: None,
         },
     )
     .with_progress(Arc::new(move |done, total| {
@@ -112,7 +110,6 @@ async fn wg_hidden_profile_keeps_hidden_stats_and_skips_ship_lookup() {
         ))),
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.into(),
-            secondary_server: None,
         },
     );
 
@@ -126,26 +123,21 @@ async fn wg_hidden_profile_keeps_hidden_stats_and_skips_ship_lookup() {
 async fn vortex_maps_search_account_clan_and_ship_statistics() {
     let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
     let seen_by_sink = seen.clone();
-    let provider = VortexProvider::new(
-        transport(vec![
-            (
-                "/accounts/search/",
-                include_str!("fixtures/vortex_search.json"),
-            ),
-            (
-                "/ships/4281251536/pvp/",
-                include_str!("fixtures/vortex_ship_pvp.json"),
-            ),
-            ("/clans/", include_str!("fixtures/vortex_clan.json")),
-            (
-                "/api/accounts/2000257632/",
-                include_str!("fixtures/vortex_account.json"),
-            ),
-        ]),
-        VortexOptions {
-            secondary_server: None,
-        },
-    )
+    let provider = VortexProvider::new(transport(vec![
+        (
+            "/accounts/search/",
+            include_str!("fixtures/vortex_search.json"),
+        ),
+        (
+            "/ships/4281251536/pvp/",
+            include_str!("fixtures/vortex_ship_pvp.json"),
+        ),
+        ("/clans/", include_str!("fixtures/vortex_clan.json")),
+        (
+            "/api/accounts/2000257632/",
+            include_str!("fixtures/vortex_account.json"),
+        ),
+    ]))
     .with_progress(Arc::new(move |done, total| {
         seen_by_sink.lock().unwrap().push((done, total));
     }));
@@ -167,28 +159,22 @@ async fn fallback_uses_vortex_when_wg_public_fails() {
         transport(vec![]),
         WgOptions {
             app_id: WG_PUBLIC_APP_ID.into(),
-            secondary_server: None,
         },
     );
-    let vortex = VortexProvider::new(
-        transport(vec![
-            (
-                "/accounts/search/",
-                include_str!("fixtures/vortex_search.json"),
-            ),
-            (
-                "/ships/4281251536/pvp/",
-                include_str!("fixtures/vortex_ship_pvp.json"),
-            ),
-            (
-                "/api/accounts/2000257632/",
-                include_str!("fixtures/vortex_account.json"),
-            ),
-        ]),
-        VortexOptions {
-            secondary_server: None,
-        },
-    );
+    let vortex = VortexProvider::new(transport(vec![
+        (
+            "/accounts/search/",
+            include_str!("fixtures/vortex_search.json"),
+        ),
+        (
+            "/ships/4281251536/pvp/",
+            include_str!("fixtures/vortex_ship_pvp.json"),
+        ),
+        (
+            "/api/accounts/2000257632/",
+            include_str!("fixtures/vortex_account.json"),
+        ),
+    ]));
     let fallback = FallbackStatsProvider::new(wg, vortex);
 
     let battle = fallback.enrich(battle()).await.expect("fallback");

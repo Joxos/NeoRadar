@@ -55,7 +55,7 @@
 
   <div class="settings-body">
     <section class="settings-section">
-      <h3>游戏与服务器</h3>
+      <h3>游戏</h3>
       <div class="settings-grid">
         <label class="field full">
           <span>游戏根目录</span>
@@ -63,38 +63,7 @@
             <input bind:value={draft.gamePath} placeholder="例如 C:\Games\World_of_Warships" spellcheck="false" />
             <button class="ghost-btn" onclick={() => void browse()}>浏览</button>
           </div>
-          <small>必须包含 replays 文件夹；自动识别会读取 profile/clientrunner.log。</small>
-        </label>
-
-        <label class="field">
-          <span>服务器</span>
-          <select bind:value={draft.server}>
-            <option value="auto">自动识别</option>
-            <option value="ru">RU</option>
-            <option value="eu">EU</option>
-            <option value="na">NA</option>
-            <option value="asia">ASIA</option>
-            <option value="cn">CN</option>
-          </select>
-        </label>
-
-        <div class="field checkbox-field">
-          <span>跨服对局</span>
-          <label class="checkbox-row">
-            <input type="checkbox" bind:checked={draft.secondaryServerEnabled} />
-            <span>启用副服务器</span>
-          </label>
-        </div>
-
-        <label class="field">
-          <span>副服务器</span>
-          <select bind:value={draft.secondaryServer} disabled={!draft.secondaryServerEnabled}>
-            <option value="ru">RU</option>
-            <option value="eu">EU</option>
-            <option value="na">NA</option>
-            <option value="asia">ASIA</option>
-            <option value="cn">CN</option>
-          </select>
+          <small>必须包含 replays 文件夹；服务器会在加载对局时从 profile/clientrunner.log 自动识别。</small>
         </label>
 
         <label class="field">

@@ -8,7 +8,7 @@ use serde_json::Value;
 use thiserror::Error;
 
 use neoradar_application::AppError;
-use neoradar_domain::{Participant, Server, StatValue};
+use neoradar_domain::StatValue;
 
 use crate::http::TransportError;
 
@@ -99,63 +99,9 @@ pub fn parse_value<T: DeserializeOwned>(value: Value) -> Result<T, ProviderError
     serde_json::from_value(value).map_err(|error| ProviderError::Decode(error.to_string()))
 }
 
-/// Split indices into primary-server allies and optional secondary-server enemies.
-pub fn group_participants(
-    participants: &[Participant],
-    primary: Server,
-    secondary: Option<Server>,
-) -> Vec<(Server, Vec<usize>)> {
-    let mut allies = Vec::new();
-    let mut enemies = Vec::new();
-    for (index, participant) in participants.iter().enumerate() {
-        if participant.relation.is_ally() {
-            allies.push(index);
-        } else {
-            enemies.push(index);
-        }
-    }
-
-    let mut groups = Vec::new();
-    if let Some(secondary) = secondary {
-        if !allies.is_empty() {
-            groups.push((primary, allies));
-        }
-        if !enemies.is_empty() {
-            groups.push((secondary, enemies));
-        }
-    } else {
-        let mut all = allies;
-        all.extend(enemies);
-        if !all.is_empty() {
-            groups.push((primary, all));
-        }
-    }
-    groups
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use neoradar_domain::{Relation, ShipInfo};
-
-    fn participant(name: &str, relation: Relation) -> Participant {
-        Participant::new(name, relation, ShipInfo::unknown(1), Server::Asia)
-    }
-
-    #[test]
-    fn groups_by_relation_and_secondary_server() {
-        let participants = vec![
-            participant("self", Relation::SelfPlayer),
-            participant("ally", Relation::Ally),
-            participant("enemy", Relation::Enemy),
-        ];
-        let groups = group_participants(&participants, Server::Asia, Some(Server::Eu));
-        assert_eq!(groups.len(), 2);
-        assert_eq!(groups[0].0, Server::Asia);
-        assert_eq!(groups[0].1, vec![0, 1]);
-        assert_eq!(groups[1].0, Server::Eu);
-        assert_eq!(groups[1].1, vec![2]);
-    }
 
     #[test]
     fn winrate_handles_zero_and_missing_battles() {

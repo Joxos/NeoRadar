@@ -12,10 +12,10 @@ pub mod http;
 pub mod vortex;
 pub mod wg;
 
-pub use common::{ProviderError, group_participants};
+pub use common::ProviderError;
 pub use fallback::FallbackStatsProvider;
 pub use http::{HttpTransport, ReqwestTransport, TransportOptions};
-pub use vortex::{VortexOptions, VortexProvider};
+pub use vortex::VortexProvider;
 pub use wg::{WgOptions, WgPublicProvider};
 
 /// WG Public application id used by the desktop shell.

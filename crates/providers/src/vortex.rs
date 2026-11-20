@@ -19,31 +19,22 @@ use neoradar_domain::{
 };
 
 use crate::common::{
-    FETCH_CONCURRENCY, ProviderError, average, group_participants, known, parse_value, segment_url,
-    winrate,
+    FETCH_CONCURRENCY, ProviderError, average, known, parse_value, segment_url, winrate,
 };
 use crate::http::HttpTransport;
-
-/// Vortex configuration; `secondary_server` groups enemies separately.
-#[derive(Clone, Debug)]
-pub struct VortexOptions {
-    pub secondary_server: Option<Server>,
-}
 
 /// Vortex API implementation of [`StatsProvider`].
 #[derive(Clone)]
 pub struct VortexProvider {
     transport: Arc<dyn HttpTransport>,
-    options: VortexOptions,
     progress: Option<ProgressSink>,
 }
 
 impl VortexProvider {
     /// Create a provider over an injectable transport.
-    pub fn new(transport: Arc<dyn HttpTransport>, options: VortexOptions) -> Self {
+    pub fn new(transport: Arc<dyn HttpTransport>) -> Self {
         Self {
             transport,
-            options,
             progress: None,
         }
     }
@@ -68,7 +59,7 @@ impl VortexProvider {
         if total > 0 {
             self.report(0, total);
         }
-        let groups = group_participants(&participants, primary, self.options.secondary_server);
+        let groups = vec![(primary, (0..participants.len()).collect::<Vec<_>>())];
         let mut done = 0;
         for (server, indices) in groups {
             self.fetch_group(&mut participants, &indices, server, &mut done, total)
