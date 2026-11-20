@@ -1,3 +1,10 @@
+//! Settlement data extracted from a completed `.wowsreplay`.
+//!
+//! The replay container is parsed by `wows_replays`; the packet stream contains
+//! one JSON object with `commonList` / `playersPublicInfo`. The `PUBLIC_*`
+//! indices below are client-build-specific and are the first thing to check
+//! after a game update.
+
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -234,6 +241,7 @@ const RIBBONS: &[(usize, &str, &str)] = &[
     (549, "SHOT_DOWN_MISSILE", "拦截导弹"),
 ];
 
+/// Parsed settlement data for one completed battle.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleResults {
@@ -253,6 +261,7 @@ pub struct BattleResults {
     pub economy: Option<BattleEconomy>,
 }
 
+/// One player row in the public results table.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleResultPlayer {
@@ -422,6 +431,7 @@ pub struct SelfReport {
     pub achievements: Vec<BattleAchievement>,
 }
 
+/// Errors from reading or decoding a replay's settlement payload.
 #[derive(Debug, Error)]
 pub enum ReplayResultsError {
     #[error("replay could not be read: {0}")]

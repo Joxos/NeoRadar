@@ -1,3 +1,7 @@
+//! Live diagnostic probe for the Vortex provider.
+//!
+//! Requires network access; not used by tests.
+
 use std::sync::Arc;
 
 use neoradar_application::StatsProvider;

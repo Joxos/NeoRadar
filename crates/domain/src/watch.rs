@@ -1,3 +1,8 @@
+//! Local watch-list markers attached to participants.
+//!
+//! The rewrite starts with an empty watch list; the parser accepts the legacy
+//! `Negtive` spelling only so test fixtures remain readable.
+
 use serde::{Deserialize, Serialize};
 
 /// Local watch-list marker. There is intentionally no legacy `Negtive` spelling:
@@ -13,7 +18,7 @@ pub enum WatchStatus {
 }
 
 impl WatchStatus {
-    /// Accepts the old spelling while parsing fixtures; new files use `negative`.
+    /// Parse persisted values, including the legacy `negtive` spelling.
     pub fn from_code(value: &str) -> Option<Self> {
         match value.trim().to_ascii_lowercase().as_str() {
             "" | "none" => Some(Self::None),
@@ -24,6 +29,7 @@ impl WatchStatus {
         }
     }
 
+    /// Canonical value written to the watch-list file.
     pub fn code(self) -> &'static str {
         match self {
             Self::None => "none",

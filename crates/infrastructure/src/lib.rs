@@ -1,3 +1,12 @@
+//! Local/Windows adapters for NeoRadar.
+//!
+//! This crate owns everything that touches the machine: replay and
+//! `tempArenaInfo.json` parsing, game-install unpacking, settings/watch-list
+//! persistence, user-data paths and server auto-detection. It implements
+//! application ports such as [`neoradar_application::BattleSource`] but does
+//! not decide which remote statistics provider to use or how to render a
+//! battle.
+
 mod game_data;
 
 pub mod arena;

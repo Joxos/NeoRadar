@@ -1,3 +1,9 @@
+//! Statistics values and the account/ship breakdown.
+//!
+//! A value can be known, hidden by the player, or unavailable because a source
+//! failed. Keeping that distinction in the domain prevents the UI from showing
+//! a fabricated `0` for missing data.
+
 use serde::{Deserialize, Serialize};
 
 /// A statistic that can be known, hidden by the player, or unavailable because
@@ -19,6 +25,8 @@ impl<T> Default for StatValue<T> {
 }
 
 impl<T> StatValue<T> {
+    /// Return the value only when it is known; hidden/unavailable both yield
+    /// `None` but remain distinguishable before this call.
     pub fn known(self) -> Option<T> {
         match self {
             Self::Known(value) => Some(value),
@@ -27,6 +35,7 @@ impl<T> StatValue<T> {
     }
 }
 
+/// Account-level battle statistics.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountStats {
@@ -37,6 +46,7 @@ pub struct AccountStats {
 }
 
 impl AccountStats {
+    /// Mark every account statistic as hidden by the player.
     pub fn hidden() -> Self {
         Self {
             battles: StatValue::Hidden,
@@ -47,6 +57,7 @@ impl AccountStats {
     }
 }
 
+/// Statistics for the participant's specific ship.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShipStats {
@@ -56,6 +67,7 @@ pub struct ShipStats {
 }
 
 impl ShipStats {
+    /// Mark every ship statistic as hidden by the player.
     pub fn hidden() -> Self {
         Self {
             battles: StatValue::Hidden,
@@ -65,6 +77,7 @@ impl ShipStats {
     }
 }
 
+/// All statistics attached to one participant.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayerStats {
@@ -76,10 +89,12 @@ pub struct PlayerStats {
 }
 
 impl PlayerStats {
+    /// No source has supplied statistics yet.
     pub fn unavailable() -> Self {
         Self::default()
     }
 
+    /// The player explicitly hides their statistics.
     pub fn hidden() -> Self {
         Self {
             account: AccountStats::hidden(),

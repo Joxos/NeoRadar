@@ -1,3 +1,9 @@
+//! Per-server watch-list persistence and application.
+//!
+//! The on-disk shape is `server -> account id -> status`. Every mutation writes
+//! through a temporary file and rename; [`WatchListStore`] can be shared across
+//! tasks via its internal `RwLock`.
+
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
@@ -9,6 +15,7 @@ use thiserror::Error;
 
 use crate::paths::watchlist_file;
 
+/// On-disk watch-list shape: server code → account id → status code.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct WatchListData {
@@ -16,6 +23,7 @@ pub struct WatchListData {
     pub servers: BTreeMap<String, BTreeMap<String, String>>,
 }
 
+/// Errors from reading or writing `watchlist.json`.
 #[derive(Debug, Error)]
 pub enum WatchListError {
     #[error("watch list could not be read or written: {0}")]
@@ -24,6 +32,7 @@ pub enum WatchListError {
     Json(#[from] serde_json::Error),
 }
 
+/// Thread-safe watch-list store implementing the application port.
 #[derive(Clone)]
 pub struct WatchListStore {
     path: PathBuf,
@@ -37,6 +46,7 @@ impl Default for WatchListStore {
 }
 
 impl WatchListStore {
+    /// Load the file if present; malformed data falls back to an empty list.
     pub fn load(path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         let data = std::fs::read_to_string(&path)
@@ -49,6 +59,7 @@ impl WatchListStore {
         }
     }
 
+    /// Set/clear one account's status and persist the whole document.
     pub fn set(
         &self,
         server: Server,

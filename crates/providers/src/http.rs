@@ -1,3 +1,9 @@
+//! HTTP transport port and the reqwest implementation.
+//!
+//! Providers depend only on [`HttpTransport`], which makes rate limiting,
+//! retries and proxy behavior testable and keeps direct `reqwest` use out of
+//! the API mappers.
+
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -6,6 +12,7 @@ use thiserror::Error;
 use tokio::sync::Mutex;
 use tokio::time::{Instant, sleep};
 
+/// Errors from the HTTP transport.
 #[derive(Debug, Error)]
 pub enum TransportError {
     #[error("request failed: {0}")]
@@ -18,11 +25,13 @@ pub enum TransportError {
     Client(String),
 }
 
+/// Minimal async JSON GET abstraction used by all providers.
 #[async_trait]
 pub trait HttpTransport: Send + Sync {
     async fn get_json(&self, url: &str) -> Result<Value, TransportError>;
 }
 
+/// Transport configuration, usually built from user settings.
 #[derive(Clone, Debug)]
 pub struct TransportOptions {
     pub proxy_url: String,
@@ -65,6 +74,7 @@ impl RateLimiter {
     }
 }
 
+/// Reqwest-backed transport with a process-local rate limiter and retries.
 pub struct ReqwestTransport {
     client: reqwest::Client,
     limiter: RateLimiter,
@@ -72,6 +82,7 @@ pub struct ReqwestTransport {
 }
 
 impl ReqwestTransport {
+    /// Build a client; invalid proxy URLs and client construction fail here.
     pub fn new(options: &TransportOptions) -> Result<Self, TransportError> {
         let mut builder = reqwest::Client::builder()
             .timeout(options.timeout)

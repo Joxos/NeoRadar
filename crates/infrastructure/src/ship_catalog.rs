@@ -1,3 +1,8 @@
+//! Bundled ship id → localized name/class/tier/nation catalog.
+//!
+//! `resources/ships.json` is compiled into the binary, so unknown ids never
+//! require a network request. Unknown entries fall back to `#<id>`.
+
 use std::collections::HashMap;
 
 use serde::Deserialize;
@@ -7,6 +12,7 @@ use neoradar_domain::{ShipClass, ShipInfo, ShipNameLanguage};
 
 const BUNDLED_CATALOG: &str = include_str!("../resources/ships.json");
 
+/// Errors from loading the bundled catalog JSON.
 #[derive(Debug, Error)]
 pub enum CatalogError {
     #[error("ship catalog is not valid JSON: {0}")]
@@ -32,6 +38,7 @@ struct CatalogShip {
     ship_type: String,
 }
 
+/// One resolved ship entry in the bundled catalog.
 #[derive(Clone, Debug)]
 pub struct CatalogEntry {
     pub id: i64,
@@ -42,16 +49,19 @@ pub struct CatalogEntry {
     pub tier: u8,
 }
 
+/// Read-only ship id lookup table compiled into the binary.
 #[derive(Clone, Debug)]
 pub struct ShipCatalog {
     entries: HashMap<i64, CatalogEntry>,
 }
 
 impl ShipCatalog {
+    /// Load the catalog shipped in `resources/ships.json`.
     pub fn bundled() -> Result<Self, CatalogError> {
         Self::from_json(BUNDLED_CATALOG)
     }
 
+    /// Parse a catalog JSON document; non-numeric ids are skipped.
     pub fn from_json(text: &str) -> Result<Self, CatalogError> {
         let file: CatalogFile = serde_json::from_str(text)?;
         let mut entries = HashMap::with_capacity(file.ships.len());
@@ -74,6 +84,8 @@ impl ShipCatalog {
         Ok(Self { entries })
     }
 
+    /// Look up a ship, preferring Chinese for `Auto` and falling back to the
+    /// other language or `#<id>` when the name is missing.
     pub fn lookup(&self, id: i64, language: ShipNameLanguage) -> Option<ShipInfo> {
         let entry = self.entries.get(&id)?;
         let name = match language {

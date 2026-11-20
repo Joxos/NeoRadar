@@ -1,3 +1,9 @@
+//! WG Public API provider.
+//!
+//! Fetches account/clan/ship PvP statistics from the region host returned by
+//! [`neoradar_domain::Server::api_host`]. CN/RU are not supported by this API;
+//! the desktop shell selects Vortex for those regions.
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -22,12 +28,14 @@ const CLAN_EXTRA: &str = "clan";
 const SHIP_FIELDS: &str = "pvp.wins,pvp.battles,pvp.damage_dealt";
 const SHIP_EXTRA: &str = "pvp_solo,pvp_div2,pvp_div3";
 
+/// WG Public configuration; `secondary_server` groups enemies separately.
 #[derive(Clone, Debug)]
 pub struct WgOptions {
     pub app_id: String,
     pub secondary_server: Option<Server>,
 }
 
+/// WG Public API implementation of [`StatsProvider`].
 pub struct WgPublicProvider {
     transport: Arc<dyn HttpTransport>,
     options: WgOptions,
@@ -35,6 +43,7 @@ pub struct WgPublicProvider {
 }
 
 impl WgPublicProvider {
+    /// Create a provider over an injectable transport.
     pub fn new(transport: Arc<dyn HttpTransport>, options: WgOptions) -> Self {
         Self {
             transport,
@@ -43,6 +52,7 @@ impl WgPublicProvider {
         }
     }
 
+    /// Attach the optional progress callback.
     #[must_use]
     pub fn with_progress(mut self, progress: ProgressSink) -> Self {
         self.progress = Some(progress);

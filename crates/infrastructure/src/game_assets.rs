@@ -36,6 +36,7 @@ use wowsunpack::data::pkg::PkgFileLoader;
 
 use crate::game_data;
 
+/// Errors surfaced while opening a game install or unpacking an asset.
 #[derive(Debug, Error)]
 pub enum GameAssetsError {
     #[error("游戏目录无效：{0}")]
@@ -83,7 +84,7 @@ pub struct GameAssetsDto {
     pub mastery_icons: BTreeMap<String, GameAsset>,
     /// `p<grade>`/`d<grade>` -> `gui/ship_achievements/excellence_mark*/big/mark_<grade>.png`
     pub moe_icons: BTreeMap<String, GameAsset>,
-    /// Localized tooltip strings (keys listed in [`TOOLTIP_TEXT_KEYS`]).
+    /// Localized tooltip strings (keys listed in `TOOLTIP_TEXT_KEYS`).
     pub texts: BTreeMap<String, String>,
 }
 
@@ -105,6 +106,7 @@ pub struct GameAssetsRequest {
     pub moe_marks: Vec<MoeAssetRequest>,
 }
 
+/// One Mark of Excellence image request (personal or division).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MoeAssetRequest {
@@ -295,6 +297,8 @@ fn parse_game_params(data: Vec<u8>) -> Result<ParamsTables, GameAssetsError> {
 /// The unpacked game install: parsed indices plus the two game tables. Opened
 /// once per game root (fairly expensive — GameParams must be deserialized) and
 /// cached; each [`GameAssets::snapshot`] then reads only the requested blobs.
+/// The package reader is guarded by a mutex because the underlying unpacker is
+/// not `Sync`.
 pub struct GameAssets {
     root: PathBuf,
     idx_files: Vec<IdxFile>,
@@ -378,7 +382,8 @@ impl GameAssets {
         asset
     }
 
-    /// Builds the unified representation for one battle's assets.
+    /// Build the unified representation for one battle's assets. Missing
+    /// individual assets are omitted instead of failing the snapshot.
     pub fn snapshot(&self, request: &GameAssetsRequest) -> GameAssetsDto {
         let tree = idx::build_file_tree(&self.idx_files);
         let pkgs = PkgFileLoader::new(self.root.join("res_packages"));

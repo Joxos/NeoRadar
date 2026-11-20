@@ -1,3 +1,9 @@
+//! Read `tempArenaInfo.json` and the JSON header of a `.wowsreplay`.
+//!
+//! The game writes one of two on-disk shapes: a plain JSON file, or a replay
+//! container whose header contains a length-prefixed JSON payload. Both are
+//! normalized into [`ArenaInfo`], then mapped to a domain battle.
+
 use std::fs::OpenOptions;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -11,6 +17,7 @@ use neoradar_domain::{Battle, Participant, Relation, Server, ShipInfo};
 const MAX_JSON_BYTES: usize = 16 * 1024 * 1024;
 const REPLAY_MAGIC: [u8; 4] = [0x12, 0x32, 0x34, 0x11];
 
+/// Errors from reading or parsing the arena/replay header.
 #[derive(Debug, Error)]
 pub enum ArenaError {
     #[error("cannot read battle file: {0}")]
@@ -23,6 +30,7 @@ pub enum ArenaError {
     TooLarge,
 }
 
+/// Decoded `tempArenaInfo.json` payload.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ArenaInfo {
@@ -36,6 +44,7 @@ pub struct ArenaInfo {
     pub vehicles: Vec<Vehicle>,
 }
 
+/// One vehicle entry in `tempArenaInfo.json`.
 #[derive(Debug, Deserialize)]
 pub struct Vehicle {
     #[serde(default)]
@@ -57,6 +66,7 @@ pub enum Flexible {
 }
 
 impl Flexible {
+    /// Parse a numeric value whether the client wrote a number or a string.
     pub fn as_i64(&self) -> Option<i64> {
         match self {
             Self::Int(value) => Some(*value),
@@ -64,6 +74,7 @@ impl Flexible {
         }
     }
 
+    /// Convert a numeric or string value to its string form.
     pub fn as_string(&self) -> Option<String> {
         match self {
             Self::Int(value) => Some(value.to_string()),
@@ -72,10 +83,12 @@ impl Flexible {
     }
 }
 
+/// Parse an arena JSON string.
 pub fn parse_arena_info(text: &str) -> Result<ArenaInfo, ArenaError> {
     Ok(serde_json::from_str(text)?)
 }
 
+/// Read either a plain `tempArenaInfo.json` or the JSON header of a replay.
 pub fn read_arena_info(path: &Path) -> Result<ArenaInfo, ArenaError> {
     let mut file = open_shared(path)?;
     let mut head = [0u8; 4];
@@ -206,6 +219,10 @@ fn visit_replay_dir(
     }
 }
 
+/// Convert decoded arena metadata into a domain battle.
+///
+/// Operation/convoy bots (`id <= 30`) are filtered out because the game writes
+/// them as fake participants with no real ship.
 pub fn battle_from_arena(arena: ArenaInfo, server: Server) -> Battle {
     let started_at = arena
         .date_time

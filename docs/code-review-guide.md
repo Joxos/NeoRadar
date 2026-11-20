@@ -114,7 +114,7 @@ cargo run -p neoradar-infrastructure --example game_assets_probe -- <game-root>
 
 ## 3. 阶段 1：实时对局主链（1.5h）
 
-这是应用的主脊柱。先完整走一遍“一场战斗从文件到 UI”的路径：
+这是应用的主脊柱。先完整走一遍“一场战斗从文件到 UI”的路径；各包的职责边界先看 `crates/*/README.md`：
 
 ```text
 main.rs

@@ -1,3 +1,7 @@
+//! Live diagnostic probe for the WG Public provider.
+//!
+//! Requires network access and a valid WG application id; not used by tests.
+
 use std::sync::Arc;
 
 use neoradar_application::StatsProvider;

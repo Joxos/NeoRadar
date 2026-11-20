@@ -1,3 +1,5 @@
+//! Diagnostic helper: print settlement JSON for one or more replays.
+
 use std::path::Path;
 
 use neoradar_infrastructure::read_battle_results;

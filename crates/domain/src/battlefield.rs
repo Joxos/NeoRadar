@@ -1,9 +1,17 @@
+//! Team grouping, roster ordering and aggregate statistics.
+//!
+//! [`Battlefield`] is the presentation-ready counterpart of
+//! [`crate::battle::Battle`]; the desktop UI should not re-sort or re-aggregate
+//! participants on its own.
+
 use std::cmp::Ordering;
 
 use chrono::NaiveDateTime;
 
 use crate::battle::{Battle, Participant, Server};
 
+/// Average statistics for one team. Values are computed only from
+/// [`crate::stats::StatValue::Known`] entries; all-unknown teams yield `None`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TeamAggregate {
     pub avg_account_winrate: Option<f64>,
@@ -11,6 +19,10 @@ pub struct TeamAggregate {
     pub avg_ship_dmg: Option<f64>,
 }
 
+/// A battle split into allied/enemy rosters and their aggregates.
+///
+/// This is the presentation-ready view; sorting and averaging have already been
+/// applied and should not be redone by the UI.
 #[derive(Clone, Debug)]
 pub struct Battlefield {
     pub battle_type: String,

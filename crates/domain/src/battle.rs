@@ -1,3 +1,9 @@
+//! Battle input model: servers, relations, ships and participants.
+//!
+//! These types are produced by a [`crate::battle::Battle`] source and enriched
+//! by statistics providers before [`crate::battlefield::Battlefield`] splits
+//! them into teams.
+
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 
@@ -16,6 +22,7 @@ pub enum Server {
 }
 
 impl Server {
+    /// Parse the value written by the client log (`asia`, `ru`, ...).
     pub fn from_realm(value: &str) -> Option<Self> {
         match value.trim().to_ascii_lowercase().as_str() {
             "ru" => Some(Self::Ru),
@@ -27,6 +34,7 @@ impl Server {
         }
     }
 
+    /// Uppercase code used by settings and the watch-list file.
     pub fn code(self) -> &'static str {
         match self {
             Self::Ru => "RU",
@@ -37,6 +45,7 @@ impl Server {
         }
     }
 
+    /// Hostname used by the WG Public API for this region.
     pub fn api_host(self) -> &'static str {
         match self {
             Self::Ru => "korabli.su",
@@ -63,6 +72,7 @@ pub enum Relation {
 }
 
 impl Relation {
+    /// Parse the numeric relation written in `tempArenaInfo.json`.
     pub fn from_arena(value: &str) -> Option<Self> {
         match value.trim() {
             "0" => Some(Self::SelfPlayer),
@@ -72,10 +82,12 @@ impl Relation {
         }
     }
 
+    /// `SelfPlayer` and `Ally` both belong to the local team.
     pub fn is_ally(self) -> bool {
         matches!(self, Self::SelfPlayer | Self::Ally)
     }
 
+    /// Stable code used by the UI and persisted watch-list data.
     pub fn code(self) -> &'static str {
         match self {
             Self::SelfPlayer => "self",
@@ -85,6 +97,7 @@ impl Relation {
     }
 }
 
+/// Ship class used for roster ordering and UI labels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ShipClass {
@@ -97,6 +110,7 @@ pub enum ShipClass {
 }
 
 impl ShipClass {
+    /// Parse the WG short type (`BB`, `CA`/`CL`, `DD`, `CV`, `SS`).
     pub fn from_code(value: &str) -> Self {
         match value.trim().to_ascii_uppercase().as_str() {
             "BB" => Self::Battleship,
@@ -108,6 +122,7 @@ impl ShipClass {
         }
     }
 
+    /// WG-style short code used by serialized DTOs.
     pub fn code(self) -> &'static str {
         match self {
             Self::Battleship => "BB",
@@ -119,6 +134,7 @@ impl ShipClass {
         }
     }
 
+    /// Chinese label used by the desktop UI.
     pub fn label_zh(self) -> &'static str {
         match self {
             Self::Battleship => "战列舰",
@@ -144,6 +160,7 @@ impl ShipClass {
     }
 }
 
+/// Display language for ship names; `Auto` prefers Chinese then English.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ShipNameLanguage {
@@ -153,6 +170,7 @@ pub enum ShipNameLanguage {
 }
 
 impl ShipNameLanguage {
+    /// Parse settings values (`auto`, `zh-cn`, `en-us`).
     pub fn from_code(value: &str) -> Option<Self> {
         match value.trim().to_ascii_lowercase().as_str() {
             "" | "auto" => Some(Self::Auto),
@@ -163,6 +181,7 @@ impl ShipNameLanguage {
     }
 }
 
+/// Resolved identity and class of one ship in a battle.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShipInfo {
     pub id: i64,
@@ -174,6 +193,7 @@ pub struct ShipInfo {
 }
 
 impl ShipInfo {
+    /// Placeholder used before the catalog is consulted.
     pub fn unknown(id: i64) -> Self {
         Self {
             id,
@@ -187,6 +207,7 @@ impl ShipInfo {
 
 /// One Mark of Excellence (卓越印记) of a ship, per the client's
 /// `markOfExcellence` entity.
+/// A single Mark of Excellence grade, sourced from Vortex.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MoeMark {
@@ -196,6 +217,7 @@ pub struct MoeMark {
     pub received_date: Option<i64>,
 }
 
+/// Personal and division Marks of Excellence for one ship.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MarkOfExcellence {
@@ -203,6 +225,10 @@ pub struct MarkOfExcellence {
     pub division: Option<MoeMark>,
 }
 
+/// One participant in a battle, including identity, ship and statistics.
+///
+/// `account_id` is `None` until a statistics provider resolves the player;
+/// `stats` starts as [`PlayerStats::unavailable`] rather than fake zeroes.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Participant {
     pub account_id: Option<i64>,
@@ -223,6 +249,7 @@ pub struct Participant {
 }
 
 impl Participant {
+    /// Create a participant without account id, clan data or statistics.
     pub fn new(
         name: impl Into<String>,
         relation: Relation,
@@ -246,6 +273,7 @@ impl Participant {
     }
 }
 
+/// Raw battle metadata and the participant list before team aggregation.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Battle {
     pub battle_type: String,

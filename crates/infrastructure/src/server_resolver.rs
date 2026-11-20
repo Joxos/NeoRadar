@@ -1,3 +1,8 @@
+//! Resolve the active game region from settings or the client log.
+//!
+//! An explicit setting always wins. `auto` reads the last `Selected realm:`
+//! line from `profile/clientrunner.log`, matching the original ApeRadar.
+
 use std::fs::OpenOptions;
 use std::io::Read;
 use std::path::Path;
@@ -5,6 +10,7 @@ use std::path::Path;
 use neoradar_domain::Server;
 use thiserror::Error;
 
+/// Errors from explicit or automatic server selection.
 #[derive(Debug, Error)]
 pub enum ServerResolveError {
     #[error("server auto detection failed; select a server in settings")]

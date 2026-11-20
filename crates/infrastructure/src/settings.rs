@@ -1,3 +1,9 @@
+//! Persisted user settings and their validation rules.
+//!
+//! Settings are JSON, saved with a temporary-file rename so an interrupted
+//! write cannot leave a half-written file. Corrupt JSON is moved aside to
+//! `settings.json.bad` and the defaults are used.
+
 use std::path::{Path, PathBuf};
 
 use neoradar_domain::{Server, ShipNameLanguage};
@@ -6,6 +12,7 @@ use thiserror::Error;
 
 use crate::paths::settings_file;
 
+/// Persisted settings. Unknown JSON values are ignored (`#[serde(default)]`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -39,6 +46,7 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// Optional secondary region used to query enemies separately.
     pub fn secondary_server(&self) -> Option<Server> {
         if self.secondary_server_enabled {
             Server::from_realm(&self.secondary_server)
@@ -47,10 +55,12 @@ impl Settings {
         }
     }
 
+    /// Parsed ship-name language, falling back to `Auto`.
     pub fn ship_language(&self) -> ShipNameLanguage {
         ShipNameLanguage::from_code(&self.ship_name_language).unwrap_or(ShipNameLanguage::Auto)
     }
 
+    /// Validate enum-like values and retry/delay bounds.
     pub fn validate(&self) -> Result<(), String> {
         if !["auto", "ru", "eu", "na", "asia", "cn"]
             .contains(&self.server.to_ascii_lowercase().as_str())
@@ -77,12 +87,14 @@ impl Settings {
         Ok(())
     }
 
+    /// Whether the configured game path contains a `replays` directory.
     pub fn game_path_valid(&self) -> bool {
         !self.game_path.trim().is_empty()
             && Path::new(self.game_path.trim()).join("replays").is_dir()
     }
 }
 
+/// Errors from reading or writing `settings.json`.
 #[derive(Debug, Error)]
 pub enum SettingsError {
     #[error("settings could not be read or written: {0}")]
@@ -91,6 +103,7 @@ pub enum SettingsError {
     Json(#[from] serde_json::Error),
 }
 
+/// Loads/saves settings at a fixed path.
 pub struct SettingsStore {
     path: PathBuf,
 }
@@ -102,10 +115,13 @@ impl Default for SettingsStore {
 }
 
 impl SettingsStore {
+    /// Use a custom path (tests) or the default user-data path.
     pub fn new(path: impl Into<PathBuf>) -> Self {
         Self { path: path.into() }
     }
 
+    /// Read settings. A missing/corrupt file yields defaults; corrupt JSON is
+    /// renamed to `settings.json.bad` for diagnosis.
     pub fn load(&self) -> Settings {
         let Ok(text) = std::fs::read_to_string(&self.path) else {
             return Settings::default();
@@ -120,6 +136,7 @@ impl SettingsStore {
         }
     }
 
+    /// Save atomically through a temporary file + rename.
     pub fn save(&self, settings: &Settings) -> Result<(), SettingsError> {
         if let Some(parent) = self.path.parent() {
             std::fs::create_dir_all(parent)?;

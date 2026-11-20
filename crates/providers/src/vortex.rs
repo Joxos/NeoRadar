@@ -1,3 +1,9 @@
+//! Vortex API provider.
+//!
+//! Required for CN and RU, and used as the auto-mode fallback elsewhere.
+//! Besides ordinary account/ship statistics, Vortex supplies mastery signs and
+//! Marks of Excellence that WG Public does not expose.
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -18,11 +24,13 @@ use crate::common::{
 };
 use crate::http::HttpTransport;
 
+/// Vortex configuration; `secondary_server` groups enemies separately.
 #[derive(Clone, Debug)]
 pub struct VortexOptions {
     pub secondary_server: Option<Server>,
 }
 
+/// Vortex API implementation of [`StatsProvider`].
 #[derive(Clone)]
 pub struct VortexProvider {
     transport: Arc<dyn HttpTransport>,
@@ -31,6 +39,7 @@ pub struct VortexProvider {
 }
 
 impl VortexProvider {
+    /// Create a provider over an injectable transport.
     pub fn new(transport: Arc<dyn HttpTransport>, options: VortexOptions) -> Self {
         Self {
             transport,
@@ -39,6 +48,7 @@ impl VortexProvider {
         }
     }
 
+    /// Attach the optional progress callback.
     #[must_use]
     pub fn with_progress(mut self, progress: ProgressSink) -> Self {
         self.progress = Some(progress);

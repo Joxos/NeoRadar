@@ -1,3 +1,5 @@
+//! Integration tests for arena/replay-file discovery and parsing.
+
 use std::fs;
 use std::io::Write;
 

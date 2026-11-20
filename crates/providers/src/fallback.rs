@@ -1,3 +1,8 @@
+//! Statistics provider that tries a primary source, then a fallback.
+//!
+//! Used by `auto` mode: WG Public is preferred, but a WG outage can still be
+//! covered by Vortex. The input battle is cloned for the fallback attempt.
+
 use async_trait::async_trait;
 
 use neoradar_application::{AppError, StatsProvider};
@@ -10,6 +15,7 @@ pub struct FallbackStatsProvider {
 }
 
 impl FallbackStatsProvider {
+    /// Wrap a primary and fallback provider.
     pub fn new(
         primary: impl StatsProvider + 'static,
         fallback: impl StatsProvider + 'static,

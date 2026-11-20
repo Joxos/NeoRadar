@@ -132,6 +132,16 @@ assets/brand/        图标源文件与 ICO 生成脚本
 docs/                ADR、设计规范与回放结构文档
 ```
 
+### 包职责
+
+| 包 | 职责 | 文档 |
+| --- | --- | --- |
+| `crates/domain` | 纯领域模型、统计三态、分队/排序/聚合规则 | [README](crates/domain/README.md) |
+| `crates/application` | 端口、`BattleIntake` 加载编排、应用错误 | [README](crates/application/README.md) |
+| `crates/infrastructure` | 回放/arena、游戏资源、设置、关注名单、路径 | [README](crates/infrastructure/README.md) |
+| `crates/providers` | WG Public / Vortex、HTTP、fallback、进度 | [README](crates/providers/README.md) |
+| `apps/desktop` | Svelte UI、Tauri 壳、命令/事件/托盘 | — |
+
 ## 已知限制
 
 - **CN / RU 的 Vortex 真实链路**：CN 已用真实玩家验证；RU 仍未在本机验证（仅 fixture 覆盖）。本机验证的是 WG Public ASIA、CN Vortex 与 Vortex search/account/ship 结构。

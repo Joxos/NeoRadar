@@ -1,3 +1,5 @@
+//! Provider tests using an in-memory fake HTTP transport.
+
 use std::sync::Arc;
 
 use async_trait::async_trait;

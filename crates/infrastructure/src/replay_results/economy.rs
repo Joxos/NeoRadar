@@ -13,6 +13,8 @@ use serde_json::Value;
 /// Elite commander XP is paid out as a share of the commander XP total.
 const ELITE_COMMANDER_EXP_SHARE: f64 = 0.05;
 
+/// Credits/XP settlement data for one battle, including the two displayed
+/// columns and the summary matching the player's premium status.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BattleEconomy {
@@ -36,6 +38,7 @@ pub struct BattleEconomy {
     pub personal: EconomySummary,
 }
 
+/// Totals for one economy column.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EconomySummary {

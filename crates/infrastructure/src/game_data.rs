@@ -1,3 +1,8 @@
+//! Locate the active game build and the client's `res_packages` directory.
+//!
+//! This is internal plumbing for `game_assets`; callers should not depend on
+//! the build-number details.
+
 use std::path::{Path, PathBuf};
 
 /// The client build number from `game_info.xml` (the `bin/<build>` directory).

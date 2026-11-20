@@ -1,3 +1,8 @@
+//! `BattleSource` backed by the local replay directory.
+//!
+//! Reads the arena JSON, converts it to a domain battle, then replaces the
+//! placeholder ship ids with entries from the bundled catalog.
+
 use std::path::Path;
 use std::sync::Arc;
 
@@ -8,6 +13,7 @@ use neoradar_domain::{Battle, Server, ShipNameLanguage};
 use crate::arena::{ArenaError, battle_from_arena, read_arena_info};
 use crate::ship_catalog::ShipCatalog;
 
+/// Local file source used by the desktop shell.
 pub struct FileBattleSource {
     pub server: Server,
     catalog: Arc<ShipCatalog>,
@@ -15,6 +21,7 @@ pub struct FileBattleSource {
 }
 
 impl FileBattleSource {
+    /// Create a source bound to one region, catalog and display language.
     pub fn new(server: Server, catalog: Arc<ShipCatalog>, language: ShipNameLanguage) -> Self {
         Self {
             server,
