@@ -87,6 +87,31 @@
     { ally: false, players: results.players.filter((player) => !player.ally) }
   ]);
 
+  /** Label each multi-player pre-battle group within its own team. */
+  const divisionTags = $derived.by(() => {
+    const tags = new Map<number, string>();
+    for (const side of sides) {
+      const counts = new Map<number, number>();
+      for (const player of side.players) {
+        if (player.divisionId) {
+          counts.set(player.divisionId, (counts.get(player.divisionId) ?? 0) + 1);
+        }
+      }
+      let index = 0;
+      for (const player of side.players) {
+        if (
+          player.divisionId &&
+          (counts.get(player.divisionId) ?? 0) > 1 &&
+          !tags.has(player.divisionId)
+        ) {
+          index += 1;
+          tags.set(player.divisionId, `组${index}`);
+        }
+      }
+    }
+    return tags;
+  });
+
   function sorted(side: {
     ally: boolean;
     players: BattleResultPlayerDto[];
@@ -171,6 +196,9 @@
           <div class="player-cell">
             {#if player.clanTag}<span class="clan" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
             <span class="player-name" class:hollow-name={!player.isAlive}>{player.name}</span>
+            {#if player.divisionId && divisionTags.get(player.divisionId)}
+              <span class="division-tag" title="预编队/组队">{divisionTags.get(player.divisionId)}</span>
+            {/if}
             {#if target.watchStatus !== 'none'}
               <span class="watch-dot {target.watchStatus}" title={watchLabel(target.watchStatus)}></span>
             {/if}
@@ -346,6 +374,15 @@
     flex: 0 0 auto;
     color: #d8b36b;
     font: 600 11px/1 var(--font-mono);
+  }
+  .division-tag {
+    flex: 0 0 auto;
+    padding: 1px 4px;
+    border: 1px solid rgba(125, 233, 243, 0.32);
+    border-radius: 3px;
+    color: #9fe8ef;
+    font: 600 9.5px/1 var(--font-mono);
+    letter-spacing: 0.3px;
   }
   .is-self .player-name {
     color: #f1cf86;

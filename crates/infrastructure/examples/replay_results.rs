@@ -19,11 +19,12 @@ fn main() {
     );
     for player in results.players.iter().take(8) {
         println!(
-            "team={} account={} name={} ship={} damage={} kills={} exp={} raw={} planes={} alive={}",
+            "team={} account={} name={} ship={} division={:?} damage={} kills={} exp={} raw={} planes={} alive={}",
             player.team_id,
             player.account_id,
             player.name,
             player.ship_id,
+            player.division_id,
             player.damage,
             player.kills,
             player.exp,

@@ -23,6 +23,7 @@ const PUBLIC_NAME: usize = 1;
 const PUBLIC_CLAN_TAG: usize = 3;
 const PUBLIC_TEAM_ID: usize = 6;
 const PUBLIC_SHIP_ID: usize = 7;
+const PUBLIC_PREBATTLE_ID: usize = 8;
 const PUBLIC_ACHIEVEMENTS: usize = 10;
 const PUBLIC_MAX_HEALTH: usize = 15;
 const PUBLIC_REMAINED_HP: usize = 20;
@@ -270,6 +271,8 @@ pub struct BattleResultPlayer {
     pub clan_tag: Option<String>,
     pub team_id: u32,
     pub ship_id: i64,
+    /// Non-zero pre-battle/division id shared by platoon members.
+    pub division_id: Option<i64>,
     pub damage: f64,
     pub kills: f64,
     /// `exp` includes the win bonus in this client build.
@@ -618,6 +621,8 @@ fn map_player(array: &[Value], key: &str) -> BattleResultPlayer {
         .filter(|tag| !tag.trim().is_empty())
         .map(str::to_string);
 
+    let division_id = number_i64(array, PUBLIC_PREBATTLE_ID);
+
     BattleResultPlayer {
         account_id,
         name: array
@@ -631,6 +636,7 @@ fn map_player(array: &[Value], key: &str) -> BattleResultPlayer {
             .and_then(Value::as_u64)
             .unwrap_or_default() as u32,
         ship_id: number_i64(array, PUBLIC_SHIP_ID),
+        division_id: (division_id > 0).then_some(division_id),
         damage: number(array, PUBLIC_DAMAGE),
         kills: number(array, PUBLIC_KILLS),
         exp: number(array, PUBLIC_EXP),
@@ -1141,6 +1147,7 @@ mod tests {
         player[PUBLIC_CLAN_TAG] = json!("HHJD");
         player[PUBLIC_TEAM_ID] = json!(0);
         player[PUBLIC_SHIP_ID] = json!(4179539728_i64);
+        player[PUBLIC_PREBATTLE_ID] = json!(586031);
         player[PUBLIC_IS_ALIVE] = json!(true);
         player[PUBLIC_KILLS] = json!(1);
         player[PUBLIC_RAW_EXP] = json!(938);
@@ -1170,6 +1177,7 @@ mod tests {
         assert_eq!(player.clan_tag.as_deref(), Some("HHJD"));
         assert_eq!(player.team_id, 0);
         assert_eq!(player.ship_id, 4179539728);
+        assert_eq!(player.division_id, Some(586031));
         assert_eq!(player.damage, 48149.0);
         assert_eq!(player.kills, 1.0);
         assert_eq!(player.exp, 1407.0);

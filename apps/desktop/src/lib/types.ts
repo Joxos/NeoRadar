@@ -323,6 +323,7 @@ export interface BattleResultPlayerDto {
   masterySign: string | null;
   markOfExcellence: MarkOfExcellenceDto | null;
   teamId: number;
+  divisionId: number | null;
   ally: boolean;
   selfPlayer: boolean;
   ship: ShipDto;
