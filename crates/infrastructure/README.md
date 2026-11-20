@@ -51,6 +51,7 @@ cargo test -p neoradar-infrastructure
 cargo run -p neoradar-infrastructure --example replay_results -- <path>
 cargo run -p neoradar-infrastructure --example replay_stream_stats -- <path>
 cargo run -p neoradar-infrastructure --example game_assets_probe -- <game root>
+cargo run -p neoradar-infrastructure --example ship_catalog_probe -- <game root>
 ```
 
 `examples/` 是本地诊断工具，不进入发布流程。

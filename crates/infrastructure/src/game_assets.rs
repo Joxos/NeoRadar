@@ -34,7 +34,10 @@ use thiserror::Error;
 use wowsunpack::data::idx::{self, IdxFile};
 use wowsunpack::data::pkg::PkgFileLoader;
 
+use neoradar_domain::ShipClass;
+
 use crate::game_data;
+use crate::ship_catalog::{CatalogEntry, ShipCatalog};
 
 /// Errors surfaced while opening a game install or unpacking an asset.
 #[derive(Debug, Error)]
@@ -173,7 +176,17 @@ fn ribbon_icon_path(key: &str) -> Option<String> {
 #[derive(Default)]
 struct ParamsTables {
     ship_index: HashMap<i64, String>,
+    ships: HashMap<i64, ShipMeta>,
     achievements: HashMap<i64, AchMeta>,
+}
+
+#[derive(Default)]
+struct ShipMeta {
+    index: String,
+    name: String,
+    species: String,
+    nation: String,
+    tier: u8,
 }
 
 #[derive(Default)]
@@ -268,7 +281,34 @@ fn parse_game_params(data: Vec<u8>) -> Result<ParamsTables, GameAssetsError> {
             .unwrap_or_default();
         match kind.as_str() {
             "Ship" if id != 0 && !index.is_empty() => {
-                tables.ship_index.insert(id, index);
+                let typeinfo = field(&param, "typeinfo").and_then(dict_of);
+                let species = typeinfo
+                    .as_ref()
+                    .and_then(|info| field(&info.inner(), "species").and_then(string_of))
+                    .unwrap_or_default();
+                let nation = typeinfo
+                    .as_ref()
+                    .and_then(|info| field(&info.inner(), "nation").and_then(string_of))
+                    .or_else(|| field(&param, "nation").and_then(string_of))
+                    .unwrap_or_default();
+                let tier = field(&param, "level")
+                    .and_then(int_of)
+                    .unwrap_or(0)
+                    .clamp(0, u8::MAX as i64) as u8;
+                let name = field(&param, "name")
+                    .and_then(string_of)
+                    .unwrap_or_default();
+                tables.ship_index.insert(id, index.clone());
+                tables.ships.insert(
+                    id,
+                    ShipMeta {
+                        index,
+                        name,
+                        species,
+                        nation,
+                        tier,
+                    },
+                );
             }
             "Achievement" if id != 0 => {
                 let meta = AchMeta {
@@ -304,6 +344,7 @@ pub struct GameAssets {
     idx_files: Vec<IdxFile>,
     params: ParamsTables,
     localization: HashMap<String, String>,
+    localization_en: HashMap<String, String>,
     cache: Mutex<HashMap<String, Option<GameAsset>>>,
 }
 
@@ -353,14 +394,53 @@ impl GameAssets {
             .and_then(|bytes| game_data::parse_mo(&bytes))
             .map(|entries| entries.into_iter().collect())
             .unwrap_or_default();
+        let localization_en = game_data::find_localization_file_for(&res, "en_us")
+            .or_else(|| game_data::find_localization_file_for(&res, "en"))
+            .and_then(|path| std::fs::read(path).ok())
+            .and_then(|bytes| game_data::parse_mo(&bytes))
+            .map(|entries| entries.into_iter().collect())
+            .unwrap_or_default();
 
         Ok(GameAssets {
             root: game_root.to_path_buf(),
             idx_files,
             params,
             localization,
+            localization_en,
             cache: Mutex::new(HashMap::new()),
         })
+    }
+
+    /// Build a ship lookup table from the already-parsed GameParams tables.
+    /// Names come from `IDS_<index>` in the client localization catalogs.
+    pub fn ship_catalog(&self) -> ShipCatalog {
+        let entries = self.params.ships.iter().filter_map(|(id, meta)| {
+            if meta.index.is_empty() {
+                return None;
+            }
+            let key = format!("IDS_{}", meta.index);
+            let zh = self
+                .localization
+                .get(&key)
+                .or_else(|| self.localization_en.get(&key))
+                .cloned()
+                .unwrap_or_else(|| meta.name.clone());
+            let en = self
+                .localization_en
+                .get(&key)
+                .or_else(|| self.localization.get(&key))
+                .cloned()
+                .unwrap_or_else(|| meta.name.clone());
+            Some(CatalogEntry {
+                id: *id,
+                name_zh_cn: zh,
+                name_en_us: en,
+                nation: meta.nation.to_ascii_lowercase(),
+                class: class_from_species(&meta.species),
+                tier: meta.tier,
+            })
+        });
+        ShipCatalog::from_entries(entries)
     }
 
     fn asset(
@@ -520,6 +600,17 @@ impl GameAssets {
             }
         }
         dto
+    }
+}
+
+fn class_from_species(value: &str) -> ShipClass {
+    match value.to_ascii_lowercase().as_str() {
+        "battleship" | "bb" => ShipClass::Battleship,
+        "cruiser" | "ca" | "cl" => ShipClass::Cruiser,
+        "destroyer" | "dd" => ShipClass::Destroyer,
+        "aircarrier" | "carrier" | "cv" => ShipClass::Carrier,
+        "submarine" | "ss" => ShipClass::Submarine,
+        _ => ShipClass::Unknown,
     }
 }
 

@@ -42,14 +42,18 @@ pub(crate) fn locate_build(game_path: &Path, build: Option<&str>) -> Option<Path
 }
 
 pub(crate) fn find_localization_file(res: &Path) -> Option<PathBuf> {
-    let texts = res.join("texts");
-    for locale in ["zh_cn", "zh", "en", "en_us"] {
-        let path = texts.join(locale).join("LC_MESSAGES").join("global.mo");
-        if path.is_file() {
-            return Some(path);
-        }
-    }
-    None
+    ["zh_cn", "zh", "en", "en_us"]
+        .iter()
+        .find_map(|locale| find_localization_file_for(res, locale))
+}
+
+pub(crate) fn find_localization_file_for(res: &Path, locale: &str) -> Option<PathBuf> {
+    let path = res
+        .join("texts")
+        .join(locale)
+        .join("LC_MESSAGES")
+        .join("global.mo");
+    path.is_file().then_some(path)
 }
 
 /// Minimal GNU gettext `.mo` reader. The game's localization is UTF-8 while
