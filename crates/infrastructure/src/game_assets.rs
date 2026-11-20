@@ -199,6 +199,8 @@ struct AchMeta {
     /// Localization key of the multiplicity line.
     multiple_ids: String,
     hide_multiplicity: bool,
+    /// `constants` block used by `%(name)s` placeholders in descriptions.
+    constants: HashMap<String, String>,
 }
 
 fn int_of(value: &Value) -> Option<i64> {
@@ -311,6 +313,21 @@ fn parse_game_params(data: Vec<u8>) -> Result<ParamsTables, GameAssetsError> {
                 );
             }
             "Achievement" if id != 0 => {
+                let constants = field(&param, "constants")
+                    .and_then(dict_of)
+                    .map(|dict| {
+                        dict.inner()
+                            .iter()
+                            .filter_map(|(key, value)| {
+                                let key = match key {
+                                    HashableValue::String(key) => key.inner().clone(),
+                                    _ => return None,
+                                };
+                                Some((key, format_constant(value)?))
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 let meta = AchMeta {
                     ui_name: if ui_name.is_empty() { index } else { ui_name },
                     ui_type: field(&param, "uiType")
@@ -325,6 +342,7 @@ fn parse_game_params(data: Vec<u8>) -> Result<ParamsTables, GameAssetsError> {
                     hide_multiplicity: field(&param, "uiHideMultiplicity")
                         .map(|value| matches!(value, Value::Bool(true)))
                         .unwrap_or(false),
+                    constants,
                 };
                 tables.achievements.insert(id, meta);
             }
@@ -528,8 +546,10 @@ impl GameAssets {
                 .localization
                 .get(&format!("IDS_ACHIEVEMENT_DESCRIPTION_{}", meta.ui_name))
             {
-                dto.achievement_descriptions
-                    .insert(key.clone(), description.clone());
+                dto.achievement_descriptions.insert(
+                    key.clone(),
+                    render_placeholders(description, &meta.constants),
+                );
             }
             // The client's tooltip joins the restriction and multiplicity lines.
             let restriction = [
@@ -542,7 +562,7 @@ impl GameAssets {
             ]
             .iter()
             .filter_map(|key| self.localization.get(*key))
-            .cloned()
+            .map(|text| render_placeholders(text, &meta.constants))
             .collect::<Vec<_>>()
             .join(" ");
             if !restriction.is_empty() {
@@ -614,6 +634,73 @@ fn class_from_species(value: &str) -> ShipClass {
     }
 }
 
+fn format_constant(value: &Value) -> Option<String> {
+    match value {
+        Value::String(value) => Some(value.inner().clone()),
+        Value::I64(value) => Some(value.to_string()),
+        Value::Int(value) => Some(value.to_string()),
+        Value::F64(value) => Some(format_number(*value)),
+        Value::Bool(value) => Some(value.to_string()),
+        _ => None,
+    }
+}
+
+fn format_number(value: f64) -> String {
+    if !value.is_finite() {
+        return value.to_string();
+    }
+    if value.fract() == 0.0 {
+        return (value as i64).to_string();
+    }
+    value.to_string()
+}
+
+/// Render the client's Python-style `%(name)s` description placeholders from
+/// the achievement's `constants` block.
+fn render_placeholders(text: &str, constants: &HashMap<String, String>) -> String {
+    let mut output = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find("%(") {
+        output.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        let Some(end) = after.find(')') else {
+            output.push_str("%(");
+            rest = after;
+            continue;
+        };
+        let name = &after[..end];
+        let mut chars = after[end + 1..].chars();
+        let Some(kind) = chars.next() else {
+            output.push_str("%(");
+            rest = after;
+            continue;
+        };
+        if kind != 's' && kind != 'd' {
+            output.push_str("%(");
+            rest = after;
+            continue;
+        }
+        match placeholder_value(name, constants) {
+            Some(value) => output.push_str(&value),
+            None => output.push_str(&rest[start..start + 2 + end + 2]),
+        }
+        rest = &after[end + 1 + kind.len_utf8()..];
+    }
+    output.push_str(rest);
+    output
+}
+
+fn placeholder_value(name: &str, constants: &HashMap<String, String>) -> Option<String> {
+    if let Some(value) = constants.get(name) {
+        return Some(value.clone());
+    }
+    let base = name.strip_suffix("_percent")?;
+    let raw = constants.get(base)?;
+    let value = raw.parse::<f64>().ok()?;
+    let percent = if value <= 1.0 { value * 100.0 } else { value };
+    Some(format!("{}%", format_number(percent)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -632,5 +719,24 @@ mod tests {
         let dto = GameAssetsDto::default();
         assert!(dto.ship_icons.is_empty());
         assert!(dto.achievement_icon.is_none());
+    }
+
+    #[test]
+    fn renders_python_placeholders_from_achievement_constants() {
+        let constants = HashMap::from([
+            ("victimsCount".to_string(), "6".to_string()),
+            ("damageRatio".to_string(), "0.2".to_string()),
+        ]);
+        assert_eq!(
+            render_placeholders(
+                "至少对%(victimsCount)s艘敌方舰船造成伤害，每艘至少%(damageRatio_percent)s。",
+                &constants
+            ),
+            "至少对6艘敌方舰船造成伤害，每艘至少20%。"
+        );
+        assert_eq!(
+            render_placeholders("未知 %(missing)s 占位符", &constants),
+            "未知 %(missing)s 占位符"
+        );
     }
 }

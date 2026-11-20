@@ -78,9 +78,9 @@ export interface PlayerTag {
 
 const TAG_KINDS: Record<TagKind, { icon: string; label: string }> = {
   none: { icon: '', label: '未分类' },
-  low: { icon: '▼', label: '偏低' },
-  unicum: { icon: '▲', label: '优秀' },
-  hidden: { icon: '⊘', label: '隐藏战绩' }
+  low: { icon: '🐵', label: '偏低' },
+  unicum: { icon: '🏅', label: '优秀' },
+  hidden: { icon: '🚫', label: '隐藏战绩' }
 };
 
 const HIDDEN_TAG_BACKGROUND = '#6F7D8E';

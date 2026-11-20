@@ -46,6 +46,14 @@ fn main() {
     );
     println!("achievement names: {:?}", dto.achievement_names);
     println!(
+        "achievement descriptions: {:?}",
+        dto.achievement_descriptions
+    );
+    println!(
+        "achievement restrictions: {:?}",
+        dto.achievement_restrictions
+    );
+    println!(
         "mastery icons: {:?}",
         dto.mastery_icons.keys().collect::<Vec<_>>()
     );
