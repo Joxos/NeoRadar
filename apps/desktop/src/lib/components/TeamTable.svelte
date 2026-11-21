@@ -55,7 +55,8 @@
 
   <div class="col-head">
     <span class="stripe-spacer"></span>
-    <span class="who">玩家 / 舰船</span>
+    <span class="identity-head player-head">玩家</span>
+    <span class="identity-head ship-head">舰船</span>
     <span class="stat-head account">账号<small>场次 · 胜率</small></span>
     <span class="stat-head ship">单船<small>场次 · 胜率 · 场均</small></span>
     <span class="tag-head">成分</span>
@@ -66,8 +67,10 @@
       {#each placeholderRows as row, index (row)}
         <div class="row skeleton" style="--i:{index}" aria-hidden="true">
           <span class="stripe"></span>
-          <span class="who">
+          <span class="identity-cell player-cell">
             <span class="skeleton-line name"></span>
+          </span>
+          <span class="identity-cell ship-cell">
             <span class="skeleton-line ship"></span>
           </span>
           <span class="stat-col account">
@@ -103,28 +106,28 @@
           }}
         >
           <span class="stripe"></span>
-          <span class="who">
-            <span class="line1">
-              {#if player.clanTag}<span class="clan" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
-              <span class="pname">{player.name}</span>
-              <span class="ship-kind" title={player.ship.classLabel}>
-                <ShipTypeIcon ship={player.ship} />
+          <span class="identity-cell player-cell">
+            {#if player.clanTag}<span class="clan identity-text" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
+            <span class="pname identity-text">{player.name}</span>
+            {#if player.relation === 'self'}<span class="self-chip">你</span>{/if}
+            {#if player.watchStatus !== 'none'}
+              <span class="watch-inline {player.watchStatus}" title={watchLabel(player.watchStatus)}>
+                {#if player.watchStatus === 'positive'}
+                  <ShieldCheck size={11} strokeWidth={2} />
+                {:else if player.watchStatus === 'negative'}
+                  <Flag size={11} strokeWidth={2} />
+                {:else}
+                  <TriangleAlert size={11} strokeWidth={2} />
+                {/if}
               </span>
-              <span class="tier">{tierLabel(player.ship.tier)}</span>
-              <span class="ship">{player.ship.name}</span>
-              {#if player.relation === 'self'}<span class="self-chip">你</span>{/if}
-              {#if player.watchStatus !== 'none'}
-                <span class="watch-inline {player.watchStatus}" title={watchLabel(player.watchStatus)}>
-                  {#if player.watchStatus === 'positive'}
-                    <ShieldCheck size={11} strokeWidth={2} />
-                  {:else if player.watchStatus === 'negative'}
-                    <Flag size={11} strokeWidth={2} />
-                  {:else}
-                    <TriangleAlert size={11} strokeWidth={2} />
-                  {/if}
-                </span>
-              {/if}
+            {/if}
+          </span>
+          <span class="identity-cell ship-cell">
+            <span class="ship-kind" title={player.ship.classLabel}>
+              <ShipTypeIcon ship={player.ship} />
             </span>
+            <span class="tier identity-text">{tierLabel(player.ship.tier)}</span>
+            <span class="ship identity-text">{player.ship.name}</span>
           </span>
           <span class="stat-col account">
             <span class="stat-value battles">{num(known(player.stats.account.battles))}</span>

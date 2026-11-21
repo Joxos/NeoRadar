@@ -70,7 +70,6 @@ button { font-family: inherit; }
 }
 
 .app {
-  --f-player: clamp(17px, 1.2vh + 0.2vw, 22px);
   --f-stat: clamp(15px, 1.05vh + 0.15vw, 19px);
   --f-label: clamp(10.5px, 0.75vh + 0.08vw, 12.5px);
   --f-small: clamp(11px, 0.8vh + 0.1vw, 13.5px);
@@ -200,14 +199,13 @@ button { font-family: inherit; }
 .workspace {
   --row-pad: 10px;
   --row-gap: 6px;
-  --w-account: 64px;
-  --w-ship: 76px;
+  --w-account: 62px;
+  --w-ship: 72px;
+  --f-identity: clamp(13.5px, 1vh + 0.12vw, 16px);
   /* Roughly row height minus the seam: 8.3333vh ≈ one of 12 roster rows. */
   --tag-size: clamp(52px, calc(8.3333vh - 16px), 78px);
-  /* The analysis column keeps a fluid preferred width between adaptive bounds. */
-  --analysis-min: clamp(320px, 24vw, 380px);
-  --analysis-max: clamp(400px, 28vw, 470px);
-  --analysis-width: clamp(var(--analysis-min), 27vw, var(--analysis-max));
+  /* Keep the analysis at its minimum so the two roster columns get the space. */
+  --analysis-width: 300px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--analysis-width) minmax(0, 1fr);
   gap: 10px;
@@ -237,9 +235,11 @@ button { font-family: inherit; }
 .agg b { font: 600 var(--f-agg)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
 
 .col-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 3px minmax(120px, 1.15fr) minmax(110px, 1fr) var(--w-account) var(--w-ship) var(--tag-size);
+  grid-template-areas: "stripe player ship account stats tag";
   align-items: stretch;
-  gap: var(--row-gap);
+  column-gap: var(--row-gap);
   height: 38px;
   padding-right: var(--row-pad);
   border-bottom: 1px solid var(--line);
@@ -249,7 +249,13 @@ button { font-family: inherit; }
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
-.col-head .who { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.identity-head { min-width: 0; display: flex; align-items: center; }
+.identity-head.player-head { grid-area: player; }
+.identity-head.ship-head { grid-area: ship; }
+.stat-head.account { grid-area: account; }
+.stat-head.ship { grid-area: stats; }
+.col-head .tag-head { grid-area: tag; }
+.col-head .stripe-spacer { grid-area: stripe; }
 .stat-head {
   flex: 0 0 auto;
   display: flex;
@@ -264,15 +270,17 @@ button { font-family: inherit; }
 .stat-head.ship { width: var(--w-ship); }
 .stat-head small { font-size: 8.5px; color: var(--text-3); letter-spacing: 0; font-weight: 400; }
 .tag-head { flex: 0 0 var(--tag-size); width: var(--tag-size); display: flex; align-items: center; justify-content: center; color: var(--text-3); }
-.stripe-spacer { width: 3px; height: 10px; margin-right: 8px; flex: 0 0 auto; }
+.stripe-spacer { width: 3px; height: 10px; flex: 0 0 auto; }
 
 .rows { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .row {
   position: relative;
-  display: flex;
-  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: 3px minmax(120px, 1.15fr) minmax(110px, 1fr) var(--w-account) var(--w-ship) var(--tag-size);
+  grid-template-areas: "stripe player ship account stats tag";
   align-items: center;
-  gap: var(--row-gap);
+  column-gap: var(--row-gap);
+  flex: 1 1 0;
   min-height: 54px;
   padding-right: var(--row-pad);
   border-bottom: 1px solid var(--line);
@@ -280,7 +288,7 @@ button { font-family: inherit; }
 }
 .row:last-child { border-bottom: 0; }
 .row:hover { background: var(--surface-2); }
-.row .stripe { width: 3px; align-self: stretch; margin-right: 8px; flex: 0 0 auto; background: transparent; }
+.row .stripe { grid-area: stripe; width: 3px; align-self: stretch; background: transparent; }
 .row.watch-positive .stripe { background: var(--good); }
 .row.watch-negative .stripe { background: var(--bad); }
 .row.watch-cheater .stripe { background: var(--cheater); }
@@ -298,19 +306,52 @@ button { font-family: inherit; }
 }
 /* The unpacked minimap SVG is drawn for light surfaces; invert for dark. */
 html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
-.who { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
-.who .line1 { display: flex; align-items: center; gap: 5px; min-width: 0; width: 100%; }
-.clan { flex: 0 0 auto; color: var(--text-2); font: 600 11px/1 var(--font-mono); }
-.pname { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f-player); font-weight: 600; color: var(--text); line-height: 1.18; }
+.identity-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--f-identity);
+  line-height: 1.2;
+}
+.identity-cell.player-cell { grid-area: player; }
+.identity-cell.ship-cell { grid-area: ship; }
+.identity-text {
+  font-size: inherit;
+  line-height: inherit;
+}
+.clan {
+  flex: 0 0 auto;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.pname {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 600;
+}
 .ship-kind { flex: 0 0 auto; display: grid; place-items: center; }
-.line1 .tier {
-  min-width: 13px;
+.tier {
+  min-width: 1.2em;
   text-align: center;
-  font: 600 10.5px/1 var(--font-mono);
+  font-family: var(--font-mono);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
-.ship { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.ship {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
 .self-chip {
   flex: 0 0 auto;
   padding: 1px 5px;
@@ -327,7 +368,6 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .watch-inline.cheater { color: var(--cheater); }
 
 .stat-col {
-  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -336,14 +376,14 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
   font-variant-numeric: tabular-nums;
   line-height: 1.16;
 }
-.stat-col.account { width: var(--w-account); }
-.stat-col.ship { width: var(--w-ship); }
+.stat-col.account { grid-area: account; }
+.stat-col.ship { grid-area: stats; }
 .stat-value { font-size: calc(var(--f-stat) - 1px); white-space: nowrap; }
 .stat-value.battles { color: var(--text-2); }
 .stat-value.wr { font-weight: 600; }
 .stat-value.dmg { color: var(--text); }
 .tag-block {
-  flex: 0 0 var(--tag-size);
+  grid-area: tag;
   width: var(--tag-size);
   height: var(--tag-size);
   align-self: center;
@@ -353,22 +393,25 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 }
 .tag-icon { font-size: 26px; line-height: 1; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25)); }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.is-hidden .who, .is-hidden .stat-col { opacity: 0.55; }
+.is-hidden .identity-cell, .is-hidden .stat-col { opacity: 0.55; }
 
 .team.ally .ship-type-icon { transform: rotate(90deg); }
-.team.enemy .row { flex-direction: row-reverse; padding-left: var(--row-pad); padding-right: 0; }
-.team.enemy .row .stripe { margin-right: 0; margin-left: 8px; }
+.team.enemy .row,
+.team.enemy .col-head {
+  grid-template-columns: var(--tag-size) var(--w-ship) var(--w-account) minmax(110px, 1fr) minmax(120px, 1.15fr) 3px;
+  grid-template-areas: "tag stats account ship player stripe";
+  padding-left: var(--row-pad);
+  padding-right: 0;
+}
 .team.enemy .ship-type-icon { transform: rotate(-90deg); }
-/* Keep the name line constrained so the right column can ellipsize too. */
-.team.enemy .who { align-items: center; text-align: right; }
-.team.enemy .who .line1 { justify-content: flex-end; }
+/* Mirror the roster but keep each cell's internal type treatment identical. */
+.team.enemy .identity-cell { justify-content: flex-end; text-align: right; }
+.team.enemy .pname, .team.enemy .ship { text-align: right; }
 .team.enemy .stat-col, .team.enemy .stat-head { align-items: flex-start; text-align: left; }
 .team.enemy .team-top { flex-direction: row-reverse; }
 .team.enemy .team-agg { flex-direction: row-reverse; }
 .team.enemy .team-title { flex-direction: row-reverse; }
-.team.enemy .col-head { flex-direction: row-reverse; padding-left: var(--row-pad); padding-right: 0; }
-.team.enemy .col-head .who { text-align: right; }
-.team.enemy .stripe-spacer { margin-right: 0; margin-left: 8px; }
+.team.enemy .col-head .identity-head { text-align: right; }
 
 /* ---------- loading placeholders ---------- */
 .row.skeleton { pointer-events: none; }
@@ -378,8 +421,8 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
   border-radius: 4px;
   background: var(--surface-3);
 }
-.skeleton-line.name { width: min(140px, 62%); height: 12px; }
-.skeleton-line.ship { width: min(100px, 48%); margin-top: 5px; }
+.skeleton-line.name { width: min(140px, 82%); height: 12px; }
+.skeleton-line.ship { width: min(110px, 76%); }
 .skeleton-line.stat { width: 46px; }
 .skeleton-line.stat.short { width: 32px; }
 .row.skeleton .stat-col { gap: 6px; }
@@ -408,8 +451,8 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .mini-btn:hover { background: var(--surface-3); color: var(--text); }
 .mini-btn svg { stroke-width: 1.8; }
 .balance-sub { margin-top: 5px; color: var(--text-3); font-size: 11px; }
-.balance-nums { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
-.side { display: flex; flex-direction: column; gap: 3px; }
+.balance-nums { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; margin-top: 12px; }
+.side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .side.enemy { align-items: flex-end; text-align: right; }
 .side .big {
   font: 600 var(--f-big)/1 var(--font-mono);
@@ -419,7 +462,7 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .side.ally .big { color: var(--ally); }
 .side.enemy .big { color: var(--enemy); }
 .side .sub { font-size: 10.5px; color: var(--text-3); letter-spacing: 0.03em; }
-.side .ship-line { font-size: 10.5px; color: var(--text-2); white-space: nowrap; }
+.side .ship-line { font-size: 10.5px; color: var(--text-2); line-height: 1.35; }
 .delta {
   align-self: center;
   display: inline-flex;
@@ -717,11 +760,6 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 }
 
 @media (max-width: 1280px) {
-  .workspace {
-    --analysis-min: 340px;
-    --analysis-max: 400px;
-    --analysis-width: clamp(var(--analysis-min), 27vw, var(--analysis-max));
-  }
   .team-agg { gap: 12px; }
 }
 @media (max-width: 1080px) {
