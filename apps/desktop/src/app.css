@@ -207,9 +207,9 @@ button { font-family: inherit; }
   --roster-min: 459px;
   --roster-max: 720px;
   --center-min: 300px;
-  --center-max: 600px;
+  --center-max: 560px;
   /* The rosters grow three times as fast as the center. Once a roster reaches
-     720px the remaining width can go to the center, capped at 600px so the
+     720px the remaining width can go to the center, capped at 560px so the
      chart never becomes the dominant column. */
   display: flex;
   justify-content: center;
@@ -243,11 +243,9 @@ button { font-family: inherit; }
 .agg b { font: 600 var(--f-agg)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
 
 .col-head {
-  display: grid;
-  grid-template-columns: 3px minmax(120px, 1.15fr) minmax(110px, 1fr) var(--w-account) var(--w-ship) var(--tag-size);
-  grid-template-areas: "stripe player ship account stats tag";
+  display: flex;
   align-items: stretch;
-  column-gap: var(--row-gap);
+  gap: var(--row-gap);
   height: 38px;
   padding-right: var(--row-pad);
   border-bottom: 1px solid var(--line);
@@ -258,12 +256,8 @@ button { font-family: inherit; }
   white-space: nowrap;
 }
 .identity-head { min-width: 0; display: flex; align-items: center; }
-.identity-head.player-head { grid-area: player; }
-.identity-head.ship-head { grid-area: ship; }
-.stat-head.account { grid-area: account; }
-.stat-head.ship { grid-area: stats; }
-.col-head .tag-head { grid-area: tag; }
-.col-head .stripe-spacer { grid-area: stripe; }
+.identity-head.player-head { flex: 1.15 1 120px; }
+.identity-head.ship-head { flex: 1 1 110px; }
 .stat-head {
   flex: 0 0 auto;
   display: flex;
@@ -283,11 +277,9 @@ button { font-family: inherit; }
 .rows { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .row {
   position: relative;
-  display: grid;
-  grid-template-columns: 3px minmax(120px, 1.15fr) minmax(110px, 1fr) var(--w-account) var(--w-ship) var(--tag-size);
-  grid-template-areas: "stripe player ship account stats tag";
+  display: flex;
   align-items: center;
-  column-gap: var(--row-gap);
+  gap: var(--row-gap);
   flex: 1 1 0;
   min-height: 54px;
   padding-right: var(--row-pad);
@@ -296,7 +288,7 @@ button { font-family: inherit; }
 }
 .row:last-child { border-bottom: 0; }
 .row:hover { background: var(--surface-2); }
-.row .stripe { grid-area: stripe; width: 3px; align-self: stretch; background: transparent; }
+.row .stripe { width: 3px; flex: 0 0 3px; align-self: stretch; background: transparent; }
 .row.watch-positive .stripe { background: var(--good); }
 .row.watch-negative .stripe { background: var(--bad); }
 .row.watch-cheater .stripe { background: var(--cheater); }
@@ -322,8 +314,8 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
   font-size: var(--f-identity);
   line-height: 1.2;
 }
-.identity-cell.player-cell { grid-area: player; }
-.identity-cell.ship-cell { grid-area: ship; }
+.identity-cell.player-cell { flex: 1.15 1 120px; }
+.identity-cell.ship-cell { flex: 1 1 110px; gap: 9px; }
 .identity-text {
   font-size: inherit;
   line-height: inherit;
@@ -376,6 +368,7 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .watch-inline.cheater { color: var(--cheater); }
 
 .stat-col {
+  flex: 0 0 var(--w-account);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -384,14 +377,14 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
   font-variant-numeric: tabular-nums;
   line-height: 1.16;
 }
-.stat-col.account { grid-area: account; }
-.stat-col.ship { grid-area: stats; }
+.stat-col.account { flex-basis: var(--w-account); }
+.stat-col.ship { flex-basis: var(--w-ship); }
 .stat-value { font-size: calc(var(--f-stat) - 1px); white-space: nowrap; }
 .stat-value.battles { color: var(--text-2); }
 .stat-value.wr { font-weight: 600; }
 .stat-value.dmg { color: var(--text); }
 .tag-block {
-  grid-area: tag;
+  flex: 0 0 var(--tag-size);
   width: var(--tag-size);
   height: var(--tag-size);
   align-self: center;
@@ -404,16 +397,14 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .is-hidden .identity-cell, .is-hidden .stat-col { opacity: 0.55; }
 
 .team.ally .ship-type-icon { transform: rotate(90deg); }
-.team.ally .ship-kind { margin-right: 4px; }
+.team.enemy .ship-type-icon { transform: rotate(-90deg); }
+/* Single roster layout; the enemy board only reverses the row direction. */
 .team.enemy .row,
 .team.enemy .col-head {
-  grid-template-columns: var(--tag-size) var(--w-ship) var(--w-account) minmax(110px, 1fr) minmax(120px, 1.15fr) 3px;
-  grid-template-areas: "tag stats account ship player stripe";
+  flex-direction: row-reverse;
   padding-left: var(--row-pad);
   padding-right: 0;
 }
-.team.enemy .ship-type-icon { transform: rotate(-90deg); }
-.team.enemy .ship-kind { margin-left: 4px; }
 /* The roster columns are mirrored. Header/stat alignment follows the
    mirrored reading direction, while the player cell keeps clan -> name.
    The ship cell deliberately puts [tier + name] before the class icon. */
