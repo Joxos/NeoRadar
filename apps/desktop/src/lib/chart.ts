@@ -1,238 +1,189 @@
 import type { Side } from './types';
 
-export interface ChartDot {
+export type BalanceMetric = 'accountWinrate' | 'shipWinrate' | 'shipAvgDmg';
+
+export const BALANCE_METRICS: { key: BalanceMetric; label: string }[] = [
+  { key: 'accountWinrate', label: '账号胜率' },
+  { key: 'shipWinrate', label: '单船胜率' },
+  { key: 'shipAvgDmg', label: '单船场均' }
+];
+
+export interface MetricPoint {
+  value: number;
+  label: string;
+}
+
+export interface ChartPoint {
   x: number;
   y: number;
   side: Side;
+  value: number;
   label: string;
 }
 
 export interface ChartTick {
-  x: number;
-  value: number;
+  y: number;
+  label: string;
 }
 
-export interface BalanceChart {
+export interface BalanceLineChart {
   width: number;
   height: number;
   padX: number;
+  plotTop: number;
+  plotBottom: number;
   axisY: number;
-  avgY1: number;
-  avgY2: number;
-  allyLabelY: number;
-  enemyLabelY: number;
-  tickY: number;
-  axisLabelY: number;
-  allyArea: string;
-  enemyArea: string;
-  allyLine: string;
-  enemyLine: string;
-  allyAvgX: number;
-  enemyAvgX: number;
-  dots: ChartDot[];
-  ticks: ChartTick[];
+  allyPath: string;
+  enemyPath: string;
+  allyPoints: ChartPoint[];
+  enemyPoints: ChartPoint[];
+  yTicks: ChartTick[];
+  metricLabel: string;
 }
 
-const ABSOLUTE_MIN = 0;
-const ABSOLUTE_MAX = 100;
-const MIN_SPAN = 10;
-const TICK_STEPS = [1, 2, 5, 10, 20, 25, 50];
+const PERCENT_MIN_SPAN = 6;
+const DAMAGE_STEP = 10_000;
 
-/** The mark positions use the measured SVG box, not a fixed 400×320 canvas. */
-export function buildBalanceChart(
-  allyFractions: number[],
-  enemyFractions: number[],
+/**
+ * Two line series over player rank. Each team is sorted before calling this
+ * function; rank 1 is the highest value on that team.
+ */
+export function buildBalanceLineChart(
+  ally: MetricPoint[],
+  enemy: MetricPoint[],
+  metric: BalanceMetric,
   measuredWidth = 400,
   measuredHeight = 320
-): BalanceChart {
+): BalanceLineChart {
   const width = Math.max(240, measuredWidth);
   const height = Math.max(180, measuredHeight);
-  const padX = Math.max(8, Math.min(18, width * 0.03));
-  const axisY = height * 0.5;
-  const amplitude = height * 0.24375;
-  const dotOffset = Math.max(4, height * 0.022);
-  const dotStep = Math.max(2, height * 0.0075);
+  const padX = Math.max(10, Math.min(20, width * 0.035));
+  const plotTop = 18;
+  const plotBottom = 30;
+  const axisY = height - plotBottom;
+  const plotHeight = Math.max(60, axisY - plotTop);
+  const values = [...ally, ...enemy].map((point) => point.value);
+  const domain =
+    metric === 'shipAvgDmg' ? damageDomain(values) : percentDomain(values);
+  const count = Math.max(ally.length, enemy.length);
+  const metricLabel = BALANCE_METRICS.find((item) => item.key === metric)?.label ?? metric;
 
-  const allyValues = allyFractions.map((value) => value * 100);
-  const enemyValues = enemyFractions.map((value) => value * 100);
-  const { min, max } = domainFor([...allyValues, ...enemyValues]);
+  const xFor = (index: number): number => {
+    if (count <= 1) {
+      return width / 2;
+    }
+    return padX + (index / (count - 1)) * (width - padX * 2);
+  };
+  const yFor = (value: number): number => {
+    const ratio = (value - domain.min) / (domain.max - domain.min || 1);
+    return plotTop + (1 - Math.min(1, Math.max(0, ratio))) * plotHeight;
+  };
 
-  const xFor = (value: number): number =>
-    xForValue(value, width, padX, min, max);
+  const allyPoints = toChartPoints(ally, 'ally', xFor, yFor);
+  const enemyPoints = toChartPoints(enemy, 'enemy', xFor, yFor);
 
-  const allyDensity = normalize(kde(allyValues, min, max));
-  const enemyDensity = normalize(kde(enemyValues, min, max));
-  const allyAverage = average(allyValues);
-  const enemyAverage = average(enemyValues);
-
-  const dots: ChartDot[] = [];
-  allyValues.forEach((value, index) => {
-    dots.push({
-      x: xFor(value),
-      y: axisY - dotOffset - (index % 3) * dotStep,
-      side: 'ally',
-      label: `我方 ${value.toFixed(1)}%`
-    });
-  });
-  enemyValues.forEach((value, index) => {
-    dots.push({
-      x: xFor(value),
-      y: axisY + dotOffset + (index % 3) * dotStep,
-      side: 'enemy',
-      label: `敌方 ${value.toFixed(1)}%`
-    });
-  });
-
-  const avgOffset = amplitude * 0.875;
   return {
     width,
     height,
     padX,
+    plotTop,
+    plotBottom,
     axisY,
-    avgY1: axisY - avgOffset,
-    avgY2: axisY + avgOffset,
-    allyLabelY: height * 0.2,
-    enemyLabelY: height * 0.85,
-    tickY: height * 0.91875,
-    axisLabelY: height - 6,
-    allyArea: areaPath(allyDensity, -1, width, padX, axisY, amplitude, min, max),
-    enemyArea: areaPath(enemyDensity, 1, width, padX, axisY, amplitude, min, max),
-    allyLine: linePath(allyDensity, -1, width, padX, axisY, amplitude, min, max),
-    enemyLine: linePath(enemyDensity, 1, width, padX, axisY, amplitude, min, max),
-    allyAvgX: xFor(allyAverage ?? (min + max) / 2),
-    enemyAvgX: xFor(enemyAverage ?? (min + max) / 2),
-    dots,
-    ticks: ticksFor(min, max, width, padX)
+    allyPath: pointsPath(allyPoints),
+    enemyPath: pointsPath(enemyPoints),
+    allyPoints,
+    enemyPoints,
+    yTicks: buildYAxis(domain, metric, yFor),
+    metricLabel
   };
 }
 
-function domainFor(values: number[]): { min: number; max: number } {
-  const finite = values.filter((value) => Number.isFinite(value));
-  if (finite.length === 0) {
-    return { min: ABSOLUTE_MIN, max: ABSOLUTE_MAX };
-  }
-
-  const dataMin = Math.min(...finite);
-  const dataMax = Math.max(...finite);
-  const padding = Math.max(1, (dataMax - dataMin) * 0.08);
-  let min = Math.floor(dataMin - padding);
-  let max = Math.ceil(dataMax + padding);
-
-  if (max - min < MIN_SPAN) {
-    if (min <= ABSOLUTE_MIN) {
-      min = ABSOLUTE_MIN;
-      max = Math.min(ABSOLUTE_MAX, min + MIN_SPAN);
-    } else if (max >= ABSOLUTE_MAX) {
-      max = ABSOLUTE_MAX;
-      min = Math.max(ABSOLUTE_MIN, max - MIN_SPAN);
-    } else {
-      const middle = (min + max) / 2;
-      min = Math.floor(middle - MIN_SPAN / 2);
-      max = Math.ceil(middle + MIN_SPAN / 2);
-    }
-  }
-
-  return {
-    min: Math.max(ABSOLUTE_MIN, min),
-    max: Math.min(ABSOLUTE_MAX, max)
-  };
+function toChartPoints(
+  series: MetricPoint[],
+  side: Side,
+  xFor: (index: number) => number,
+  yFor: (value: number) => number
+): ChartPoint[] {
+  return series.map((point, index) => ({
+    x: xFor(index),
+    y: yFor(point.value),
+    side,
+    value: point.value,
+    label: point.label
+  }));
 }
 
-function ticksFor(
-  min: number,
-  max: number,
-  width: number,
-  padX: number
-): ChartTick[] {
-  const span = max - min;
-  const rawStep = span / 8;
-  const step = TICK_STEPS.find((candidate) => candidate >= rawStep) ?? 50;
-  const first = Math.ceil(min / step) * step;
-  const ticks: ChartTick[] = [];
-  for (let value = first; value <= max + 1e-9; value += step) {
-    ticks.push({ x: xForValue(value, width, padX, min, max), value });
-  }
-  if (ticks.length === 0) {
-    return [
-      { x: xForValue(min, width, padX, min, max), value: min },
-      { x: xForValue(max, width, padX, min, max), value: max }
-    ];
-  }
-  return ticks;
-}
-
-function average(values: number[]): number | null {
-  if (values.length === 0) return null;
-  return values.reduce((total, value) => total + value, 0) / values.length;
-}
-
-function kde(values: number[], min: number, max: number, sigma = 1.9, steps = 120): number[] {
-  if (values.length === 0) {
-    return new Array(steps).fill(0);
-  }
-  const result: number[] = [];
-  for (let index = 0; index < steps; index += 1) {
-    const x = min + ((max - min) * index) / (steps - 1);
-    let density = 0;
-    for (const value of values) {
-      const distance = value - x;
-      density += Math.exp(-(distance * distance) / (2 * sigma * sigma));
-    }
-    result.push(density / (values.length * sigma * Math.sqrt(2 * Math.PI)));
-  }
-  return result;
-}
-
-function normalize(values: number[]): number[] {
-  const max = Math.max(...values, 1e-9);
-  return values.map((value) => value / max);
-}
-
-function areaPath(
-  normalized: number[],
-  direction: 1 | -1,
-  width: number,
-  padX: number,
-  axisY: number,
-  amplitude: number,
-  min: number,
-  max: number
-): string {
-  let path = `M ${xForValue(min, width, padX, min, max).toFixed(1)} ${axisY}`;
-  normalized.forEach((value, index) => {
-    const x = xForValue(min + ((max - min) * index) / (normalized.length - 1), width, padX, min, max);
-    const y = axisY + direction * value * amplitude;
-    path += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
-  });
-  path += ` L ${xForValue(max, width, padX, min, max).toFixed(1)} ${axisY} Z`;
-  return path;
-}
-
-function linePath(
-  normalized: number[],
-  direction: 1 | -1,
-  width: number,
-  padX: number,
-  axisY: number,
-  amplitude: number,
-  min: number,
-  max: number
-): string {
-  return normalized
-    .map((value, index) => {
-      const x = xForValue(min + ((max - min) * index) / (normalized.length - 1), width, padX, min, max);
-      const y = axisY + direction * value * amplitude;
-      return `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+function pointsPath(points: ChartPoint[]): string {
+  return points
+    .map((point, index) => {
+      return `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
     })
     .join(' ');
 }
 
-function xForValue(
-  value: number,
-  width: number,
-  padX: number,
-  min: number,
-  max: number
-): number {
-  return padX + ((value - min) / (max - min)) * (width - padX * 2);
+function percentDomain(values: number[]): { min: number; max: number } {
+  const finite = values.filter((value) => Number.isFinite(value));
+  if (finite.length === 0) {
+    return { min: 40, max: 60 };
+  }
+  const dataMin = Math.min(...finite);
+  const dataMax = Math.max(...finite);
+  const padding = Math.max(1.2, (dataMax - dataMin) * 0.12);
+  let min = Math.floor(dataMin - padding);
+  let max = Math.ceil(dataMax + padding);
+  if (max - min < PERCENT_MIN_SPAN) {
+    const middle = (min + max) / 2;
+    min = Math.floor(middle - PERCENT_MIN_SPAN / 2);
+    max = Math.ceil(middle + PERCENT_MIN_SPAN / 2);
+  }
+  min = Math.max(0, min);
+  max = Math.min(100, max);
+  return { min, max };
+}
+
+function damageDomain(values: number[]): { min: number; max: number } {
+  const finite = values.filter((value) => Number.isFinite(value) && value > 0);
+  if (finite.length === 0) {
+    return { min: 0, max: 100_000 };
+  }
+  const max = Math.max(...finite);
+  return {
+    min: 0,
+    max: Math.max(DAMAGE_STEP, Math.ceil((max * 1.1) / DAMAGE_STEP) * DAMAGE_STEP)
+  };
+}
+
+function buildYAxis(
+  domain: { min: number; max: number },
+  metric: BalanceMetric,
+  yFor: (value: number) => number
+): ChartTick[] {
+  const steps = 4;
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const value = domain.min + ((domain.max - domain.min) * index) / steps;
+    return {
+      y: yFor(value),
+      label: formatAxisValue(value, metric)
+    };
+  });
+}
+
+export function formatMetricValue(value: number, metric: BalanceMetric): string {
+  if (metric === 'shipAvgDmg') {
+    return Math.round(value).toLocaleString('zh-CN');
+  }
+  return `${value.toFixed(1)}%`;
+}
+
+function formatAxisValue(value: number, metric: BalanceMetric): string {
+  if (metric === 'shipAvgDmg') {
+    if (value <= 0) {
+      return '0';
+    }
+    if (value >= 10_000) {
+      return `${(value / 10_000).toFixed(1)}万`;
+    }
+    return `${Math.round(value / 1_000)}k`;
+  }
+  return `${value.toFixed(Number.isInteger(value) ? 0 : 1)}%`;
 }

@@ -1,15 +1,22 @@
 <script lang="ts">
   import { ScrollText } from '@lucide/svelte';
 
-  import { buildBalanceChart } from '../chart';
-  import { battleTypeLabel, deltaLabel, known, mapLabel, num, pct } from '../format';
+  import {
+    BALANCE_METRICS,
+    buildBalanceLineChart,
+    formatMetricValue,
+    type BalanceMetric,
+    type MetricPoint
+  } from '../chart';
+  import { battleTypeLabel, deltaLabel, known, mapLabel, num, pct, tierLabel } from '../format';
   import {
     BATTLE_PHASE,
     type AggregateDto,
     type BattlePhase,
     type BattleProgressEvent,
     type BattlefieldDto,
-    type LogEntry
+    type LogEntry,
+    type PlayerDto
   } from '../types';
 
   let {
@@ -39,16 +46,44 @@
   } = $props();
 
   const loading = $derived(phase === BATTLE_PHASE.Loading);
-  const allyValues = $derived(
-    (battle?.allies ?? [])
-      .map((player) => known(player.stats.account.winrate))
-      .filter((value): value is number => value !== null)
-  );
-  const enemyValues = $derived(
-    (battle?.enemies ?? [])
-      .map((player) => known(player.stats.account.winrate))
-      .filter((value): value is number => value !== null)
-  );
+  let metric = $state<BalanceMetric>('accountWinrate');
+
+  function metricValue(player: PlayerDto, key: BalanceMetric): number | null {
+    const raw =
+      key === 'accountWinrate'
+        ? known(player.stats.account.winrate)
+        : key === 'shipWinrate'
+          ? known(player.stats.ship.winrate)
+          : known(player.stats.ship.avgDmg);
+    if (raw == null) {
+      return null;
+    }
+    return key === 'shipAvgDmg' ? raw : raw * 100;
+  }
+
+  function seriesFor(players: PlayerDto[], side: 'ally' | 'enemy'): MetricPoint[] {
+    const sideLabel = side === 'ally' ? '我方' : '敌方';
+    const points: MetricPoint[] = [];
+    for (const player of players) {
+      const value = metricValue(player, metric);
+      if (value == null) {
+        continue;
+      }
+      const clan = player.clanTag ? `[${player.clanTag}] ` : '';
+      const valueLabel =
+        metric === 'shipAvgDmg'
+          ? `场均 ${formatMetricValue(value, metric)}`
+          : formatMetricValue(value, metric);
+      points.push({
+        value,
+        label: `${sideLabel} ${clan}${player.name} · ${tierLabel(player.ship.tier)} ${player.ship.name} · ${valueLabel}`
+      });
+    }
+    return points.sort((left, right) => right.value - left.value);
+  }
+
+  const allySeries = $derived(seriesFor(battle?.allies ?? [], 'ally'));
+  const enemySeries = $derived(seriesFor(battle?.enemies ?? [], 'enemy'));
 
   const allyAverage = $derived(battle?.allyAggregate.avgAccountWinrate ?? null);
   const enemyAverage = $derived(battle?.enemyAggregate.avgAccountWinrate ?? null);
@@ -72,7 +107,15 @@
     return () => observer.disconnect();
   });
   const chart = $derived(
-    battle ? buildBalanceChart(allyValues, enemyValues, chartSize.width, chartSize.height) : null
+    battle
+      ? buildBalanceLineChart(
+          allySeries,
+          enemySeries,
+          metric,
+          chartSize.width,
+          chartSize.height
+        )
+      : null
   );
   const percent = $derived(
     progress && progress.total > 0
@@ -145,6 +188,22 @@
     </div>
   {/if}
 
+  {#if battle}
+    <div class="chart-tabs" role="tablist" aria-label="图表指标">
+      {#each BALANCE_METRICS as item (item.key)}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={metric === item.key}
+          class:active={metric === item.key}
+          onclick={() => (metric = item.key)}
+        >
+          {item.label}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
   <div class="chart-wrap" bind:this={chartWrap}>
     {#if loading && !battle}
       <div class="progress-block" aria-live="polite">
@@ -156,23 +215,18 @@
         viewBox="0 0 {chart.width} {chart.height}"
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label="双方账号胜率分布"
+        aria-label={`双方${chart.metricLabel}折线图`}
       >
-        <defs>
-          <linearGradient id="gAlly" x1="0" y1="0" x2="0" y2="1">
-            <stop class="ally-stop" offset="0%" stop-opacity=".26" />
-            <stop class="ally-stop" offset="100%" stop-opacity="0" />
-          </linearGradient>
-          <linearGradient id="gEnemy" x1="0" y1="0" x2="0" y2="1">
-            <stop class="enemy-stop" offset="0%" stop-opacity=".22" />
-            <stop class="enemy-stop" offset="100%" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-
-        <path class="chart-area ally" d={chart.allyArea} />
-        <path class="chart-area enemy" d={chart.enemyArea} />
-        <path class="chart-line ally" d={chart.allyLine} />
-        <path class="chart-line enemy" d={chart.enemyLine} />
+        {#each chart.yTicks as tick}
+          <line
+            class="chart-grid"
+            x1={chart.padX}
+            y1={tick.y}
+            x2={chart.width - chart.padX}
+            y2={tick.y}
+          />
+          <text class="chart-axis-value" x={4} y={tick.y - 3}>{tick.label}</text>
+        {/each}
 
         <line
           class="chart-axis"
@@ -181,40 +235,29 @@
           x2={chart.width - chart.padX}
           y2={chart.axisY}
         />
-        <line
-          class="chart-avg ally"
-          x1={chart.allyAvgX}
-          y1={chart.avgY1}
-          x2={chart.allyAvgX}
-          y2={chart.avgY2}
-        />
-        <line
-          class="chart-avg enemy"
-          x1={chart.enemyAvgX}
-          y1={chart.avgY1}
-          x2={chart.enemyAvgX}
-          y2={chart.avgY2}
-        />
 
-        <text class="chart-avg-label ally" x={chart.allyAvgX} y={chart.allyLabelY} text-anchor="middle">
-          我方 {pct(allyAverage)}
-        </text>
-        <text class="chart-avg-label enemy" x={chart.enemyAvgX} y={chart.enemyLabelY} text-anchor="middle">
-          敌方 {pct(enemyAverage)}
-        </text>
+        <path class="chart-line ally" d={chart.allyPath} />
+        <path class="chart-line enemy" d={chart.enemyPath} />
 
-        {#each chart.ticks as tick (tick.value)}
-          <line class="chart-tick" x1={tick.x} y1={chart.tickY - 2.5} x2={tick.x} y2={chart.tickY + 2.5} />
-          <text class="chart-label" x={tick.x} y={chart.tickY} text-anchor="middle">{tick.value}</text>
+        {#each chart.allyPoints as point, index (index)}
+          <circle class="chart-dot ally" cx={point.x} cy={point.y} r="2.3">
+            <title>{point.label}</title>
+          </circle>
         {/each}
-
-        {#each chart.dots as dot, index (index)}
-          <circle class="chart-dot {dot.side}" cx={dot.x} cy={dot.y} r="2.1">
-            <title>{dot.label}</title>
+        {#each chart.enemyPoints as point, index (index)}
+          <circle class="chart-dot enemy" cx={point.x} cy={point.y} r="2.3">
+            <title>{point.label}</title>
           </circle>
         {/each}
 
-        <text class="chart-axis-label" x={chart.width / 2} y={chart.axisLabelY} text-anchor="middle">账号胜率</text>
+        <text
+          class="chart-axis-label"
+          x={chart.width / 2}
+          y={chart.height - 8}
+          text-anchor="middle"
+        >
+          {chart.metricLabel} · 队内排名
+        </text>
       </svg>
     {:else}
       <div class="chart-placeholder">
