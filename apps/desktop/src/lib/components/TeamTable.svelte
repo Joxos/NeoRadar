@@ -55,7 +55,6 @@
 
   <div class="col-head">
     <span class="stripe-spacer"></span>
-    <span class="ship-spacer"></span>
     <span class="who">玩家 / 舰船</span>
     <span class="stat-head account">账号<small>场次 · 胜率</small></span>
     <span class="stat-head ship">单船<small>场次 · 胜率 · 场均</small></span>
@@ -67,7 +66,6 @@
       {#each placeholderRows as row, index (row)}
         <div class="row skeleton" style="--i:{index}" aria-hidden="true">
           <span class="stripe"></span>
-          <span class="ship-badge skeleton-badge"></span>
           <span class="who">
             <span class="skeleton-line name"></span>
             <span class="skeleton-line ship"></span>
@@ -105,16 +103,15 @@
           }}
         >
           <span class="stripe"></span>
-          <span
-            class="ship-badge"
-            title="{tierLabel(player.ship.tier)} 级 · {player.ship.classLabel}"
-          >
-            <ShipTypeIcon ship={player.ship} />
-          </span>
           <span class="who">
             <span class="line1">
               {#if player.clanTag}<span class="clan" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
               <span class="pname">{player.name}</span>
+              <span class="ship-kind" title={player.ship.classLabel}>
+                <ShipTypeIcon ship={player.ship} />
+              </span>
+              <span class="tier">{tierLabel(player.ship.tier)}</span>
+              <span class="ship">{player.ship.name}</span>
               {#if player.relation === 'self'}<span class="self-chip">你</span>{/if}
               {#if player.watchStatus !== 'none'}
                 <span class="watch-inline {player.watchStatus}" title={watchLabel(player.watchStatus)}>
@@ -127,12 +124,6 @@
                   {/if}
                 </span>
               {/if}
-            </span>
-            <span class="line2">
-              <span class="tier">{tierLabel(player.ship.tier)}</span>
-              <span class="ship">{player.ship.name}</span>
-              <span class="dot">·</span>
-              <span class="shiptype">{player.ship.classLabel}</span>
             </span>
           </span>
           <span class="stat-col account">

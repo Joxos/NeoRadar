@@ -98,14 +98,16 @@
         }
       }
       let index = 0;
+      // Assign by roster order, not the current sort, so a group keeps its
+      // letter when the user re-sorts the table.
       for (const player of side.players) {
         if (
           player.divisionId &&
           (counts.get(player.divisionId) ?? 0) > 1 &&
           !tags.has(player.divisionId)
         ) {
+          tags.set(player.divisionId, String.fromCharCode(65 + index));
           index += 1;
-          tags.set(player.divisionId, `组${index}`);
         }
       }
     }
@@ -159,6 +161,7 @@
     <section class="team-board" class:mirrored={!side.ally} aria-label={side.ally ? '队友' : '敌方'}>
       <div class="team-grid" role="list">
         <header class="team-head">
+          <div class="division-head" aria-hidden="true"></div>
           <div class="head-title">{side.ally ? '队友' : '敌方'}</div>
           {#each COLUMNS as column (column.kind)}
             {@const sort = sorts[side.ally ? 'ally' : 'enemy']}
@@ -193,12 +196,14 @@
               onmenu(target, event);
             }}
           >
+          <span class="division-cell">
+            {#if player.divisionId && divisionTags.get(player.divisionId)}
+              <span class="division-code" title="预编队/组队">{divisionTags.get(player.divisionId)}</span>
+            {/if}
+          </span>
           <div class="player-cell">
             {#if player.clanTag}<span class="clan" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
             <span class="player-name" class:hollow-name={!player.isAlive}>{player.name}</span>
-            {#if player.divisionId && divisionTags.get(player.divisionId)}
-              <span class="division-tag" title="预编队/组队">{divisionTags.get(player.divisionId)}</span>
-            {/if}
             {#if target.watchStatus !== 'none'}
               <span class="watch-dot {target.watchStatus}" title={watchLabel(target.watchStatus)}></span>
             {/if}
@@ -255,10 +260,10 @@
      subgrid, so the header can never drift from the data columns. */
   .team-grid {
     display: grid;
-    grid-template-columns: minmax(140px, 1.3fr) 122px 30px minmax(110px, 1fr) 34px 34px 66px 35px;
+    grid-template-columns: 22px minmax(140px, 1.3fr) 122px 30px minmax(110px, 1fr) 34px 34px 66px 35px;
   }
   .mirrored .team-grid {
-    grid-template-columns: 35px 66px 34px 34px minmax(110px, 1fr) 30px 122px minmax(140px, 1.3fr);
+    grid-template-columns: 35px 66px 34px 34px minmax(110px, 1fr) 30px 122px minmax(140px, 1.3fr) 22px;
   }
   .team-head,
   .team-row {
@@ -268,19 +273,21 @@
     align-items: center;
   }
   /* The enemy board shows the same cells mirrored. */
-  .team-row.mirrored > :nth-child(1) { order: 8; }
-  .team-row.mirrored > :nth-child(2) { order: 7; }
-  .team-row.mirrored > :nth-child(3) { order: 6; }
-  .team-row.mirrored > :nth-child(4) { order: 5; }
-  .team-row.mirrored > :nth-child(5) { order: 4; }
-  .team-row.mirrored > :nth-child(6) { order: 3; }
-  .team-row.mirrored > :nth-child(7) { order: 2; }
-  .team-row.mirrored > :nth-child(8) { order: 1; }
-  .mirrored .team-head > :nth-child(1) { order: 5; }
-  .mirrored .team-head > :nth-child(2) { order: 4; }
-  .mirrored .team-head > :nth-child(3) { order: 3; }
-  .mirrored .team-head > :nth-child(4) { order: 2; }
-  .mirrored .team-head > :nth-child(5) { order: 1; }
+  .team-row.mirrored > :nth-child(1) { order: 9; }
+  .team-row.mirrored > :nth-child(2) { order: 8; }
+  .team-row.mirrored > :nth-child(3) { order: 7; }
+  .team-row.mirrored > :nth-child(4) { order: 6; }
+  .team-row.mirrored > :nth-child(5) { order: 5; }
+  .team-row.mirrored > :nth-child(6) { order: 4; }
+  .team-row.mirrored > :nth-child(7) { order: 3; }
+  .team-row.mirrored > :nth-child(8) { order: 2; }
+  .team-row.mirrored > :nth-child(9) { order: 1; }
+  .mirrored .team-head > :nth-child(1) { order: 6; }
+  .mirrored .team-head > :nth-child(2) { order: 5; }
+  .mirrored .team-head > :nth-child(3) { order: 4; }
+  .mirrored .team-head > :nth-child(4) { order: 3; }
+  .mirrored .team-head > :nth-child(5) { order: 2; }
+  .mirrored .team-head > :nth-child(6) { order: 1; }
   .team-head {
     height: 38px;
     margin-bottom: 3px;
@@ -375,14 +382,22 @@
     color: #d8b36b;
     font: 600 11px/1 var(--font-mono);
   }
-  .division-tag {
-    flex: 0 0 auto;
-    padding: 1px 4px;
-    border: 1px solid rgba(125, 233, 243, 0.32);
+  .division-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .division-code {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid rgba(125, 233, 243, 0.36);
     border-radius: 3px;
+    background: rgba(125, 233, 243, 0.08);
     color: #9fe8ef;
-    font: 600 9.5px/1 var(--font-mono);
-    letter-spacing: 0.3px;
+    font: 700 9.5px/1 var(--font-mono);
   }
   .is-self .player-name {
     color: #f1cf86;
@@ -501,10 +516,10 @@
   }
   @media (max-width: 1180px) {
     .team-grid {
-      grid-template-columns: minmax(110px, 1.2fr) 100px 26px minmax(90px, 1fr) 30px 30px 56px 32px;
+      grid-template-columns: 20px minmax(110px, 1.2fr) 100px 26px minmax(90px, 1fr) 30px 30px 56px 32px;
     }
     .mirrored .team-grid {
-      grid-template-columns: 32px 56px 30px 30px minmax(90px, 1fr) 26px 100px minmax(110px, 1.2fr);
+      grid-template-columns: 32px 56px 30px 30px minmax(90px, 1fr) 26px 100px minmax(110px, 1.2fr) 20px;
     }
     .player-name,
     .ship-name {
