@@ -109,7 +109,6 @@
           <span class="identity-cell player-cell">
             {#if player.clanTag}<span class="clan identity-text" style:color={clanColorStyle(player.clanColor)}>[{player.clanTag}]</span>{/if}
             <span class="pname identity-text">{player.name}</span>
-            {#if player.relation === 'self'}<span class="self-chip">你</span>{/if}
             {#if player.watchStatus !== 'none'}
               <span class="watch-inline {player.watchStatus}" title={watchLabel(player.watchStatus)}>
                 {#if player.watchStatus === 'positive'}
