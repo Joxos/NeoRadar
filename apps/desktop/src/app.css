@@ -778,11 +778,12 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .ghost-btn:disabled { opacity: 0.5; cursor: default; }
 .copy-btn:disabled { opacity: 0.55; cursor: default; }
 
-/* Sunk ships: the game renders their names as dark text. Shared by the team
-   report and the detailed report cards; the doubled class outranks the
-   components' own `.ship-name`/`.card-name`/`.player-name` colors. */
+/* Sunk ships: the game renders their names as subdued dark text. Use a dark
+   steel-blue rather than pure black so it stays readable on the dark boards.
+   Shared by the team report and the detailed report cards; the doubled class
+   outranks the components' own `.ship-name`/`.card-name`/`.player-name` colors. */
 span.hollow-name.hollow-name {
-  color: #0b0f14;
+  color: #63798e;
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
