@@ -304,8 +304,8 @@ button { font-family: inherit; }
 .row.is-self:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
 
 .ship-type-icon {
-  width: 15px;
-  height: 27px;
+  width: 13px;
+  height: 23px;
   display: block;
   flex: 0 0 auto;
   overflow: visible;
@@ -404,6 +404,7 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 .is-hidden .identity-cell, .is-hidden .stat-col { opacity: 0.55; }
 
 .team.ally .ship-type-icon { transform: rotate(90deg); }
+.team.ally .ship-kind { margin-right: 4px; }
 .team.enemy .row,
 .team.enemy .col-head {
   grid-template-columns: var(--tag-size) var(--w-ship) var(--w-account) minmax(110px, 1fr) minmax(120px, 1.15fr) 3px;
@@ -412,6 +413,7 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
   padding-right: 0;
 }
 .team.enemy .ship-type-icon { transform: rotate(-90deg); }
+.team.enemy .ship-kind { margin-left: 4px; }
 /* The roster columns are mirrored. Header/stat alignment follows the
    mirrored reading direction, while the player cell keeps clan -> name.
    The ship cell deliberately puts [tier + name] before the class icon. */
