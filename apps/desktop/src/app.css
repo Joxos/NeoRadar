@@ -205,12 +205,12 @@ button { font-family: inherit; }
   /* Roughly row height minus the seam: 8.3333vh ≈ one of 12 roster rows. */
   --tag-size: clamp(52px, calc(8.3333vh - 16px), 78px);
   --roster-min: 459px;
-  --roster-max: 560px;
+  --roster-max: 720px;
   --center-min: 300px;
-  --center-max: 800px;
-  /* Grow both rosters at twice the rate of the center panel, but cap each
-     roster at 560px so spare width goes to the balance chart instead of
-     becoming an empty gutter inside the tables. */
+  --center-max: 600px;
+  /* The rosters grow three times as fast as the center. Once a roster reaches
+     720px the remaining width can go to the center, capped at 600px so the
+     chart never becomes the dominant column. */
   display: flex;
   justify-content: center;
   gap: 10px;
@@ -218,7 +218,7 @@ button { font-family: inherit; }
   padding: 10px;
 }
 .team {
-  flex: 2 1 var(--roster-min);
+  flex: 3 1 var(--roster-min);
   min-width: 0;
   max-width: var(--roster-max);
   display: flex;
