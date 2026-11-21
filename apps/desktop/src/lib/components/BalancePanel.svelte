@@ -6,6 +6,7 @@
     buildBalanceLineChart,
     formatMetricValue,
     type BalanceMetric,
+    type ChartPoint,
     type MetricPoint
   } from '../chart';
   import { battleTypeLabel, deltaLabel, known, mapLabel, num, pct, tierLabel } from '../format';
@@ -30,7 +31,9 @@
     onresults,
     onretry,
     onopen,
-    onsetup
+    onsetup,
+    onhover,
+    onleave
   }: {
     battle: BattlefieldDto | null;
     phase: BattlePhase;
@@ -43,6 +46,8 @@
     onretry: () => void;
     onopen: () => void;
     onsetup: () => void;
+    onhover: (player: PlayerDto, side: 'ally' | 'enemy', rect: DOMRect) => void;
+    onleave: () => void;
   } = $props();
 
   const loading = $derived(phase === BATTLE_PHASE.Loading);
@@ -69,17 +74,19 @@
       if (value == null) {
         continue;
       }
+      const numericValue = value as number;
       const clan = player.clanTag ? `[${player.clanTag}] ` : '';
       const valueLabel =
         metric === 'shipAvgDmg'
-          ? `场均 ${formatMetricValue(value, metric)}`
-          : formatMetricValue(value, metric);
+          ? `场均 ${formatMetricValue(numericValue, metric)}`
+          : formatMetricValue(numericValue, metric);
       points.push({
-        value,
+        key: `${side}:${player.accountId ?? player.name}`,
+        value: numericValue,
         label: `${sideLabel} ${clan}${player.name} · ${tierLabel(player.ship.tier)} ${player.ship.name} · ${valueLabel}`
       });
     }
-    return points.sort((left, right) => right.value - left.value);
+    return points.sort((left, right) => left.value - right.value);
   }
 
   const allySeries = $derived(seriesFor(battle?.allies ?? [], 'ally'));
@@ -117,6 +124,31 @@
         )
       : null
   );
+
+  function playerFor(point: ChartPoint): PlayerDto | undefined {
+    const players = point.side === 'ally' ? battle?.allies : battle?.enemies;
+    return players?.find(
+      (player) =>
+        point.key === `${point.side}:${player.accountId ?? player.name}`
+    );
+  }
+
+  function hoverPoint(point: ChartPoint, event: MouseEvent): void {
+    const player = playerFor(point);
+    if (!player) {
+      return;
+    }
+    onhover(
+      player,
+      point.side,
+      (event.currentTarget as SVGCircleElement).getBoundingClientRect()
+    );
+  }
+
+  function selectMetric(next: BalanceMetric): void {
+    onleave();
+    metric = next;
+  }
   const percent = $derived(
     progress && progress.total > 0
       ? Math.min(100, Math.round((progress.done / progress.total) * 100))
@@ -196,7 +228,7 @@
           role="tab"
           aria-selected={metric === item.key}
           class:active={metric === item.key}
-          onclick={() => (metric = item.key)}
+          onclick={() => selectMetric(item.key)}
         >
           {item.label}
         </button>
@@ -239,13 +271,33 @@
         <path class="chart-line ally" d={chart.allyPath} />
         <path class="chart-line enemy" d={chart.enemyPath} />
 
-        {#each chart.allyPoints as point, index (index)}
-          <circle class="chart-dot ally" cx={point.x} cy={point.y} r="2.3">
+        {#each chart.allyPoints as point}
+          <circle class="chart-dot ally" cx={point.x} cy={point.y} r="2.3" />
+          <circle
+            class="chart-hit"
+            cx={point.x}
+            cy={point.y}
+            r="8"
+            role="img"
+            aria-label={point.label}
+            onmouseenter={(event) => hoverPoint(point, event)}
+            onmouseleave={onleave}
+          >
             <title>{point.label}</title>
           </circle>
         {/each}
-        {#each chart.enemyPoints as point, index (index)}
-          <circle class="chart-dot enemy" cx={point.x} cy={point.y} r="2.3">
+        {#each chart.enemyPoints as point}
+          <circle class="chart-dot enemy" cx={point.x} cy={point.y} r="2.3" />
+          <circle
+            class="chart-hit"
+            cx={point.x}
+            cy={point.y}
+            r="8"
+            role="img"
+            aria-label={point.label}
+            onmouseenter={(event) => hoverPoint(point, event)}
+            onmouseleave={onleave}
+          >
             <title>{point.label}</title>
           </circle>
         {/each}
@@ -256,7 +308,7 @@
           y={chart.height - 8}
           text-anchor="middle"
         >
-          {chart.metricLabel} · 队内排名
+          {chart.metricLabel} · 队内排名 低→高
         </text>
       </svg>
     {:else}

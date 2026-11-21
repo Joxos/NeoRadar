@@ -39,6 +39,8 @@
       onretry={() => void session.refresh()}
       onopen={() => void session.openReplay()}
       onsetup={onsettings}
+      onhover={roster.onRowHover}
+      onleave={roster.onRowLeave}
     />
   </aside>
   <TeamTable

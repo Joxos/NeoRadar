@@ -9,11 +9,13 @@ export const BALANCE_METRICS: { key: BalanceMetric; label: string }[] = [
 ];
 
 export interface MetricPoint {
+  key: string;
   value: number;
   label: string;
 }
 
 export interface ChartPoint {
+  key: string;
   x: number;
   y: number;
   side: Side;
@@ -45,8 +47,8 @@ const PERCENT_MIN_SPAN = 6;
 const DAMAGE_STEP = 10_000;
 
 /**
- * Two line series over player rank. Each team is sorted before calling this
- * function; rank 1 is the highest value on that team.
+ * Two line series over player rank. Each team is sorted ascending before
+ * calling this function; the leftmost point is the lowest value on that team.
  */
 export function buildBalanceLineChart(
   ally: MetricPoint[],
@@ -105,6 +107,7 @@ function toChartPoints(
   yFor: (value: number) => number
 ): ChartPoint[] {
   return series.map((point, index) => ({
+    key: point.key,
     x: xFor(index),
     y: yFor(point.value),
     side,

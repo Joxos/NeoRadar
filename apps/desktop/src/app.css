@@ -648,8 +648,9 @@ html[data-theme="dark"] .ship-type-icon { filter: invert(1); }
 }
 #balanceChart .chart-grid { stroke: var(--line); stroke-width: 1; }
 #balanceChart .chart-axis { stroke: var(--line-strong); stroke-width: 1; }
-#balanceChart .chart-dot.ally { fill: var(--ally); opacity: 0.9; }
-#balanceChart .chart-dot.enemy { fill: var(--enemy); opacity: 0.9; }
+#balanceChart .chart-dot.ally { fill: var(--ally); opacity: 0.9; pointer-events: none; }
+#balanceChart .chart-dot.enemy { fill: var(--enemy); opacity: 0.9; pointer-events: none; }
+#balanceChart .chart-hit { fill: transparent; pointer-events: all; cursor: pointer; }
 #balanceChart .chart-axis-value {
   fill: var(--text-3);
   font-size: 9px;
