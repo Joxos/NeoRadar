@@ -218,6 +218,9 @@
   .tier {
     color: var(--text-2);
     font: 600 11px/1 var(--font-mono);
+    /* Absorbed from the old global `.tier`: keeps the tier column aligned. */
+    min-width: 1.2em;
+    text-align: center;
   }
   .killed-by {
     color: #b9c9d4;

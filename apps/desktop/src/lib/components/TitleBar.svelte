@@ -175,4 +175,103 @@
     background: var(--good);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 14%, transparent);
   }
+
+  /* ---------- titlebar ---------- */
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-left: 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--titlebar);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    user-select: none;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 226px; }
+  .brand-mark { width: 23px; height: 23px; border-radius: 5px; object-fit: contain; flex: 0 0 auto; }
+  .brand-name { font-size: 15px; font-weight: 600; letter-spacing: 0.2px; }
+  .brand-ver {
+    font: 9.5px/1 var(--font-mono);
+    color: var(--text-3);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 3px 5px;
+    margin-left: 2px;
+  }
+  .battle-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 14%, transparent);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  .status-dot.waiting {
+    background: var(--text-3);
+    box-shadow: none;
+    animation: none;
+  }
+  .status-main { color: var(--text); font-weight: 600; }
+  .status-sep { color: var(--text-3); }
+  .titlebar-spacer { flex: 1; }
+  .titlebar-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .win-controls { display: flex; align-self: stretch; height: var(--titlebar-h); margin-left: 7px; }
+  .win-btn {
+    width: 46px;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    cursor: default;
+  }
+  .win-btn :global(svg) {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.2;
+  }
+  .win-btn:hover { background: var(--surface-2); color: var(--text); }
+  .win-btn.close:hover { background: #c42b1c; color: #fff; }
+
+  /* ---------- live states / actions ---------- */
+  .status-dot.loading {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .status-dot.error {
+    background: var(--bad);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 16%, transparent);
+    animation: none;
+  }
+  .status-dot.ended {
+    background: var(--text-2);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-2) 12%, transparent);
+    animation: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 14%, transparent); }
+    50% { opacity: 0.55; box-shadow: 0 0 0 5px color-mix(in srgb, var(--good) 6%, transparent); }
+  }
 </style>

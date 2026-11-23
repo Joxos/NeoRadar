@@ -1,0 +1,107 @@
+/*
+ * Shared visual primitives. A rule belongs here only when two or more
+ * components use the same class; one-off styling belongs in the owner's
+ * Svelte <style> block.
+ */
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.micro {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Toolbar icon button: TitleBar and SettingsPanel. */
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.icon-btn:hover { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Accent action: BalancePanel and SettingsPanel. */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 12px/1 var(--font-ui);
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+.copy-btn:hover { filter: brightness(1.07); }
+.copy-btn:active { transform: translateY(1px); }
+.copy-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.copy-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Quiet action: BalancePanel and SettingsPanel. */
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 27px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: 600 11px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.ghost-btn:hover { background: var(--surface-3); color: var(--text); }
+.ghost-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Shared semantic state for sunk-ship names (TeamReport + DetailedReport).
+   The doubled class still outranks each component's own name color; once
+   those components own their palettes this can lose the hack. */
+span.hollow-name.hollow-name {
+  color: #63798e;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+/* Shared chrome for fixed popovers: DetailCard and PlayerMenu. */
+.overlay-surface {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--popover);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}

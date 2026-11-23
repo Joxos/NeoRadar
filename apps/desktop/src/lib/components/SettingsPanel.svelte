@@ -114,3 +114,125 @@
     </button>
   </footer>
 </dialog>
+
+<style>
+  /* ---------- settings dialog ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal-backdrop);
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    cursor: default;
+  }
+  .settings-panel {
+    position: fixed;
+    z-index: var(--z-modal);
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    width: min(820px, calc(100vw - 48px));
+    max-height: 88vh;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    padding: 0;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-head h2 {
+    margin: 3px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 14px 18px 18px;
+    overflow: auto;
+  }
+  .settings-section h3 {
+    margin: 0 0 9px;
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px 14px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .field.full { grid-column: 1 / -1; }
+  .field > span { color: var(--text-2); }
+  .field input,
+  .field select {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 13px/1.4 var(--font-ui);
+    outline: none;
+  }
+  .field input:focus,
+  .field select:focus {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  }
+  .field small {
+    color: var(--text-3);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .path-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .path-row input { flex: 1 1 auto; min-width: 0; }
+  .path-row .ghost-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  @media (max-width: 720px) {
+    .settings-grid { grid-template-columns: 1fr; }
+    .field.full { grid-column: auto; }
+  }
+</style>

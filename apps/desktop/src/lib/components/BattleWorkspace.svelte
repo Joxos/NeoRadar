@@ -52,3 +52,39 @@
     onleave={roster.onRowLeave}
   />
 </main>
+
+<style>
+  /* ---------- workspace ---------- */
+  .workspace {
+    --row-pad: 10px;
+    --row-gap: 6px;
+    --w-account: 62px;
+    --w-ship: 72px;
+    --f-identity: clamp(13.5px, 1vh + 0.12vw, 16px);
+    /* Roughly row height minus the seam: 8.3333vh ≈ one of 12 roster rows. */
+    --tag-size: 56px;
+    --roster-min: 459px;
+    --roster-max: 720px;
+    --center-min: 300px;
+    --center-max: 560px;
+    /* The rosters grow three times as fast as the center. Once a roster reaches
+       720px the remaining width can go to the center, capped at 560px so the
+       chart never becomes the dominant column. */
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    padding: 10px;
+  }
+
+  /* ---------- analysis ---------- */
+  .analysis {
+    flex: 1 1 var(--center-min);
+    min-width: var(--center-min);
+    max-width: var(--center-max);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+</style>

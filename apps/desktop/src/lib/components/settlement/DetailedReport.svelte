@@ -374,11 +374,20 @@
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 8px;
     align-items: start;
+    /* Absorbed from the old global `.detail-grid` popover rule: the report was
+       silently inheriting it. Kept for a pixel-identical first step; review
+       whether the extra 10px is actually wanted. */
+    margin-top: 10px;
   }
   .detail-col {
     min-width: 0;
     background: rgba(11, 23, 30, 0.24);
     border: 1px solid rgba(255, 255, 255, 0.035);
+    /* Absorbed from the old global `.detail-col` rule; this is the report's
+       real column layout, not a popover concern. */
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
   .detail-section-band {
     display: flex;

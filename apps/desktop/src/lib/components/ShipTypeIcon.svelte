@@ -12,3 +12,17 @@
 {#if src}
   <img class="ship-type-icon" {src} alt={ship.classLabel} title="{ship.classLabel}" />
 {/if}
+
+<style>
+  .ship-type-icon {
+    width: 13px;
+    height: 23px;
+    display: block;
+    flex: 0 0 auto;
+    overflow: visible;
+    user-select: none;
+    pointer-events: none;
+  }
+  /* The unpacked minimap SVG is drawn for light surfaces; invert for dark. */
+  :global(html[data-theme="dark"]) .ship-type-icon { filter: invert(1); }
+</style>

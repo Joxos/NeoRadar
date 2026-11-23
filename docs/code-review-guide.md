@@ -2,7 +2,7 @@
 
 目标：在发布前做一次**全量、可复现**的代码质量审查，而不是按目录字母序“翻一遍”。
 
-建议不要从 `replay_results.rs` 的几百个常量或 `app.css` 开始；先建立运行时地图，再沿两条真实路径读进去。
+建议不要从 `replay_results.rs` 的几百个常量或样式文件开始；先建立运行时地图，再沿两条真实路径读进去。
 
 ---
 
@@ -324,7 +324,7 @@ cargo run -p neoradar-infrastructure --example dump_economy -- <path-to.wowsrepl
 
 ## 10. 阶段 8：前端（3h）
 
-先读状态控制，再读组件。不要从 `app.css` 开始。
+先读状态控制，再读组件。不要从样式文件开始。
 
 0. `docs/design-direction.md`：视觉/状态/主题的预期，和实际 UI 对照。
 1. `apps/desktop/src/main.ts`（9 行）。
@@ -337,7 +337,7 @@ cargo run -p neoradar-infrastructure --example dump_economy -- <path-to.wowsrepl
 8. 组件按数据流：`TitleBar` → `BattleWorkspace` → `TeamTable` → `BalancePanel` → `DetailCard`/`PlayerMenu`。
 9. 结算：`ResultsPanel` → `PersonalReport` / `TeamReport` / `DetailedReport` / `EconomyReport`；再读 `RibbonTile`、`ShipBadge`、`AchievementBadge`、`ShipSilhouette`、`CurrencyIcon`、`EconomyRow`、`DetailRow`。
 10. `SettingsPanel`、`Toast`。
-11. 最后 `app.css`（983 行）：tokens、布局、深/浅色、响应式。
+11. 最后 `styles/tokens.css`、`base.css`、`primitives.css` 和 `app.css` 外壳；组件样式已经在各自 `.svelte` 的 `<style>` 里。
 
 要回答：
 
@@ -454,7 +454,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 | `apps/desktop/src-tauri/src/watcher.rs` | 118 | 轮询/去重/结束检测 |
 | `scripts/release/build-release.ps1` + `make-latest-json.ps1` | 158 | 发布阻断项、updater 签名/清单 |
 | `.github/workflows/release.yml` | 106 | GitHub Release 自动发布 |
-| `apps/desktop/src/app.css` | 983 | 只在前端逻辑读完后看视觉/布局 |
+| `apps/desktop/src/styles/*.css` + `app.css` 外壳 | 233 | 只在前端逻辑读完后看视觉/布局 |
 
 ---
 

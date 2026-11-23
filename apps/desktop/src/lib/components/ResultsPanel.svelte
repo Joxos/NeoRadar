@@ -102,7 +102,7 @@
     color-scheme: dark;
     position: fixed;
     inset: 0;
-    z-index: 72;
+    z-index: var(--z-results);
     display: flex;
     flex-direction: column;
     color: var(--text);

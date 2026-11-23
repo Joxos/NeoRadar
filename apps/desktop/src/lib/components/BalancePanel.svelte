@@ -361,3 +361,235 @@
     </div>
   </section>
 </section>
+
+<style>
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .panel.balance { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 12px 12px 10px; }
+  .panel-head { display: flex; align-items: center; gap: 8px; }
+  .panel-title { font-size: 14px; font-weight: 600; }
+  .panel-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font: 600 10.5px/1 var(--font-ui);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .mini-btn:hover { background: var(--surface-3); color: var(--text); }
+  .mini-btn :global(svg) { stroke-width: 1.8; }
+  .balance-sub { margin-top: 5px; color: var(--text-3); font-size: 11px; }
+  .balance-nums { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; margin-top: 12px; }
+  .side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .side.enemy { align-items: flex-end; text-align: right; }
+  .side .big {
+    font: 600 var(--f-big)/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .side.ally .big { color: var(--ally); }
+  .side.enemy .big { color: var(--enemy); }
+  .side .sub { font-size: 10.5px; color: var(--text-3); letter-spacing: 0.03em; }
+  .side .ship-line { font-size: 10.5px; color: var(--text-2); line-height: 1.35; }
+  .delta {
+    align-self: center;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 5px 8px;
+    border: 1px solid color-mix(in srgb, var(--good) 26%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--good) 9%, transparent);
+    color: var(--good);
+    font: 600 11.5px/1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .delta.negative {
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 26%, transparent);
+    background: color-mix(in srgb, var(--bad) 9%, transparent);
+  }
+  .loading-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 10px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+  }
+  .progress-bar {
+    position: relative;
+    height: 4px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ally) 18%, var(--surface-3));
+    overflow: hidden;
+  }
+  .progress-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--ally), var(--accent));
+    transition: width 180ms ease;
+  }
+  .progress-bar.indeterminate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 34%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--ally), transparent);
+    animation: progress-slide 1.15s ease-in-out infinite;
+  }
+  .loading-text { color: var(--text-3); font-size: 10.5px; }
+  @keyframes progress-slide {
+    from { transform: translateX(-110%); }
+    to { transform: translateX(330%); }
+  }
+  .chart-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .chart-tabs button {
+    flex: 1 1 0;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-3);
+    font: 600 10.5px/1 var(--font-ui);
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .chart-tabs button:hover { background: var(--surface-2); color: var(--text-2); }
+  .chart-tabs button.active {
+    border-color: color-mix(in srgb, var(--ally) 35%, var(--line));
+    background: color-mix(in srgb, var(--ally) 10%, var(--surface-2));
+    color: var(--text);
+  }
+  .chart-wrap { flex: 0 1 340px; min-height: 220px; margin: 6px -2px 0; }
+  .chart-wrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 1px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 10px;
+  }
+  .chart-legend .key { display: inline-flex; align-items: center; gap: 5px; }
+  .chart-legend .key i { width: 9px; height: 2px; border-radius: 2px; background: currentColor; }
+  .chart-legend .key.ally { color: var(--ally); }
+  .chart-legend .key.enemy { color: var(--enemy); }
+  .progress-block {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 24px;
+  }
+  .progress-block .progress-bar { width: min(300px, 82%); }
+  .chart-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 22px;
+    text-align: center;
+  }
+  .placeholder-title { color: var(--text-2); font-size: 14px; font-weight: 600; }
+  .placeholder-title.error { color: var(--bad); }
+  .placeholder-note { max-width: 280px; color: var(--text-3); font-size: 11px; line-height: 1.6; }
+  .placeholder-note.error-note {
+    max-width: 330px;
+    max-height: 4.8em;
+    overflow: auto;
+    color: var(--bad);
+    word-break: break-word;
+  }
+  .placeholder-actions { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+
+  /* ---------- run log ---------- */
+  .log-panel {
+    flex: 1 1 auto;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .log-head { display: flex; align-items: baseline; gap: 7px; padding: 0 2px 5px; }
+  .log-title { color: var(--text-2); font-size: 11.5px; font-weight: 600; }
+  .log-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+    font: 10.5px/1.55 var(--font-mono);
+  }
+  .log-entry {
+    display: grid;
+    grid-template-columns: 5px minmax(0, 1fr);
+    gap: 6px;
+    align-items: baseline;
+    padding: 2px 0;
+  }
+  .log-level { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); align-self: center; }
+  .log-entry.info .log-level { background: var(--ally); }
+  .log-entry.success .log-level { background: var(--good); }
+  .log-entry.warn .log-level { background: var(--warn); }
+  .log-entry.error .log-level { background: var(--bad); }
+  .log-message { color: var(--text-2); word-break: break-word; user-select: text; }
+  .log-entry.success .log-message { color: var(--text); }
+  .log-entry.error .log-message { color: var(--bad); }
+  .log-empty { padding: 12px 2px; color: var(--text-3); font-size: 10.5px; }
+
+  #balanceChart { width: 100%; height: 100%; display: block; overflow: visible; }
+  #balanceChart .chart-line.ally { stroke: var(--ally); }
+  #balanceChart .chart-line.enemy { stroke: var(--enemy); }
+  #balanceChart .chart-line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #balanceChart .chart-grid { stroke: var(--line); stroke-width: 1; }
+  #balanceChart .chart-axis { stroke: var(--line-strong); stroke-width: 1; }
+  #balanceChart .chart-dot.ally { fill: var(--ally); opacity: 0.9; pointer-events: none; }
+  #balanceChart .chart-dot.enemy { fill: var(--enemy); opacity: 0.9; pointer-events: none; }
+  #balanceChart .chart-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+  #balanceChart .chart-axis-value {
+    fill: var(--text-3);
+    font-size: 9px;
+    font-family: var(--font-ui);
+  }
+  #balanceChart .chart-axis-label {
+    fill: var(--text-3);
+    font-size: 8.5px;
+    letter-spacing: 0.8px;
+    font-family: var(--font-ui);
+  }
+
+  /* ---------- buttons ---------- */
+  .copy-btn.small { height: 27px; padding: 0 11px; font-size: 11.5px; }
+</style>
