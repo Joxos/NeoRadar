@@ -1,113 +1,73 @@
+import { battleTypeLabel, mapLabel } from '../format';
 import type { RibbonCountDto } from '../types';
+import { gameText } from '../state/gameAssets.svelte';
 
 /**
- * Settlement-only labels. The game shows these four pages in Chinese on the
- * CN client; the app keeps the same wording so a replay can be compared with
- * the in-game screen line by line.
+ * Settlement labels. Game-owned wording is not stored here: every label is a
+ * client localization key looked up in the extracted asset bundle
+ * (`gameText`), so the app keeps only key names, ids and formatting rules.
+ * Without the bundle these labels are empty; the app never invents game text.
  */
 
-const MAP_LABELS: Record<string, string> = {
-  '00_CO_OCEAN': '无尽之海',
-  '14_ATLANTIC': '阿特拉斯海',
-  '15_NE_NORTH': '刺刀峡湾',
-  '17_NA_FAULT_LINE': '海神之击',
-  '18_NE_ICE_ISLANDS': '冰海追击',
-  '20_NE_TWO_BROTHERS': '双峰海峡',
-  '23_SHARDS': '破碎之地',
-  '28_NAVAL_MISSION': '沙漠之泪',
-  '35_NE_NORTH_WINTER': '北极之光',
-  '42_NEIGHBORS': '隔海相望',
-  '44_PATH_WARRIOR': '勇士之路',
-  '46_ESTUARY': '河口之争',
-  '47_SLEEPING_GIANT': '沉睡的巨人',
-  '50_GOLD_HARBOR': '多崖之港',
-  '52_BRITAIN': '阿尔法碰撞区',
-  '53_SHORESIDE': '北方水域',
-  '55_SEYCHELLES': '绿意群岛',
-  '56_ANGELWINGS': '鬼门关',
-  'E15_BERMUDA_TRIANGLE_2': '阴森群岛',
-  'R01_MILITARY_NAVIGATION': '还击'
-};
-
-export function mapDisplayLabel(value: string | null | undefined): string {
-  if (!value) {
-    return '未知地图';
-  }
-  const tail = value.split('/').pop() ?? value;
-  const key = tail.toUpperCase();
-  return MAP_LABELS[key] ?? tail.replace(/^\d+_/, '').replaceAll('_', ' ');
+/** Client string from the bundle; empty when the bundle has no such key. */
+export function gt(key: string): string {
+  return gameText(key) ?? '';
 }
 
-const BATTLE_TYPE_LABELS: Record<string, string> = {
-  pvp: '标准战斗',
-  RandomBattle: '标准战斗',
-  Cooperative: '联合作战',
-  RankedBattle: '排名战',
-  Ranked: '排名战',
-  ClanBattle: '军团战',
-  Brawl: '头等舱',
-  EventBattle: '活动战斗'
-};
+export const mapDisplayLabel = mapLabel;
 
 export function battleLabel(value: string | null | undefined): string {
-  return value ? (BATTLE_TYPE_LABELS[value] ?? value) : '战斗';
+  return value ? battleTypeLabel(value) : '';
 }
 
 /**
- * `commonList[4]` is the client's finish reason id. Only 13 is confirmed by
- * the checked-in screenshot; the rest come from the same localization family
- * and are used as best-effort labels for the other 29 replays.
+ * `commonList[4]` is the client's finish-reason id; the [victory, defeat]
+ * pair points at the client's own sentence for that reason. Unknown ids stay
+ * blank instead of guessing wording.
  */
-export function finishReasonText(reason: number | null, won: boolean | null): string {
-  const victory = won === true;
-  switch (reason) {
-    case 1:
-      return victory ? '所有敌方战舰都被击毁。' : '我方所有战舰都被击毁。';
-    case 9:
-      return victory ? '我方队伍积分获胜。' : '对方队伍积分获胜。';
-    case 10:
-    case 12:
-      return victory ? '我们的队伍已完成主要任务。' : '我们的队伍没有完成主要任务。';
-    case 13:
-      return victory ? '我方队伍已完成任务。' : '敌方队伍已完成任务。';
-    default:
-      return victory ? '我方队伍获胜。' : '敌方队伍获胜。';
-  }
-}
-
-const WEAPON_LABELS: Record<number, string> = {
-  0: '击毁',
-  1: '主炮组',
-  2: '副炮组',
-  3: '鱼雷',
-  4: '炸弹',
-  5: '鱼雷',
-  6: '火灾',
-  7: '冲撞',
-  8: '击毁',
-  9: '进水',
-  10: '友军伤害惩罚',
-  11: '水雷',
-  13: '深水炸弹',
-  14: '火箭',
-  20: '天气条件',
-  21: '传送门',
-  22: '炸弹',
-  23: '震波武器',
-  24: '强酸',
-  25: '高弹速炮弹',
-  27: '传送门',
-  29: '鱼雷',
-  30: '癫狂减益',
-  31: '亚原子粒子脉冲',
-  32: '高能脉冲',
-  33: '光子脉冲',
-  34: '光子鱼雷',
-  35: '导弹'
+const FINISH_REASON_KEYS: Record<number, [string, string]> = {
+  1: ['IDS_BATTLE_STATS_ENEMIES_SUNK', 'IDS_BATTLE_STATS_ALLIES_SUNK'],
+  9: [
+    'IDS_BATTLE_STATS_ALLIES_TECHNICAL_RESULTS',
+    'IDS_BATTLE_STATS_ENEMIES_TECHNICAL_RESULTS'
+  ],
+  10: [
+    'IDS_BATTLE_STATS_ALLIES_PVE_MISSION_SUCCEEDED',
+    'IDS_BATTLE_STATS_ALLIES_PVE_MISSION_FAILED'
+  ],
+  12: [
+    'IDS_BATTLE_STATS_ALLIES_PVE_MISSION_SUCCEEDED',
+    'IDS_BATTLE_STATS_ALLIES_PVE_MISSION_FAILED'
+  ],
+  13: ['IDS_BATTLE_STATS_ALLIES_MISSION_COMPLETE', 'IDS_BATTLE_STATS_ENEMIES_MISSION_COMPLETE']
 };
 
-export function killWeaponLabel(weapon: number): string {
-  return WEAPON_LABELS[weapon] ?? '击毁';
+export function finishReasonText(reason: number | null, won: boolean | null): string {
+  const keys = reason == null ? undefined : FINISH_REASON_KEYS[reason];
+  return keys ? gt(won === true ? keys[0] : keys[1]) : '';
+}
+
+const SHIP_CLASS_KEYS: Record<string, string> = {
+  BB: 'IDS_BATTLESHIP',
+  CA: 'IDS_CRUISER',
+  DD: 'IDS_DESTROYER',
+  CV: 'IDS_AIRCARRIER',
+  SS: 'IDS_SUBMARINE'
+};
+
+export function shipClassLabel(code: string): string {
+  const key = SHIP_CLASS_KEYS[code];
+  return key ? gt(key) : '';
+}
+
+/** `RIBBON_FRAG` -> `IDS_RIBBON_RIBBON_FRAG`; falls back to the raw key. */
+export function ribbonLabel(key: string): string {
+  return gameText(`IDS_RIBBON_RIBBON_${key}`) ?? key;
+}
+
+/** Damage-source row label from its client key (empty when none exists). */
+export function damageLineLabel(labelKey: string): string {
+  return labelKey ? gt(labelKey) : '';
 }
 
 /** The client prints date first: `16.11.2026  23:56`. */

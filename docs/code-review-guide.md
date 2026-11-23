@@ -48,7 +48,7 @@
 | 3 | application + 输入适配 | 2h | `arena`、`file_source`、`settings` |
 | 4 | providers | 2h | `http`、`wg`、`vortex`、`fallback` |
 | 5 | 结算链（最高风险） | 3h | `replay_results`、`economy` |
-| 6 | 游戏资产解包 | 1.5h | `game_assets`、`game_data` |
+| 6 | 游戏资产（抽取应用 + 资产包接口） | 1.5h | `apps/asset-extractor`、`crates/game-assets`、`game_assets` |
 | 7 | Tauri shell | 1.5h | `commands`、`state`、`contracts` |
 | 8 | 前端 | 3h | `App`、`battleSession`、`components` |
 | 9 | 打包/图标/更新 | 1h | `tauri.conf`、`build-release.ps1`、release workflow |
@@ -105,7 +105,8 @@ cargo run -p neoradar-providers --example live_vortex_probe
 cargo run -p neoradar-infrastructure --example replay_results -- <path-to.wowsreplay>
 cargo run -p neoradar-infrastructure --example dump_results_json -- <path-to.wowsreplay>
 cargo run -p neoradar-infrastructure --example dump_economy -- <path-to.wowsreplay>
-cargo run -p neoradar-infrastructure --example game_assets_probe -- <game-root>
+cargo run -p neoradar-infrastructure --example game_assets_probe -- apps/desktop/game-assets
+cargo run -p neoradar-asset-extractor   # 需要 WOWS_GAME_PATH
 ```
 
 预览参数定义在 `apps/desktop/src/lib/preview.ts:17`；真实包不会带这些参数。
@@ -275,26 +276,29 @@ cargo run -p neoradar-infrastructure --example dump_economy -- <path-to.wowsrepl
 
 ---
 
-## 8. 阶段 6：游戏资产解包（1.5h）
+## 8. 阶段 6：游戏资产（1.5h）
+
+架构：**一个抽取应用 → 一个目录 → 一个接口**，见 [game-assets.md](game-assets.md)。运行时不再读 `res_packages`。
 
 顺序：
 
-1. `crates/infrastructure/src/game_assets.rs:298`（`GameAssets`）、`:322`（`open`）、`:382`（`snapshot`）。
-2. `game_assets.rs:164`（ribbon 路径）、`:222`（GameParams 解析）、`:306`（`read_file`）。
-3. `crates/infrastructure/src/game_data.rs`。
-4. `apps/desktop/src-tauri/src/state.rs:89`（缓存）、`commands.rs:147`（`load_game_assets`）。
-5. `apps/desktop/src/lib/state/gameAssets.svelte.ts`。
-6. 使用方：`ShipTypeIcon`、`ShipSilhouette`、`RibbonTile`、`AchievementBadge`、`TeamReport`。
+1. `apps/asset-extractor/src/unpack.rs`（`extract`、目录镜像、GameParams 解析）、`src/game_data.rs`（build 定位、`.mo` 解析）。
+2. `apps/asset-extractor/src/main.rs`（参数、默认输出目录）。
+3. `crates/game-assets/src/{lib,manifest}.rs`（清单格式、路径校验、schema）。
+4. `crates/infrastructure/src/game_assets.rs`（`GameAssetStore::open` / `unavailable` / `ship_catalog` / `snapshot`）。
+5. `apps/desktop/src-tauri/src/assets.rs`（目录解析顺序）、`state.rs`（启动时打开一次）、`commands.rs`（`load_game_assets`）。
+6. `apps/desktop/src/lib/state/gameAssets.svelte.ts`。
+7. 使用方：`ShipTypeIcon`、`ShipSilhouette`、`RibbonTile`、`AchievementBadge`、`TeamReport`。
 
 要回答：
 
+- 抽取器是否仍然是唯一读取 `res_packages`/idx 的程序？运行时有没有偷偷回到解包？
 - `GameParams.data` / `global.mo` 的二进制解析是否有长度/越界/非法 UTF-8 保护？
-- 解包是否在 UI 线程？`spawn_blocking` 是否覆盖所有重活？
-- 资产缓存的 key 是否包含游戏路径/版本？换游戏目录后是否失效？
-- base64 大对象是否会造成 IPC/前端内存峰值？是否逐场清理？
-- 缺少文件、缺 idx/pkg、未知 ship id 时是否优雅降级，而不是合成图？
-- 解包路径是否可能逃逸游戏目录/读取任意文件？
-- 资产请求的 ship/achievement/ribbon 集合是否去重？
+- 清单 `schema` 不匹配、目录缺失、单个文件缺失时是否优雅降级（空 DTO、`#id`），而不是合成素材？
+- 资产路径是否只允许 `gui/…` 相对路径？replay 里的 ribbon key 能否逃逸目录？
+- `manifest.json` 体积与图片总量是否合理（本机 15.10：约 11.5 MB）？base64 是否逐场清理？
+- 抽取失败/未抽取时，安装包是否仍能启动并降级（CI 产物默认不含资产）？
+- 资产目录是否仍是生成物、没有进 git？发布脚本是否正确重抽并打进 resource？
 
 ---
 
@@ -405,7 +409,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 
 当前快速扫描结果（阅读时复核）：
 
-- 非测试 Rust 的 `unwrap/expect` 很少：`lib.rs` 启动、`state.rs` 解包缓存、`http.rs` 重试尾部；逐处确认是否可证明不 panic。
+- 非测试 Rust 的 `unwrap/expect` 很少：`lib.rs` 启动、`state.rs` 资产缓存、`http.rs` 重试尾部；逐处确认是否可证明不 panic。
 - 没有 `unsafe`。
 - 没有前端 `console.log`/`any`/`@html` 命中。
 - `docs/TODO.md` 只有“账号页复刻”一项，不要把它当成完整 backlog。
@@ -423,7 +427,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 明显缺口：
 
 - 前端没有 vitest/组件测试；只能手工矩阵。
-- `game_assets` 仅 2 个单测，真实 idx/pkg 解包靠 example/手工。
+- `GameAssetStore`/`AssetBundle` 有临时目录 bundle 单测；真实 idx/pkg 解包仍靠抽取器手工验证。
 - `replay_results` 仅 3 个单测 + 6 个 economy 测试；大量分支靠 30 局样本。
 - providers 没有真实网络集成测试；fixture 与线上响应可能漂移。
 - 没有 NSIS 安装/升级自动化；发布 workflow 负责构建，安装/更新仍需实机。
@@ -433,7 +437,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 - 冷启动、空闲 CPU、开战加载：按 ADR 的预算手工测量。
 - 日志是否包含账号 ID、代理 URL、完整路径、玩家名？是否可接受？
 - 代理 URL、API 响应、replay 路径是否进入错误 toast？
-- 游戏资产解包是否可能读取游戏目录之外的文件？
+- 资产路径是否可能逃逸出 `gui/…`（`..`、反斜杠、绝对路径）？抽取器是否只读游戏目录？
 - 剪贴板、WebView、命令权限是否有注入面？
 
 ---
@@ -446,7 +450,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 | `crates/infrastructure/src/replay_results/economy.rs` | 648 | 浮点、ceil、惩罚/补偿、负收益分支 |
 | `apps/desktop/src-tauri/src/contracts.rs` | 610 | Rust DTO ↔ 手写 TS 契约，字段漂移风险 |
 | `apps/desktop/src/lib/state/battleSession.svelte.ts` | 451 | 事件/加载/结算/预览的状态竞态 |
-| `crates/infrastructure/src/game_assets.rs` | 540 | 不可信二进制解析、缓存、base64 内存 |
+| `apps/asset-extractor/src/unpack.rs` + `crates/infrastructure/src/game_assets.rs` | ≈900 | 不可信二进制解析、文件镜像、路径校验、缓存、base64 内存 |
 | `crates/providers/src/vortex.rs` | 453 | 并发、错误、MoE/隐藏数据 |
 | `crates/providers/src/wg.rs` | 411 | envelope、批量映射、hidden |
 | `crates/infrastructure/src/arena.rs` | 353 | 文件格式/半写入/目录扫描 |

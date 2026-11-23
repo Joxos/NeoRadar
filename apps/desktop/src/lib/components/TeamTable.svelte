@@ -13,6 +13,7 @@
     watchLabel
   } from '../format';
   import type { AggregateDto, PlayerDto, Side } from '../types';
+  import { shipClassLabel } from '../settlement/labels';
   import ShipTypeIcon from './ShipTypeIcon.svelte';
 
   let {
@@ -122,7 +123,7 @@
             {/if}
           </span>
           <span class="identity-cell ship-cell">
-            <span class="ship-kind" title={player.ship.classLabel}>
+            <span class="ship-kind" title={shipClassLabel(player.ship.class)}>
               <ShipTypeIcon ship={player.ship} />
             </span>
             <span class="tier identity-text">{tierLabel(player.ship.tier)}</span>

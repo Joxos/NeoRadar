@@ -6,7 +6,7 @@
     PlayerStatsDto,
     StatDto
   } from '../../types';
-  import { intText } from '../../settlement/labels';
+  import { gt, intText } from '../../settlement/labels';
   import { clanColorStyle, tierLabel, watchLabel } from '../../format';
   import {
     achievementIconSrc,
@@ -158,11 +158,11 @@
 
 <div class="team-report">
   {#each sides as side (side.ally)}
-    <section class="team-board" class:mirrored={!side.ally} aria-label={side.ally ? '队友' : '敌方'}>
+    <section class="team-board" class:mirrored={!side.ally} aria-label={side.ally ? gt('IDS_ALLY_TEAM') : gt('IDS_BATTLE_STATS_ENEMIES')}>
       <div class="team-grid" role="list">
         <header class="team-head">
           <div class="division-head" aria-hidden="true"></div>
-          <div class="head-title">{side.ally ? '队友' : '敌方'}</div>
+          <div class="head-title">{side.ally ? gt('IDS_ALLY_TEAM') : gt('IDS_BATTLE_STATS_ENEMIES')}</div>
           {#each COLUMNS as column (column.kind)}
             {@const sort = sorts[side.ally ? 'ally' : 'enemy']}
             <button
@@ -219,15 +219,15 @@
           <span class="ach-cell">
             {#if player.achievements.length > 0 && achievementIconSrc()}
               <span class="ach-badge">
-                <img src={achievementIconSrc()} alt="成就" />
+                <img src={achievementIconSrc()} alt={gt('IDS_ACHIEVEMENT_TYPE_COMMON')} />
                 <span class="ach-tip">
-                  <b>{player.selfPlayer ? '我的成就' : '玩家成就'}</b>
+                  <b>{gt(player.selfPlayer ? 'IDS_MY_ACHIEVEMENTS' : 'IDS_PLAYERS_ACHIEVEMENTS')}</b>
                   {#each player.achievements as achievement (achievement.id)}
                     <span class="ach-line">
                       {#if achievementIconSrc(achievement.id)}
                         <img class="ach-line-icon" src={achievementIconSrc(achievement.id)} alt="" />
                       {/if}
-                      <i>{achievementName(achievement.id) ?? `成就 #${achievement.id}`}</i>
+                      <i>{`${gt('IDS_ACHIEVEMENT_TYPE_COMMON')} #${achievement.id}`}</i>
                       {#if achievement.count > 1}<em>×{intText(achievement.count)}</em>{/if}
                     </span>
                   {/each}

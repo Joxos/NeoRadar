@@ -30,8 +30,7 @@ export interface ShipDto {
   id: number;
   name: string;
   class: string;
-  classLabel: string;
-  tier: number;
+ tier: number;
   nation: string;
 }
 
@@ -176,7 +175,7 @@ export interface CounterReportDto {
 
 export interface DamageLineDto {
   key: string;
-  label: string;
+  labelKey: string;
   hits: number;
   damage: number;
 }
@@ -210,12 +209,13 @@ export interface KillerReportDto {
   accountId: number;
   /** Per-battle vehicle entity id; the ship type is resolved from the roster. */
   vehicleId: number;
+  /** Damage source id; the UI looks up the client's `IDS_BATTLE_STATS_DAMAGED_BY_<weapon>`. */
   weapon: number;
 }
 
 export interface RibbonCountDto {
+  /** `RIBBON_*` key; the label is `IDS_RIBBON_RIBBON_<key>` in the bundle. */
   key: string;
-  label: string;
   count: number;
 }
 
@@ -257,13 +257,17 @@ export interface SelfReportDto {
 }
 
 export interface BonusLineDto {
-  label: string;
+  /** Client localization key for the row name. */
+  labelKey: string;
+  /** `true` renders `+N% <name>`, `false` renders `<name> +N%`. */
+  percentFirst: boolean;
   percent: number;
   amount: number;
 }
 
 export interface ExpenseLineDto {
-  label: string;
+  /** Client localization key for the row label. */
+  labelKey: string;
   percent: number | null;
   amount: number;
 }

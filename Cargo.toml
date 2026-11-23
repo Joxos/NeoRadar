@@ -3,14 +3,14 @@ resolver = "3"
 members = [
   "crates/domain",
   "crates/application",
+  "crates/game-assets",
   "crates/infrastructure",
   "crates/providers",
+  "apps/asset-extractor",
   "apps/desktop/src-tauri",
 ]
 
 [workspace.package]
-# Single source of truth for the app version.
-# Tauri reads this when tauri.conf.json has no version field.
 version = "0.1.0"
 edition = "2024"
 license = "MIT"

@@ -137,7 +137,7 @@ mod tests {
         };
         Battle {
             battle_type: "RandomBattle".into(),
-            map_name: Some("断层线".into()),
+            map_name: Some("TestMap".into()),
             started_at: None,
             server: Server::Asia,
             participants: vec![

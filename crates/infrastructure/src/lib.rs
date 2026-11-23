@@ -1,13 +1,13 @@
 //! Local/Windows adapters for NeoRadar.
 //!
 //! This crate owns everything that touches the machine: replay and
-//! `tempArenaInfo.json` parsing, game-install unpacking, settings/watch-list
-//! persistence, user-data paths and server auto-detection. It implements
+//! `tempArenaInfo.json` parsing, the game-asset bundle interface
+//! ([`GameAssetStore`]), settings/watch-list persistence, user-data paths and
+//! server auto-detection. Unpacking the game install is not part of the app:
+//! `apps/asset-extractor` writes the bundle and this crate only reads it. It implements
 //! application ports such as [`neoradar_application::BattleSource`] but does
 //! not decide which remote statistics provider to use or how to render a
 //! battle.
-
-mod game_data;
 
 pub mod arena;
 pub mod file_source;
@@ -25,8 +25,9 @@ pub use arena::{
 };
 pub use file_source::FileBattleSource;
 pub use game_assets::{
-    GameAsset, GameAssets, GameAssetsDto, GameAssetsError, GameAssetsRequest, MoeAssetRequest,
+    GameAsset, GameAssetStore, GameAssetsDto, GameAssetsError, GameAssetsRequest, MoeAssetRequest,
 };
+pub use neoradar_game_assets::{AssetBundle, BundleError, BundleManifest};
 pub use paths::{ensure_user_data_dir, settings_file, user_data_dir, watchlist_file};
 pub use replay_results::{
     AirstrikeReport, BatteryReport, BattleAchievement, BattleEconomy, BattleResultPlayer,
@@ -36,5 +37,5 @@ pub use replay_results::{
 };
 pub use server_resolver::{ServerResolveError, resolve_server};
 pub use settings::{Settings, SettingsError, SettingsStore};
-pub use ship_catalog::{CatalogEntry, CatalogError, ShipCatalog};
+pub use ship_catalog::{CatalogEntry, ShipCatalog};
 pub use watchlist::{WatchListData, WatchListError, WatchListStore};

@@ -39,6 +39,16 @@ GitHub Actions 需要两个 Secrets：
 
 ## 3. 本地构建
 
+发布前先确认游戏资产包是最新的（客户端大版本更新后必须重抽，否则安装包里是旧图标/旧文案）：
+
+```powershell
+$env:WOWS_GAME_PATH='D:\Games\World_of_Warships_CN360'
+cargo run -p neoradar-asset-extractor
+cargo run -p neoradar-infrastructure --example game_assets_probe -- apps/desktop/game-assets
+```
+
+资产包（`apps/desktop/game-assets/`：`manifest.json` + 镜像的 `gui/` 文件）由抽取应用生成，**不入 git**，由 `tauri.conf.json` 的 `bundle.resources` 以 `game-assets/` 打进安装包；它只是数据，不要在代码里手写船名或游戏文案。`build-release.ps1` 在 `WOWS_GAME_PATH` 已设置时会自动重抽，否则告警并发布不含资产的安装包（界面降级为无图标/文案、船名 `#id`）。GitHub Actions 没有游戏安装，因此 CI 产物默认不含资产；需要带资产的发布请在本地执行上述步骤后再打包。详见[游戏资产文档](game-assets.md)。
+
 ```powershell
 # 需要先安装前端依赖
 pnpm --dir apps/desktop install

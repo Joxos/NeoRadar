@@ -26,11 +26,13 @@ fn main() {
         .build()
         .expect("tokio runtime");
 
+    // Ship names come from the asset bundle extracted by
+    // `cargo run -p neoradar-asset-extractor`; regenerate it first.
     let catalog = Arc::new(
-        ShipCatalog::from_game(Path::new(
-            &std::env::var("WOWS_GAME_PATH")
-                .expect("set WOWS_GAME_PATH to the installed game directory"),
-        ))
+        ShipCatalog::from_bundle(
+            std::env::var("NEORADAR_GAME_ASSETS")
+                .expect("set NEORADAR_GAME_ASSETS to apps/desktop/game-assets"),
+        )
         .expect("catalog"),
     );
     let source = FileBattleSource::new(Server::Cn, catalog.clone(), ShipNameLanguage::ZhCn);

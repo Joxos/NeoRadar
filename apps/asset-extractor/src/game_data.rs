@@ -1,7 +1,7 @@
-//! Locate the active game build and the client's `res_packages` directory.
+//! Locate the active game build and read the client's localization catalogs.
 //!
-//! This is internal plumbing for `game_assets`; callers should not depend on
-//! the build-number details.
+//! Only the extractor app needs this; the desktop app reads the extracted
+//! bundle instead.
 
 use std::path::{Path, PathBuf};
 
@@ -41,10 +41,11 @@ pub(crate) fn locate_build(game_path: &Path, build: Option<&str>) -> Option<Path
     candidates.pop()
 }
 
-pub(crate) fn find_localization_file(res: &Path) -> Option<PathBuf> {
+/// The first locale catalog the client ships, with its locale name.
+pub(crate) fn find_localization_file(res: &Path) -> Option<(&'static str, PathBuf)> {
     ["zh_cn", "zh", "en", "en_us"]
         .iter()
-        .find_map(|locale| find_localization_file_for(res, locale))
+        .find_map(|locale| find_localization_file_for(res, locale).map(|path| (*locale, path)))
 }
 
 pub(crate) fn find_localization_file_for(res: &Path, locale: &str) -> Option<PathBuf> {

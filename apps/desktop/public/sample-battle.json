@@ -14,7 +14,6 @@
         "id": 4273911792,
         "name": "得梅因",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "usa"
       },
@@ -77,7 +76,6 @@
         "id": 3340645584,
         "name": "旅安 (黑)",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "pan_asia"
       },
@@ -140,7 +138,6 @@
         "id": 4179507152,
         "name": "果敢",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -203,7 +200,6 @@
         "id": 3445569264,
         "name": "黑色风暴",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "italy"
       },
@@ -266,7 +262,6 @@
         "id": 3760109296,
         "name": "那不勒斯",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "italy"
       },
@@ -329,7 +324,6 @@
         "id": 4179572688,
         "name": "征服者",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -392,7 +386,6 @@
         "id": 3759585072,
         "name": "U-4501",
         "class": "SS",
-        "classLabel": "潜艇",
         "tier": 10,
         "nation": "germany"
       },
@@ -455,7 +448,6 @@
         "id": 4179572528,
         "name": "大选帝侯",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "germany"
       },
@@ -518,7 +510,6 @@
         "id": 3549869360,
         "name": "鹰",
         "class": "SS",
-        "classLabel": "潜艇",
         "tier": 10,
         "nation": "europe"
       },
@@ -581,7 +572,6 @@
         "id": 4074714832,
         "name": "鳣",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -644,7 +634,6 @@
         "id": 3676223184,
         "name": "狤 (黑)",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -707,7 +696,6 @@
         "id": 4074714928,
         "name": "施里芬",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "germany"
       },
@@ -772,7 +760,6 @@
         "id": 4179572464,
         "name": "克里斯托弗·哥伦布",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "italy"
       },
@@ -835,7 +822,6 @@
         "id": 4282267344,
         "name": "芒",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -898,7 +884,6 @@
         "id": 3549869360,
         "name": "鹰",
         "class": "SS",
-        "classLabel": "潜艇",
         "tier": 10,
         "nation": "europe"
       },
@@ -961,7 +946,6 @@
         "id": 4074714832,
         "name": "鳣",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -1024,7 +1008,6 @@
         "id": 4179539152,
         "name": "临海",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "pan_asia"
       },
@@ -1087,7 +1070,6 @@
         "id": 4074714928,
         "name": "施里芬",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "germany"
       },
@@ -1150,7 +1132,6 @@
         "id": 4074714832,
         "name": "鳣",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -1213,7 +1194,6 @@
         "id": 3539908400,
         "name": "不来梅",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "germany"
       },
@@ -1276,7 +1256,6 @@
         "id": 4179572720,
         "name": "佛蒙特",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "usa"
       },
@@ -1339,7 +1318,6 @@
         "id": 3759585072,
         "name": "U-4501",
         "class": "SS",
-        "classLabel": "潜艇",
         "tier": 10,
         "nation": "germany"
       },
@@ -1402,7 +1380,6 @@
         "id": 3655218960,
         "name": "特隆普",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "netherlands"
       },
@@ -1465,7 +1442,6 @@
         "id": 3550394192,
         "name": "布伦努斯",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "france"
       },

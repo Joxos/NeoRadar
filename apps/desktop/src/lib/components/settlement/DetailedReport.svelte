@@ -2,7 +2,9 @@
   import type { BattleResultsDto } from '../../types';
   import {
     clockLabel,
+    damageLineLabel,
     distanceLabel,
+    gt,
     intText,
     pairText,
     startTimeLabel
@@ -43,19 +45,19 @@
     }
     const rows: Array<{ label: string; value: string }> = [];
     if (report.fire.count > 0 || report.fire.damage > 0) {
-      rows.push({ label: '火灾', value: pairText(report.fire.count, report.fire.damage) });
+      rows.push({ label: gt('IDS_BATTLE_STATS_FIRES'), value: pairText(report.fire.count, report.fire.damage) });
     }
     if (report.flood.count > 0 || report.flood.damage > 0) {
-      rows.push({ label: '进水', value: pairText(report.flood.count, report.flood.damage) });
+      rows.push({ label: gt('IDS_BATTLE_STATS_FLOODS'), value: pairText(report.flood.count, report.flood.damage) });
     }
     if (report.ramDamage > 0) {
-      rows.push({ label: '冲撞', value: intText(report.ramDamage) });
+      rows.push({ label: gt('IDS_BATTLE_STATS_RAMS'), value: intText(report.ramDamage) });
     }
     for (const line of report.extraDamage) {
-      rows.push({ label: line.label, value: pairText(line.hits, line.damage) });
+      rows.push({ label: damageLineLabel(line.labelKey), value: pairText(line.hits, line.damage) });
     }
     if (report.otherRemainder > 0) {
-      rows.push({ label: '其它', value: intText(report.otherRemainder) });
+      rows.push({ label: gt('IDS_ADDITIONAL'), value: intText(report.otherRemainder) });
     }
     return rows;
   });
@@ -67,40 +69,40 @@
     const received = report.received;
     const rows: Array<{ label: string; value: string }> = [];
     if (received.rockets.hits > 0 || received.rockets.damage > 0) {
-      rows.push({ label: '火箭', value: pairText(received.rockets.hits, received.rockets.damage) });
+      rows.push({ label: gt('IDS_ROCKETS'), value: pairText(received.rockets.hits, received.rockets.damage) });
     }
     if (received.torpedoes.hits > 0 || received.torpedoes.damage > 0) {
-      rows.push({ label: '鱼雷', value: pairText(received.torpedoes.hits, received.torpedoes.damage) });
+      rows.push({ label: gt('IDS_TORPEDOES'), value: pairText(received.torpedoes.hits, received.torpedoes.damage) });
     }
     if (received.bombs.damage > 0) {
-      rows.push({ label: '炸弹', value: pairText(received.bombs.hits, received.bombs.damage) });
+      rows.push({ label: gt('IDS_BOMBS'), value: pairText(received.bombs.hits, received.bombs.damage) });
     }
     if (received.torpedoBombs.damage > 0) {
       rows.push({
-        label: '鱼雷机炸弹',
+        label: gt('IDS_BOMBS'),
         value: pairText(received.torpedoBombs.hits, received.torpedoBombs.damage)
       });
     }
     if (received.skipBombs.damage > 0) {
-      rows.push({ label: '跳弹', value: pairText(received.skipBombs.hits, received.skipBombs.damage) });
+      rows.push({ label: gt('IDS_RIBBON_SUBRIBBON_BOMB_RICOCHET'), value: pairText(received.skipBombs.hits, received.skipBombs.damage) });
     }
     if (received.depthBombs.damage > 0) {
       rows.push({
-        label: '深水炸弹',
+        label: gt('IDS_BATTLE_STATS_DBOMB'),
         value: pairText(received.depthBombs.hits, received.depthBombs.damage)
       });
     }
     if (received.fire.count > 0 || received.fire.damage > 0) {
-      rows.push({ label: '火灾', value: pairText(received.fire.count, received.fire.damage) });
+      rows.push({ label: gt('IDS_BATTLE_STATS_FIRES'), value: pairText(received.fire.count, received.fire.damage) });
     }
     if (received.flood.count > 0 || received.flood.damage > 0) {
-      rows.push({ label: '进水', value: pairText(received.flood.count, received.flood.damage) });
+      rows.push({ label: gt('IDS_BATTLE_STATS_FLOODS'), value: pairText(received.flood.count, received.flood.damage) });
     }
     if (received.ramDamage > 0) {
-      rows.push({ label: '冲撞', value: intText(received.ramDamage) });
+      rows.push({ label: gt('IDS_BATTLE_STATS_RAMS'), value: intText(received.ramDamage) });
     }
     for (const line of received.other) {
-      rows.push({ label: line.label, value: pairText(line.hits, line.damage) });
+      rows.push({ label: damageLineLabel(line.labelKey), value: pairText(line.hits, line.damage) });
     }
     return rows;
   });
@@ -150,66 +152,66 @@
     </div>
 
     <div class="detail-grid">
-      <section class="detail-col left-col" aria-label="造成的伤害">
-        <DetailRow label="造成的伤害" value={intText(report.damage)} strong band />
-        <DetailRow band label="主炮组" value={pairText(report.mainBattery.hits, report.mainBattery.damage)} strong />
-        <DetailRow label="高爆弹(HE)" value={pairText(report.mainBattery.he.hits, report.mainBattery.he.damage)} sub />
-        <DetailRow label="炮弹射击数" value={intText(report.mainBattery.he.shots)} sub />
-        <DetailRow label="穿甲弹(AP)" value={pairText(report.mainBattery.ap.hits, report.mainBattery.ap.damage)} sub />
-        <DetailRow label="炮弹射击数" value={intText(report.mainBattery.ap.shots)} sub />
+      <section class="detail-col left-col" aria-label={gt('IDS_BATTLE_STATS_CAUSED_DAMAGE')}>
+        <DetailRow label={gt('IDS_BATTLE_STATS_CAUSED_DAMAGE')} value={intText(report.damage)} strong band />
+        <DetailRow band label={gt('IDS_MAIN_CALIBER')} value={pairText(report.mainBattery.hits, report.mainBattery.damage)} strong />
+        <DetailRow label={gt('IDS_BATTLE_STATS_AMMO_HE')} value={pairText(report.mainBattery.he.hits, report.mainBattery.he.damage)} sub />
+        <DetailRow label={gt('IDS_SHOTS')} value={intText(report.mainBattery.he.shots)} sub />
+        <DetailRow label={gt('IDS_BATTLEHINT_TYPE_AP')} value={pairText(report.mainBattery.ap.hits, report.mainBattery.ap.damage)} sub />
+        <DetailRow label={gt('IDS_SHOTS')} value={intText(report.mainBattery.ap.shots)} sub />
         {#if report.mainBattery.sap.hits > 0 || report.mainBattery.sap.damage > 0 || report.mainBattery.sap.shots > 0}
-          <DetailRow label="半穿甲弹(SAP)" value={pairText(report.mainBattery.sap.hits, report.mainBattery.sap.damage)} sub />
-          <DetailRow label="炮弹射击数" value={intText(report.mainBattery.sap.shots)} sub />
+          <DetailRow label={gt('IDS_BATTLEHINT_TYPE_CS')} value={pairText(report.mainBattery.sap.hits, report.mainBattery.sap.damage)} sub />
+          <DetailRow label={gt('IDS_SHOTS')} value={intText(report.mainBattery.sap.shots)} sub />
         {/if}
 
-        <DetailRow band label="空袭" value={pairText(report.airstrike.hits, report.airstrike.damage)} strong />
-        <DetailRow label="深水炸弹" value={pairText(report.airstrike.depth.hits, report.airstrike.depth.damage)} sub />
-        <DetailRow label="投掷的炸弹" value={intText(report.airstrike.bombsReleased)} sub />
+        <DetailRow band label={gt('IDS_BATTLE_STATS_AIRPLANES_AIRSUP')} value={pairText(report.airstrike.hits, report.airstrike.damage)} strong />
+        <DetailRow label={gt('IDS_BATTLE_STATS_DBOMB')} value={pairText(report.airstrike.depth.hits, report.airstrike.depth.damage)} sub />
+        <DetailRow label={gt('IDS_BATTLE_STATS_DBOMBS_RELEASED')} value={intText(report.airstrike.bombsReleased)} sub />
         {#if report.airstrike.bombs.damage > 0}
-          <DetailRow label="炸弹" value={pairText(report.airstrike.bombs.hits, report.airstrike.bombs.damage)} sub />
+          <DetailRow label={gt('IDS_BOMBS')} value={pairText(report.airstrike.bombs.hits, report.airstrike.bombs.damage)} sub />
         {/if}
         {#if report.airstrike.torpedoes.damage > 0}
-          <DetailRow label="鱼雷" value={pairText(report.airstrike.torpedoes.hits, report.airstrike.torpedoes.damage)} sub />
+          <DetailRow label={gt('IDS_TORPEDOES')} value={pairText(report.airstrike.torpedoes.hits, report.airstrike.torpedoes.damage)} sub />
         {/if}
         {#if report.airstrike.rockets.damage > 0}
-          <DetailRow label="火箭" value={pairText(report.airstrike.rockets.hits, report.airstrike.rockets.damage)} sub />
+          <DetailRow label={gt('IDS_ROCKETS')} value={pairText(report.airstrike.rockets.hits, report.airstrike.rockets.damage)} sub />
         {/if}
         {#if report.airstrike.skip.damage > 0}
-          <DetailRow label="跳弹" value={pairText(report.airstrike.skip.hits, report.airstrike.skip.damage)} sub />
+          <DetailRow label={gt('IDS_RIBBON_SUBRIBBON_BOMB_RICOCHET')} value={pairText(report.airstrike.skip.hits, report.airstrike.skip.damage)} sub />
         {/if}
 
-        <DetailRow band label="次要武器" value={pairText(report.secondary.hits, report.secondary.damage)} strong />
-        <DetailRow label="高爆弹(HE)" value={pairText(report.secondary.he.hits, report.secondary.he.damage)} sub />
-        <DetailRow label="炮弹射击数" value={intText(report.secondary.he.shots)} sub />
+        <DetailRow band label={gt('IDS_SECONDARY_CALIBER')} value={pairText(report.secondary.hits, report.secondary.damage)} strong />
+        <DetailRow label={gt('IDS_BATTLE_STATS_AMMO_HE')} value={pairText(report.secondary.he.hits, report.secondary.he.damage)} sub />
+        <DetailRow label={gt('IDS_SHOTS')} value={intText(report.secondary.he.shots)} sub />
         {#if report.secondary.ap.hits > 0 || report.secondary.ap.damage > 0}
-          <DetailRow label="穿甲弹(AP)" value={pairText(report.secondary.ap.hits, report.secondary.ap.damage)} sub />
-          <DetailRow label="炮弹射击数" value={intText(report.secondary.ap.shots)} sub />
+          <DetailRow label={gt('IDS_BATTLEHINT_TYPE_AP')} value={pairText(report.secondary.ap.hits, report.secondary.ap.damage)} sub />
+          <DetailRow label={gt('IDS_SHOTS')} value={intText(report.secondary.ap.shots)} sub />
         {/if}
         {#if report.secondary.sap.hits > 0 || report.secondary.sap.damage > 0}
-          <DetailRow label="半穿甲弹(SAP)" value={pairText(report.secondary.sap.hits, report.secondary.sap.damage)} sub />
-          <DetailRow label="炮弹射击数" value={intText(report.secondary.sap.shots)} sub />
+          <DetailRow label={gt('IDS_BATTLEHINT_TYPE_CS')} value={pairText(report.secondary.sap.hits, report.secondary.sap.damage)} sub />
+          <DetailRow label={gt('IDS_SHOTS')} value={intText(report.secondary.sap.shots)} sub />
         {/if}
 
         {#if report.torpedo.hits > 0 || report.torpedo.damage > 0}
-          <DetailRow label="鱼雷" value={pairText(report.torpedo.hits, report.torpedo.damage)} strong />
+          <DetailRow label={gt('IDS_TORPEDOES')} value={pairText(report.torpedo.hits, report.torpedo.damage)} strong />
         {/if}
 
-        <DetailRow band label="其它" value={intText(report.otherDamage)} strong />
+        <DetailRow band label={gt('IDS_ADDITIONAL')} value={intText(report.otherDamage)} strong />
         {#each otherRows as row (row.label)}
           <DetailRow label={row.label} value={row.value} sub />
         {/each}
 
-        <DetailRow label="对飞机造成的伤害" value={intText(report.damageToPlanes)} strong band />
-        <DetailRow label="对空防御" value={intText(report.damageAirDefense)} sub />
+        <DetailRow label={gt('IDS_BATTLE_STATS_CAUSED_DAMAGE_TO_PLANES')} value={intText(report.damageToPlanes)} strong band />
+        <DetailRow label={gt('IDS_AIR_DEFENSE')} value={intText(report.damageAirDefense)} sub />
         {#if report.damagePlanesByPlane > 0}
-          <DetailRow label="战斗机" value={intText(report.damagePlanesByPlane)} sub />
+          <DetailRow label={gt('IDS_FIGHTER')} value={intText(report.damagePlanesByPlane)} sub />
         {/if}
       </section>
 
       <section class="detail-col mid-col" aria-label="团队表现">
-        <DetailRow label="已摧毁战舰" value={intText(report.shipsKilled)} strong band />
-        <DetailRow label="伤害的战舰" value={intText(report.shipsDamaged)} strong band />
-        <DetailRow label="击毁飞机" value={intText(report.planesKilled)} strong band />
+        <DetailRow label={gt('IDS_DESTROYED_ENEMY_SHIPS_RESULT_SCREEN')} value={intText(report.shipsKilled)} strong band />
+        <DetailRow label={gt('IDS_SHIPS_DAMAGED')} value={intText(report.shipsDamaged)} strong band />
+        <DetailRow label={gt('IDS_BATTLE_STATS_PLANES_DESTROYED')} value={intText(report.planesKilled)} strong band />
         {#if report.planesKilledByShip > 0}
           <div class="detail-icon-row band">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -229,38 +231,38 @@
           </div>
         {/if}
 
-        <div class="detail-section-band">团队合作</div>
-        <DetailRow label="在您侦察下造成的伤害" value={intText(report.scoutingDamage)} />
-        <DetailRow label="潜在伤害" value={intText(report.potentialDamage)} />
-        <DetailRow label="侦察航空中队数" value={intText(report.planesSpotted)} />
-        <DetailRow label="占领点数" value={`${intText(report.capturePoints)} / ${intText(report.teamCapturePoints)}`} />
-        <DetailRow label="防御点数" value={`${intText(report.defensePoints)} / ${intText(report.teamDefensePoints)}`} />
+        <div class="detail-section-band">{gt('IDS_BATTLE_STATS_COMMAND_RESULTS')}</div>
+        <DetailRow label={gt('IDS_BATTLE_STATS_SCOUTING_DAMAGE')} value={intText(report.scoutingDamage)} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_AGRO')} value={intText(report.potentialDamage)} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_PLANES_SPOTTED')} value={intText(report.planesSpotted)} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_CAPTURE_POINTS')} value={`${intText(report.capturePoints)} / ${intText(report.teamCapturePoints)}`} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_DEFENCE_POINTS')} value={`${intText(report.defensePoints)} / ${intText(report.teamDefensePoints)}`} />
 
         <div class="detail-section-band target-band">
-          <span>目标点数</span>
+          <span>{gt('IDS_BATTLE_STATS_VICTORY_POINTS')}</span>
           <b>{intText(report.victoryPoints)}</b>
         </div>
 
-        <div class="detail-section-band">时间与距离</div>
-        <DetailRow label="开始时间" value={startTimeLabel(results.startTime)} />
-        <DetailRow label="战斗持续时间" value={clockLabel(results.durationSec)} />
-        <DetailRow label="战斗消耗时间" value={clockLabel(report.lifeTimeSec)} />
-        <DetailRow label="航行距离" value={distanceLabel(report.distance)} />
+        <div class="detail-section-band">{gt('IDS_BATTLE_STATS_TIME_AND_SPACE')}</div>
+        <DetailRow label={gt('IDS_BATTLE_STATS_BATTLE_STARTED')} value={startTimeLabel(results.startTime)} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_BATTLE_TIME')} value={clockLabel(results.durationSec)} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_ALIVE_TIME')} value={clockLabel(report.lifeTimeSec)} />
+        <DetailRow label={gt('IDS_BATTLE_STATS_DISTANCE')} value={distanceLabel(report.distance)} />
       </section>
 
-      <section class="detail-col right-col" aria-label="受到的伤害">
-        <DetailRow label="受到的伤害" value={intText(report.received.total)} strong band right />
+      <section class="detail-col right-col" aria-label={gt('IDS_BATTLE_STATS_TAKEN_DAMAGE')}>
+        <DetailRow label={gt('IDS_BATTLE_STATS_TAKEN_DAMAGE')} value={intText(report.received.total)} strong band right />
         <DetailRow band label="火炮" value={pairText(report.received.guns.hits, report.received.guns.damage)} strong right />
-        <DetailRow label="高爆弹(HE)" value={pairText(report.received.guns.he.hits, report.received.guns.he.damage)} sub right />
-        <DetailRow label="穿甲弹(AP)" value={pairText(report.received.guns.ap.hits, report.received.guns.ap.damage)} sub right />
+        <DetailRow label={gt('IDS_BATTLE_STATS_AMMO_HE')} value={pairText(report.received.guns.he.hits, report.received.guns.he.damage)} sub right />
+        <DetailRow label={gt('IDS_BATTLEHINT_TYPE_AP')} value={pairText(report.received.guns.ap.hits, report.received.guns.ap.damage)} sub right />
         {#if report.received.guns.sap.hits > 0 || report.received.guns.sap.damage > 0}
-          <DetailRow label="半穿甲弹(SAP)" value={pairText(report.received.guns.sap.hits, report.received.guns.sap.damage)} sub right />
+          <DetailRow label={gt('IDS_BATTLEHINT_TYPE_CS')} value={pairText(report.received.guns.sap.hits, report.received.guns.sap.damage)} sub right />
         {/if}
         {#each receivedRows as row (row.label)}
           <DetailRow label={row.label} value={row.value} right />
         {/each}
 
-        <DetailRow label="瘫痪" value={intText(report.received.modules)} strong band right />
+        <DetailRow label={gt('IDS_DAMAGED_MODULES')} value={intText(report.received.modules)} strong band right />
         {#if report.received.aaModules > 0}
           <div class="detail-icon-row right-icon band">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -271,7 +273,7 @@
             <b>{intText(report.received.aaModules)}</b>
           </div>
         {/if}
-        <DetailRow label="损失飞机数" value={intText(report.received.planesLost)} strong band right />
+        <DetailRow label={gt('IDS_RECEIVED_AIRPLANES_KILLED')} value={intText(report.received.planesLost)} strong band right />
       </section>
     </div>
   {:else}

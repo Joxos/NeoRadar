@@ -1,3 +1,4 @@
+mod assets;
 mod commands;
 mod contracts;
 mod orchestrator;
@@ -41,7 +42,8 @@ pub fn run() {
         ])
         .setup(|app| {
             log::info!(target: "app", "NeoRadar {} starting", env!("CARGO_PKG_VERSION"));
-            let state = Arc::new(state::AppState::new().map_err(std::io::Error::other)?);
+            let state =
+                Arc::new(state::AppState::new(app.handle()).map_err(std::io::Error::other)?);
             app.manage(state.clone());
             tauri::async_runtime::spawn(watcher::run(app.handle().clone(), state));
             tray::setup(app)?;

@@ -14,6 +14,7 @@ import type {
  */
 export const gameAssets: { current: GameAssetsDto | null } = $state({ current: null });
 
+
 const dataUri = (asset: GameAssetDto | null | undefined): string | undefined =>
   asset ? `data:${asset.mime};base64,${asset.data}` : undefined;
 
@@ -53,7 +54,7 @@ export function moeIconSrc(division: boolean, grade: number): string | undefined
   return dataUri(gameAssets.current?.moeIcons[`${division ? 'd' : 'p'}${grade}`]);
 }
 
-/** A localized tooltip string unpacked from the client's `global.mo`. */
+/** A localized game string served from the extracted asset bundle. */
 export function gameText(key: string): string | undefined {
   return gameAssets.current?.texts[key];
 }

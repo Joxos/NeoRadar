@@ -141,8 +141,8 @@ pub async fn load_battle_results(
     })?
 }
 
-/// Unpacks the battle's game-owned assets (silhouettes, icons, names) from the
-/// client install; see `neoradar_infrastructure::game_assets`.
+/// Serves the battle's game-owned assets (silhouettes, icons, names) from the
+/// extracted asset bundle; see `neoradar_infrastructure::game_assets`.
 #[tauri::command]
 pub async fn load_game_assets(
     state: State<'_, Arc<AppState>>,

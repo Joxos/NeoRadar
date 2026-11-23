@@ -21,7 +21,6 @@
         "id": 3655284688,
         "name": "无比",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -56,7 +55,6 @@
         "id": 4179572720,
         "name": "佛蒙特",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "usa"
       },
@@ -99,7 +97,6 @@
         "id": 4276041424,
         "name": "鲸",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -129,7 +126,6 @@
         "id": 4179539920,
         "name": "米诺陶",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -159,7 +155,6 @@
         "id": 4282267344,
         "name": "芒",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -189,7 +184,6 @@
         "id": 3760142160,
         "name": "勃艮第",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "france"
       },
@@ -219,7 +213,6 @@
         "id": 3445536208,
         "name": "科米萨尔",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "ussr"
       },
@@ -249,7 +242,6 @@
         "id": 4284429648,
         "name": "自由",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "pan_america"
       },
@@ -279,7 +271,6 @@
         "id": 4284429648,
         "name": "自由",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "pan_america"
       },
@@ -314,7 +305,6 @@
         "id": 4273911792,
         "name": "得梅因",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "usa"
       },
@@ -344,7 +334,6 @@
         "id": 3550394128,
         "name": "奥兰治亲王",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "netherlands"
       },
@@ -374,7 +363,6 @@
         "id": 3550361584,
         "name": "拉菲",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "usa"
       },
@@ -404,7 +392,6 @@
         "id": 4179572688,
         "name": "征服者",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -434,7 +421,6 @@
         "id": 4074714928,
         "name": "施里芬",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "germany"
       },
@@ -464,7 +450,6 @@
         "id": 4179539920,
         "name": "米诺陶",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -494,7 +479,6 @@
         "id": 3760141776,
         "name": "光荣",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "ussr"
       },
@@ -524,7 +508,6 @@
         "id": 4284429648,
         "name": "自由",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "pan_america"
       },
@@ -554,7 +537,6 @@
         "id": 4179539152,
         "name": "临海",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "pan_asia"
       },
@@ -584,7 +566,6 @@
         "id": 4284429648,
         "name": "自由",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "pan_america"
       },
@@ -614,7 +595,6 @@
         "id": 4179506480,
         "name": "哈兰",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "europe"
       },
@@ -644,7 +624,6 @@
         "id": 4074714832,
         "name": "鳣",
         "class": "BB",
-        "classLabel": "战列舰",
         "tier": 10,
         "nation": "japan"
       },
@@ -674,7 +653,6 @@
         "id": 4273911792,
         "name": "得梅因",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "usa"
       },
@@ -704,7 +682,6 @@
         "id": 3676223216,
         "name": "那不勒斯 （黑）",
         "class": "CA",
-        "classLabel": "巡洋舰",
         "tier": 10,
         "nation": "italy"
       },
@@ -734,7 +711,6 @@
         "id": 4179507152,
         "name": "果敢",
         "class": "DD",
-        "classLabel": "驱逐舰",
         "tier": 10,
         "nation": "uk"
       },
@@ -930,42 +906,34 @@
     "ribbons": [
       {
         "key": "RIBBON_MAIN_CALIBER",
-        "label": "命中",
         "count": 53.0
       },
       {
         "key": "RIBBON_PLANE",
-        "label": "击落",
         "count": 2.0
       },
       {
         "key": "RIBBON_BURN",
-        "label": "使敌舰起火",
         "count": 10.0
       },
       {
         "key": "RIBBON_BASE_DEFENSE",
-        "label": "防御",
         "count": 1.0
       },
       {
         "key": "RIBBON_MAIN_CALIBER_PENETRATION",
-        "label": "命中(击穿)",
         "count": 45.0
       },
       {
         "key": "RIBBON_MAIN_CALIBER_NO_PENETRATION",
-        "label": "命中(未击穿)",
         "count": 8.0
       },
       {
         "key": "RIBBON_DETECTED",
-        "label": "已发现",
         "count": 3.0
       },
       {
         "key": "RIBBON_ASSIST",
-        "label": "协助摧毁",
         "count": 1.0
       }
     ],
@@ -1037,19 +1005,20 @@
         "creditsGross": 217339.0,
         "creditBonusLines": [
           {
-            "label": "+40% 银币",
+            "labelKey": "IDS_CURRENCY_CREDITS",
+            "percentFirst": true,
             "percent": 40.0,
             "amount": 62097.0
           }
         ],
         "expenseLines": [
           {
-            "label": "修理",
+            "labelKey": "IDS_AUTO_SERVICE",
             "percent": 15.0,
             "amount": -127500.0
           },
           {
-            "label": "弹药补充",
+            "labelKey": "IDS_BATTLE_STATS_REAMMUNITION",
             "percent": null,
             "amount": -54000.0
           }
@@ -1061,12 +1030,14 @@
         "shipExpTotal": 1702.0,
         "shipBonusLines": [
           {
-            "label": "+100% 战舰经验",
+            "labelKey": "IDS_BATTLE_STATS_EXPERIENCE",
+            "percentFirst": true,
             "percent": 100.0,
             "amount": 830.0
           },
           {
-            "label": "军团奖励 +5%",
+            "labelKey": "IDS_CLAN_SUPPLY_BONUS",
+            "percentFirst": false,
             "percent": 5.0,
             "amount": 42.0
           }
@@ -1084,19 +1055,20 @@
         "creditsGross": 326009.0,
         "creditBonusLines": [
           {
-            "label": "+40% 银币",
+            "labelKey": "IDS_CURRENCY_CREDITS",
+            "percentFirst": true,
             "percent": 40.0,
             "amount": 93146.0
           }
         ],
         "expenseLines": [
           {
-            "label": "修理",
+            "labelKey": "IDS_AUTO_SERVICE",
             "percent": 15.0,
             "amount": -127500.0
           },
           {
-            "label": "弹药补充",
+            "labelKey": "IDS_BATTLE_STATS_REAMMUNITION",
             "percent": null,
             "amount": -54000.0
           }
@@ -1108,12 +1080,14 @@
         "shipExpTotal": 2809.0,
         "shipBonusLines": [
           {
-            "label": "+100% 战舰经验",
+            "labelKey": "IDS_BATTLE_STATS_EXPERIENCE",
+            "percentFirst": true,
             "percent": 100.0,
             "amount": 1370.0
           },
           {
-            "label": "军团奖励 +5%",
+            "labelKey": "IDS_CLAN_SUPPLY_BONUS",
+            "percentFirst": false,
             "percent": 5.0,
             "amount": 69.0
           }

@@ -316,7 +316,6 @@ impl ShipDto {
             id: ship.id,
             name: ship.name.clone(),
             class: ship.class.code().to_string(),
-            class_label: ship.class.label_zh().to_string(),
             tier: ship.tier,
             nation: ship.nation.clone(),
         }
@@ -329,7 +328,6 @@ pub struct ShipDto {
     pub id: i64,
     pub name: String,
     pub class: String,
-    pub class_label: String,
     pub tier: u8,
     pub nation: String,
 }
@@ -439,8 +437,8 @@ mod tests {
     fn test_catalog() -> ShipCatalog {
         ShipCatalog::from_entries([CatalogEntry {
             id: 3_248_404_240,
-            name_zh_cn: "斯塔滕兰".into(),
-            name_en_us: "Statenland".into(),
+            name_zh_cn: "TestShip".into(),
+            name_en_us: "TestShipEN".into(),
             nation: "netherlands".into(),
             class: ShipClass::Cruiser,
             tier: 8,
@@ -530,7 +528,7 @@ mod tests {
         assert_eq!(dto.battle_type.as_deref(), Some("RandomBattle"));
         assert!(dto.players[0].ally);
         assert!(dto.players[0].self_player);
-        assert_eq!(dto.players[0].ship.name, "斯塔滕兰");
+        assert_eq!(dto.players[0].ship.name, "TestShip");
         assert!(!dto.players[1].ally);
         assert!(!dto.players[1].self_player);
         assert_eq!(dto.players[0].planes_killed, 1.0);

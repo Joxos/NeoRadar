@@ -38,6 +38,26 @@ elseif (-not $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) {
     Write-Warning "No updater private-key password found ($PasswordFile); the key may be unencrypted."
 }
 
+# Extract the game-asset bundle that ships inside the app (Tauri resource
+# `game-assets/`). The bundle is generated data and never committed; without a
+# game install the release ships no game assets and the UI degrades to plain
+# text and `#id` ship names.
+if ($env:WOWS_GAME_PATH) {
+    Push-Location $root
+    try {
+        cargo run -p neoradar-asset-extractor
+        if ($LASTEXITCODE -ne 0) {
+            throw "neoradar-asset-extractor failed with exit code $LASTEXITCODE"
+        }
+    }
+    finally {
+        Pop-Location
+    }
+}
+else {
+    Write-Warning 'WOWS_GAME_PATH is not set; the release will not contain game assets (icons/texts missing).'
+}
+
 $endpoint = "https://github.com/$Repo/releases/latest/download/latest.json"
 $configPath = Join-Path $env:TEMP ('neoradar-updater-' + [guid]::NewGuid().ToString('N') + '.json')
 $config = @{

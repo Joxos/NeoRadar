@@ -1,12 +1,14 @@
 <script lang="ts">
-  import { intText } from '../../settlement/labels';
+  import { gt, intText } from '../../settlement/labels';
   import { achievementIconSrc, achievementName } from '../../state/gameAssets.svelte';
   import type { BattleAchievementDto } from '../../types';
 
   let { achievement }: { achievement: BattleAchievementDto } = $props();
 
   const src = $derived(achievementIconSrc(achievement.id));
-  const name = $derived(achievementName(achievement.id) ?? `成就 #${achievement.id}`);
+  const name = $derived(
+    achievementName(achievement.id) ?? `${gt('IDS_ACHIEVEMENT_TYPE_COMMON')} #${achievement.id}`
+  );
 </script>
 
 {#if src}

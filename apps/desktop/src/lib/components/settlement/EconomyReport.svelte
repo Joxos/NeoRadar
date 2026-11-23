@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { BattleResultsDto, EconomyColumnDto } from '../../types';
-  import { intText, percentText } from '../../settlement/labels';
+  import type { BattleResultsDto, BonusLineDto, EconomyColumnDto, ExpenseLineDto } from '../../types';
+  import { gt, intText, percentText } from '../../settlement/labels';
   import CurrencyIcon from './CurrencyIcon.svelte';
   import EconomyRow from './EconomyRow.svelte';
 
@@ -10,7 +10,18 @@
   const columns = $derived(economy?.columns ?? []);
 
   function accountLabel(column: EconomyColumnDto): string {
-    return column.premium ? '有战舰高级账号' : '无高级账号';
+    return gt(column.premium ? 'IDS_WITH_PREM_WOWS' : 'IDS_WITHOUT_PREM');
+  }
+
+  function bonusLabel(line: BonusLineDto): string {
+    const name = gt(line.labelKey);
+    return line.percentFirst
+      ? `+${Math.round(line.percent)}% ${name}`
+      : `${name} +${Math.round(line.percent)}%`;
+  }
+
+  function expenseLabel(line: ExpenseLineDto): string {
+    return gt(line.labelKey);
   }
 </script>
 
@@ -24,33 +35,33 @@
           aria-label={accountLabel(column)}
         >
           <header class="eco-column-head">
-            <span class="eco-head-title">银币</span>
+            <span class="eco-head-title">{gt('IDS_CURRENCY_CREDITS')}</span>
             <span class="eco-head-account">{accountLabel(column)}</span>
           </header>
 
           <EconomyRow
-            label="战斗所得"
+            label={gt('IDS_BATTLE_STATS_TAKEN_TILL_BATTLE')}
             value={intText(column.creditsEarned)}
             kind="credits"
             tone="head"
             caret
           />
           <EconomyRow
-            label="获得"
+            label={gt('IDS_BATTLE_STATS_IS_CREDITED')}
             value={intText(column.creditsEarned)}
             kind="credits"
             tone="sub"
           />
           <EconomyRow
-            label="加成"
+            label={gt('IDS_MODIFIERS')}
             value={intText(column.creditsBonus)}
             kind="credits"
             tone="sub"
             caret
           />
-          {#each column.creditBonusLines as line (line.label)}
+          {#each column.creditBonusLines as line, index (index)}
             <EconomyRow
-              label={line.label}
+              label={bonusLabel(line)}
               value={intText(line.amount)}
               kind="credits"
               percent={percentText(line.percent, true)}
@@ -58,15 +69,15 @@
             />
           {/each}
           <EconomyRow
-            label="已花费"
+            label={gt('IDS_SPENT_PER_BATTLE')}
             value={intText(column.expensesTotal)}
             kind="credits"
             tone="sub"
             caret
           />
-          {#each column.expenseLines as line (line.label)}
+          {#each column.expenseLines as line, index (index)}
             <EconomyRow
-              label={line.label}
+              label={expenseLabel(line)}
               value={intText(line.amount)}
               kind="credits"
               percent={line.percent != null ? `-${Math.round(line.percent)}%` : ''}
@@ -74,36 +85,36 @@
             />
           {/each}
           <EconomyRow
-            label="总共:"
+            label={gt('IDS_BATTLE_STATS_TOTAL')}
             value={intText(column.creditsNet)}
             kind="credits"
             tone="total"
           />
 
-          <div class="eco-section-head">战舰经验</div>
+          <div class="eco-section-head">{gt('IDS_BATTLE_STATS_EXPERIENCE')}</div>
           <EconomyRow
-            label="战斗所得"
+            label={gt('IDS_BATTLE_STATS_TAKEN_TILL_BATTLE')}
             value={intText(column.shipExpEarned)}
             kind="shipXp"
             tone="head"
             caret
           />
           <EconomyRow
-            label="获得"
+            label={gt('IDS_BATTLE_STATS_IS_CREDITED')}
             value={intText(column.shipExpEarned)}
             kind="shipXp"
             tone="sub"
           />
           <EconomyRow
-            label="加成"
+            label={gt('IDS_MODIFIERS')}
             value={intText(column.shipExpBonus)}
             kind="shipXp"
             tone="sub"
             caret
           />
-          {#each column.shipBonusLines as line (line.label)}
+          {#each column.shipBonusLines as line, index (index)}
             <EconomyRow
-              label={line.label}
+              label={bonusLabel(line)}
               value={intText(line.amount)}
               kind="shipXp"
               percent={percentText(line.percent, true)}
@@ -111,30 +122,30 @@
             />
           {/each}
           <div class="eco-pair-total">
-            <span class="eco-pair-label">总共:</span>
+            <span class="eco-pair-label">{gt('IDS_BATTLE_STATS_TOTAL')}</span>
             <b class="eco-pair-value free">{intText(column.freeExpTotal)}</b>
             <CurrencyIcon kind="freeXp" size={15} />
             <b class="eco-pair-value ship">{intText(column.shipExpTotal)}</b>
             <CurrencyIcon kind="shipXp" size={15} />
           </div>
 
-          <div class="eco-section-head">指挥官经验</div>
+          <div class="eco-section-head">{gt('IDS_BATTLE_STATS_CREW_POINTS')}</div>
           <EconomyRow
-            label="战斗所得"
+            label={gt('IDS_BATTLE_STATS_TAKEN_TILL_BATTLE')}
             value={intText(column.crewExpEarned)}
             kind="commander"
             tone="head"
             caret
           />
           <EconomyRow
-            label="加成"
+            label={gt('IDS_MODIFIERS')}
             value={intText(column.crewExpBonus)}
             kind="commander"
             tone="sub"
             caret
           />
           <div class="eco-pair-total">
-            <span class="eco-pair-label">总共:</span>
+            <span class="eco-pair-label">{gt('IDS_BATTLE_STATS_TOTAL')}</span>
             <b class="eco-pair-value elite">{intText(column.eliteCommanderExp)}</b>
             <CurrencyIcon kind="eliteCommander" size={15} />
             <b class="eco-pair-value crew">{intText(column.crewExpTotal)}</b>

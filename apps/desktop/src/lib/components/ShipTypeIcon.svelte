@@ -1,5 +1,6 @@
 <script lang="ts">
   import { classIconSrc } from '../state/gameAssets.svelte';
+  import { shipClassLabel } from '../settlement/labels';
   import type { ShipDto } from '../types';
 
   let { ship }: { ship: ShipDto } = $props();
@@ -10,7 +11,7 @@
 </script>
 
 {#if src}
-  <img class="ship-type-icon" {src} alt={ship.classLabel} title="{ship.classLabel}" />
+  <img class="ship-type-icon" {src} alt={shipClassLabel(ship.class)} title={shipClassLabel(ship.class)} />
 {/if}
 
 <style>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { RibbonCountDto } from '../../types';
-  import { intText } from '../../settlement/labels';
+  import { intText, ribbonLabel } from '../../settlement/labels';
   import { ribbonIconSrc } from '../../state/gameAssets.svelte';
 
   let { ribbon }: { ribbon: RibbonCountDto } = $props();
@@ -8,11 +8,11 @@
 </script>
 
 {#if src}
-  <div class="ribbon-tile" title={`${ribbon.label} x${intText(ribbon.count)}`}>
+  <div class="ribbon-tile" title={`${ribbonLabel(ribbon.key)} x${intText(ribbon.count)}`}>
     <img {src} alt="" />
     <span class="ribbon-count">x{intText(ribbon.count)}</span>
   </div>
-  <span class="ribbon-label">{ribbon.label}</span>
+  <span class="ribbon-label">{ribbonLabel(ribbon.key)}</span>
 {/if}
 
 <style>

@@ -134,18 +134,6 @@ impl ShipClass {
         }
     }
 
-    /// Chinese label used by the desktop UI.
-    pub fn label_zh(self) -> &'static str {
-        match self {
-            Self::Battleship => "战列舰",
-            Self::Cruiser => "巡洋舰",
-            Self::Destroyer => "驱逐舰",
-            Self::Carrier => "航母",
-            Self::Submarine => "潜艇",
-            Self::Unknown => "未知",
-        }
-    }
-
     /// Roster order used by the battlefield and the original ApeRadar: lower
     /// rank appears first (carrier → battleship → cruiser → destroyer → sub).
     pub fn rank(self) -> u8 {

@@ -1,0 +1,22 @@
+[package]
+name = "neoradar-asset-extractor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "neoradar-asset-extractor"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+neoradar-domain = { path = "../../crates/domain" }
+neoradar-game-assets = { path = "../../crates/game-assets" }
+pickled = "=2.0.0-alpha9"
+serde_json.workspace = true
+thiserror.workspace = true
+wowsunpack = { version = "0.4", default-features = false, features = ["json"] }
+
+[dev-dependencies]
+tempfile.workspace = true

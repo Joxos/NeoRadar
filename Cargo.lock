@@ -2634,11 +2634,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "neoradar-asset-extractor"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "neoradar-domain",
+ "neoradar-game-assets",
+ "pickled 2.0.0-alpha9",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "wowsunpack",
+]
+
+[[package]]
 name = "neoradar-domain"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
+]
+
+[[package]]
+name = "neoradar-game-assets"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2648,17 +2672,15 @@ dependencies = [
  "async-trait",
  "base64 0.22.1",
  "chrono",
- "flate2",
  "neoradar-application",
  "neoradar-domain",
- "pickled 2.0.0-alpha9",
+ "neoradar-game-assets",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "wows_replays",
- "wowsunpack",
 ]
 
 [[package]]

@@ -902,7 +902,7 @@ planes_killed_* 汇总、ships_lost、planes_lost、pt_reward_boost/slow。
 - `achievements`：形如 `[[3935495088, 1], ...]`，每项是 `[成就 id, 获得次数]`。本批 1392 条记录里 71 条有成就。成就名称/图标不在 replay 里，需要客户端本地化或成就表。
 - `interactions`：字典，键是**敌方账号 id**，值是 238 项数组，表示“我对这个敌人做了什么”。本批共 5,353 个“玩家-敌人”对，平均每人 3.8 个，最多 42 个；238 个字段里 133 个在本批出现过。字段表见附录 B。
 - `interactions` 就是游戏内“详细报告”标签的数据源：谁先点亮了谁、对每个敌人命中了多少发什么弹、造成多少伤害、是否击杀、对飞机/模块做了什么。
-- 配合 `killer_db_id`（420）、`killer_veh_id`（421）、`killer_weapon`（422），可以还原“你被谁用什么武器击杀”。
+- 配合 `killer_db_id`（420）、`killer_veh_id`（421）、`killer_weapon`（422），可以还原“你被谁用什么武器击杀”。422 是伤害来源 id，客户端按 `IDS_BATTLE_STATS_DAMAGED_BY_<id>` 取整句（整句自带动词，不要自己拼）；12、15–19 等 id 在 15.10 的中文 `global.mo` 里没有文案，回退到同族的 `_0`。这些字符串由 `neoradar-asset-extractor` 从客户端 `global.mo` 抽进资产包 `manifest.json` 的 `texts`（连同勋带名、地图名和战报行名），程序只通过 `GameAssetStore` 读取。
 
 ### 3.5 `privateDataList`（56 项）
 

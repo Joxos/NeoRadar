@@ -3,14 +3,14 @@
   import {
     battleLabel,
     finishReasonText,
+    gt,
     intText,
-    killWeaponLabel,
     mapDisplayLabel,
     performanceRibbons,
     startTimeLabel
   } from '../../settlement/labels';
   import { clanColorStyle, tierLabel } from '../../format';
-  import { ribbonIconSrc } from '../../state/gameAssets.svelte';
+  import { gameText, ribbonIconSrc } from '../../state/gameAssets.svelte';
   import AchievementBadge from './AchievementBadge.svelte';
   import CurrencyIcon from './CurrencyIcon.svelte';
   import RibbonTile from './RibbonTile.svelte';
@@ -31,8 +31,21 @@
   const killerPlayer = $derived(
     killer ? (results.players.find((player) => player.accountId === killer.accountId) ?? null) : null
   );
+  // The client prints its `IDS_BATTLE_STATS_DAMAGED_BY_<weapon>` sentence as-is;
+  // the sentence carries the verb, so it is never assembled here. Ids the
+  // client has no sentence for use its generic `_0` entry.
+  const killedBy = $derived(
+    killer
+      ? (gameText(`IDS_BATTLE_STATS_DAMAGED_BY_${killer.weapon}`) ??
+        gameText('IDS_BATTLE_STATS_DAMAGED_BY_0'))
+      : undefined
+  );
   const outcome = $derived(
-    results.won === true ? '胜利' : results.won === false ? '失败' : '战斗结束'
+    results.won === true
+      ? gt('IDS_ADECK_RESULT_POSITIVE')
+      : results.won === false
+        ? gt('IDS_ADECK_RESULT_NEGATIVE')
+        : gt('IDS_BATTLE_FINISHED')
   );
   const reason = $derived(finishReasonText(results.finishReason, results.won));
   const earnings = $derived(economy?.personal ?? null);
@@ -42,7 +55,7 @@
   <div class="personal-main">
     <div class="personal-meta">
       <div class="meta-main">{mapDisplayLabel(results.mapName)} - {battleLabel(results.battleType)}</div>
-      <div class="meta-sub">战斗开始时间：{startTimeLabel(results.startTime)}</div>
+      <div class="meta-sub">{gt('IDS_BATTLE_START_TIME').replace('%(battleDate)s', startTimeLabel(results.startTime))}</div>
     </div>
 
     <div class="outcome" class:won={results.won === true} class:lost={results.won === false}>
@@ -61,7 +74,9 @@
           <span>{selfPlayer.ship.name}</span>
         </span>
         {#if killer}
-          <span class="killed-by">被{killWeaponLabel(killer.weapon)}击毁</span>
+          {#if killedBy}
+            <span class="killed-by">{killedBy}</span>
+          {/if}
           {#if killerPlayer}
             <span class="killer-label">
               {#if killerPlayer.clanTag}<span class="clan" style:color={clanColorStyle(killerPlayer.clanColor)}>[{killerPlayer.clanTag}]</span>{/if}{killerPlayer.name}
@@ -78,24 +93,24 @@
       <div class="kill-line empty">未识别到本人的结算数据。</div>
     {/if}
 
-    <section class="earnings" aria-label="战斗所得">
-      <h2>战斗所得</h2>
+    <section class="earnings" aria-label={gt('IDS_BATTLE_STATS_TAKEN_TILL_BATTLE')}>
+      <h2>{gt('IDS_BATTLE_STATS_TAKEN_TILL_BATTLE')}</h2>
       {#if earnings}
         <div class="earnings-values">
           <div class="earning">
             <b>{intText(earnings.credits)}</b>
             <CurrencyIcon kind="credits" size={26} />
-            <span class="earning-label">银币</span>
+            <span class="earning-label">{gt('IDS_CURRENCY_CREDITS')}</span>
           </div>
           <div class="earning">
             <b>{intText(earnings.shipExp)}</b>
             <CurrencyIcon kind="shipXp" size={24} />
-            <span class="earning-label">战舰经验</span>
+            <span class="earning-label">{gt('IDS_BATTLE_STATS_EXPERIENCE')}</span>
           </div>
           <div class="earning">
             <b class="green">{intText(earnings.freeExp)}</b>
             <CurrencyIcon kind="freeXp" size={24} />
-            <span class="earning-label">全局经验</span>
+            <span class="earning-label">{gt('IDS_CURRENCY_FREE_XP')}</span>
           </div>
           {#if selfPlayer?.markOfExcellence?.personal}
             <ShipBadge kind="moe" mark={selfPlayer.markOfExcellence.personal} />
@@ -115,13 +130,13 @@
       {/if}
     </section>
 
-    <section class="performance" aria-label="战斗表现">
-      <h2>战斗表现</h2>
+    <section class="performance" aria-label={gt('IDS_BATTLE_EFFICIENCY')}>
+      <h2>{gt('IDS_BATTLE_EFFICIENCY')}</h2>
       {#if selfReport}
         <div class="performance-row">
           <div class="damage-tile">
             <b>{intText(selfReport.damage)}</b>
-            <span>伤害</span>
+            <span>{gt('IDS_TOTAL_DAMAGE')}</span>
           </div>
           {#each ribbons as ribbon (ribbon.key)}
             <div class="ribbon-cell">

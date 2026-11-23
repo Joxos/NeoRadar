@@ -29,6 +29,9 @@
   },
   "bundle": {
     "active": true,
+    "resources": {
+      "../game-assets/": "game-assets/"
+    },
     "targets": ["nsis"],
     "createUpdaterArtifacts": false,
     "publisher": "Joxos",

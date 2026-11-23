@@ -1,3 +1,4 @@
+import { gameText } from './state/gameAssets.svelte';
 import type { PlayerDto, Side, StatDto } from './types';
 
 export function known(stat: StatDto | null | undefined): number | null {
@@ -158,30 +159,32 @@ export function watchLabel(status: string): string {
 }
 
 export function teamLabel(side: Side): string {
-  return side === 'ally' ? '我方' : '敌方';
+  return gameText(side === 'ally' ? 'IDS_ALLY_TEAM' : 'IDS_BATTLE_STATS_ENEMIES') ?? '';
 }
 
-const BATTLE_TYPE_LABELS: Record<string, string> = {
-  pvp: '随机战',
-  RandomBattle: '随机战',
-  Ranked: '排位战',
-  RankedBattle: '排位战',
-  Cooperative: '联合作战',
-  ClanBattle: '军团战',
-  Brawl: '头等舱'
+const BATTLE_TYPE_KEYS: Record<string, string> = {
+  pvp: 'IDS_RANDOMBATTLE',
+  RandomBattle: 'IDS_RANDOMBATTLE',
+  Ranked: 'IDS_RANKEDBATTLE',
+  RankedBattle: 'IDS_RANKEDBATTLE',
+  Cooperative: 'IDS_COOPERATIVEBATTLE',
+  ClanBattle: 'IDS_CLANBATTLE',
+  Brawl: 'IDS_BRAWLBATTLE',
+  EventBattle: 'IDS_EVENTBATTLE'
 };
 
 export function battleTypeLabel(value: string): string {
-  return BATTLE_TYPE_LABELS[value] ?? value;
+  const key = BATTLE_TYPE_KEYS[value];
+  return (key ? gameText(key) : undefined) ?? value;
 }
 
-/** Replay metadata stores maps as `spaces/50_Gold_harbor`; show a human label. */
+/** Replay metadata stores maps as `spaces/50_Gold_harbor`; the client localizes them. */
 export function mapLabel(value: string | null | undefined): string {
-  if (!value) {
-    return '未知地图';
+  const tail = value?.split('/').pop() ?? '';
+  if (!tail) {
+    return '';
   }
-  const tail = value.split('/').pop() ?? value;
-  return tail.replace(/^\d+_/, '').replaceAll('_', ' ') || tail;
+  return gameText(`IDS_SPACES/${tail}`) ?? (tail.replace(/^\d+_/, '').replaceAll('_', ' ') || tail);
 }
 
 export function elapsedSince(startedAt: string | null, now: number): string {

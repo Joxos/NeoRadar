@@ -55,13 +55,13 @@ pub struct EconomyColumn {
     pub premium: bool,
     pub credits_earned: f64,
     pub credits_bonus: f64,
-    /// "战斗所得": earnings before spending.
+    /// Earnings before spending (the client row above the expense list).
     pub credits_gross: f64,
     pub credit_bonus_lines: Vec<BonusLine>,
     pub expense_lines: Vec<ExpenseLine>,
     /// Negative total of all spending lines.
     pub expenses_total: f64,
-    /// "总共": earnings after spending (and after compensation).
+    /// Earnings after spending (and after compensation).
     pub credits_net: f64,
     pub ship_exp_earned: f64,
     pub ship_exp_bonus: f64,
@@ -78,7 +78,12 @@ pub struct EconomyColumn {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BonusLine {
-    pub label: String,
+    /// Client localization key for the row name. Clan/daily-win rows carry
+    /// their own name; currency modifiers name the currency and put the
+    /// percentage first (see `percent_first`).
+    pub label_key: String,
+    /// `true` renders `+N% <name>`, `false` renders `<name> +N%`.
+    pub percent_first: bool,
     /// Display percentage (e.g. `40.0` for +40%).
     pub percent: f64,
     pub amount: f64,
@@ -87,7 +92,8 @@ pub struct BonusLine {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExpenseLine {
-    pub label: String,
+    /// Client localization key for the row label.
+    pub label_key: String,
     /// Positive discount percentage for the repair row (e.g. `15.0`).
     pub percent: Option<f64>,
     /// Negative amount as displayed (e.g. `-127500`).
@@ -250,7 +256,7 @@ fn build_column(
     // Credits: the premium multiplier applies to the earned value, and every
     // bonus percentage is then applied to the multiplied value.
     let credits_earned = ceil(input.base_credits * credits_factor);
-    let credit_bonus_lines = bonus_lines(credits_parts, "银币", credits_earned);
+    let credit_bonus_lines = bonus_lines(credits_parts, "IDS_CURRENCY_CREDITS", credits_earned);
     let credits_bonus = bonus_total(&credit_bonus_lines);
     let credits_gross = credits_earned + credits_bonus;
     let expense_lines = expense_lines(input);
@@ -260,7 +266,11 @@ fn build_column(
     // Ship XP: earned, then itemized bonuses (the client shows +100% and the
     // clan supply row separately), then total.
     let ship_exp_earned = ceil(input.base_exp * exp_factor);
-    let ship_bonus_lines = bonus_lines(ship_exp_parts, "战舰经验", ship_exp_earned);
+    let ship_bonus_lines = bonus_lines(
+        ship_exp_parts,
+        "IDS_BATTLE_STATS_EXPERIENCE",
+        ship_exp_earned,
+    );
     let ship_exp_bonus = bonus_total(&ship_bonus_lines);
     let ship_exp_total = ship_exp_earned + ship_exp_bonus;
 
@@ -271,7 +281,11 @@ fn build_column(
 
     // Commander XP: the same earned/bonus split as ship XP.
     let crew_exp_earned = ceil(input.base_exp * exp_factor);
-    let crew_bonus_lines = bonus_lines(crew_exp_parts, "指挥官经验", crew_exp_earned);
+    let crew_bonus_lines = bonus_lines(
+        crew_exp_parts,
+        "IDS_BATTLE_STATS_CREW_POINTS",
+        crew_exp_earned,
+    );
     let crew_exp_bonus = bonus_total(&crew_bonus_lines);
     let crew_exp_total = crew_exp_earned + crew_exp_bonus;
     let elite_commander_exp = ceil(crew_exp_total * ELITE_COMMANDER_EXP_SHARE);
@@ -327,26 +341,23 @@ fn bonus_parts(subtotal: &[Value], index: usize) -> Vec<BonusPart> {
     parts
 }
 
-/// Build the rows the client shows under "加成". The client collapses all
+/// Build the bonus rows. The client collapses all
 /// `mod`/`sse` percentages into one row for the currency, and shows clan
-/// supply bonuses separately as "军团奖励 +N%".
-fn bonus_lines(parts: &[BonusPart], stat: &str, base: f64) -> Vec<BonusLine> {
+/// supply bonuses separately (their own row).
+fn bonus_lines(parts: &[BonusPart], currency_key: &str, base: f64) -> Vec<BonusLine> {
     // Each subtotal entry is one displayed row and is rounded on its own; the
     // client does not combine percentages before the ceil.
     parts
         .iter()
         .map(|part| {
-            let label = match (part.kind, part.name.as_deref()) {
-                (BonusKind::Base, Some("CLAN_SUPPLY_BONUS")) => {
-                    format!("军团奖励 +{:.0}%", part.value * 100.0)
-                }
-                (BonusKind::Base, Some("FIRST_WIN")) => {
-                    format!("每日获胜奖励 +{:.0}%", part.value * 100.0)
-                }
-                _ => format!("+{:.0}% {stat}", part.value * 100.0),
+            let (label_key, percent_first) = match (part.kind, part.name.as_deref()) {
+                (BonusKind::Base, Some("CLAN_SUPPLY_BONUS")) => ("IDS_CLAN_SUPPLY_BONUS", false),
+                (BonusKind::Base, Some("FIRST_WIN")) => ("IDS_FIRST_WIN", false),
+                _ => (currency_key, true),
             };
             BonusLine {
-                label,
+                label_key: label_key.into(),
+                percent_first,
                 percent: round_percent(part.value),
                 amount: ceil(base * part.value),
             }
@@ -362,35 +373,35 @@ fn expense_lines(input: &EconomyInput) -> Vec<ExpenseLine> {
     let mut lines = Vec::new();
     if input.repair_credits > 0.0 {
         lines.push(ExpenseLine {
-            label: "修理".into(),
+            label_key: "IDS_AUTO_SERVICE".into(),
             percent: Some(round_percent(1.0 - input.repair_factor)),
             amount: -ceil(input.repair_credits),
         });
     }
     if input.ammo_credits > 0.0 {
         lines.push(ExpenseLine {
-            label: "弹药补充".into(),
+            label_key: "IDS_BATTLE_STATS_REAMMUNITION".into(),
             percent: None,
             amount: -ceil(input.ammo_credits),
         });
     }
     if input.camo_credits > 0.0 {
         lines.push(ExpenseLine {
-            label: "涂装".into(),
+            label_key: "IDS_CAMOUFLAGE".into(),
             percent: None,
             amount: -ceil(input.camo_credits),
         });
     }
     if input.signals_credits > 0.0 {
         lines.push(ExpenseLine {
-            label: "信号旗".into(),
+            label_key: "IDS_SIGNALS".into(),
             percent: None,
             amount: -ceil(input.signals_credits),
         });
     }
     if input.boost_credits > 0.0 {
         lines.push(ExpenseLine {
-            label: "收益加成".into(),
+            label_key: "IDS_AUTOREPLENISHMENT_ECOBOOSTS_PBS".into(),
             percent: None,
             amount: -ceil(input.boost_credits),
         });
@@ -525,7 +536,8 @@ mod tests {
         assert_eq!(
             premium.credit_bonus_lines,
             vec![BonusLine {
-                label: "+40% 银币".into(),
+                label_key: "IDS_CURRENCY_CREDITS".into(),
+                percent_first: true,
                 percent: 40.0,
                 amount: 93146.0
             }]
@@ -534,12 +546,14 @@ mod tests {
             premium.ship_bonus_lines,
             vec![
                 BonusLine {
-                    label: "+100% 战舰经验".into(),
+                    label_key: "IDS_BATTLE_STATS_EXPERIENCE".into(),
+                    percent_first: true,
                     percent: 100.0,
                     amount: 1370.0
                 },
                 BonusLine {
-                    label: "军团奖励 +5%".into(),
+                    label_key: "IDS_CLAN_SUPPLY_BONUS".into(),
+                    percent_first: false,
                     percent: 5.0,
                     amount: 69.0
                 }
@@ -549,12 +563,12 @@ mod tests {
             premium.expense_lines,
             vec![
                 ExpenseLine {
-                    label: "修理".into(),
+                    label_key: "IDS_AUTO_SERVICE".into(),
                     percent: Some(15.0),
                     amount: -127500.0
                 },
                 ExpenseLine {
-                    label: "弹药补充".into(),
+                    label_key: "IDS_BATTLE_STATS_REAMMUNITION".into(),
                     percent: None,
                     amount: -54000.0
                 }
@@ -609,13 +623,15 @@ mod tests {
                 value: 0.5,
             },
         ];
-        let lines = bonus_lines(&parts, "战舰经验", 1000.0);
+        let lines = bonus_lines(&parts, "IDS_BATTLE_STATS_EXPERIENCE", 1000.0);
         assert_eq!(lines.len(), 3);
-        assert_eq!(lines[0].label, "+100% 战舰经验");
+        assert_eq!(lines[0].label_key, "IDS_BATTLE_STATS_EXPERIENCE");
+        assert!(lines[0].percent_first);
         assert_eq!(lines[0].amount, 1000.0);
-        assert_eq!(lines[1].label, "军团奖励 +5%");
+        assert_eq!(lines[1].label_key, "IDS_CLAN_SUPPLY_BONUS");
+        assert!(!lines[1].percent_first);
         assert_eq!(lines[1].amount, 50.0);
-        assert_eq!(lines[2].label, "每日获胜奖励 +50%");
+        assert_eq!(lines[2].label_key, "IDS_FIRST_WIN");
         assert_eq!(lines[2].amount, 500.0);
     }
 

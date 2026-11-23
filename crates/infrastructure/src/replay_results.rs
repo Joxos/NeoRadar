@@ -182,64 +182,64 @@ const INTERACTION_DAMAGE_PARENTS: &[usize] = &[
 
 /// Ribbon counters appended after the victory-point block. Includes
 /// `SHOT_DOWN_MISSILE` at 549 for completeness.
-const RIBBONS: &[(usize, &str, &str)] = &[
-    (493, "RIBBON_MAIN_CALIBER", "命中"),
-    (494, "RIBBON_TORPEDO", "命中"),
-    (495, "RIBBON_BOMB", "命中目标"),
-    (496, "RIBBON_PLANE", "击落"),
-    (497, "RIBBON_CRIT", "瘫痪"),
-    (498, "RIBBON_FRAG", "已击毁"),
-    (499, "RIBBON_BURN", "使敌舰起火"),
-    (500, "RIBBON_FLOOD", "造成进水"),
-    (501, "RIBBON_CITADEL", "命中装甲区"),
-    (502, "RIBBON_BASE_DEFENSE", "防御"),
-    (503, "RIBBON_BASE_CAPTURE", "占领"),
-    (504, "RIBBON_BASE_CAPTURE_ASSIST", "协助占领"),
-    (505, "RIBBON_SUPPRESSED", "压制"),
-    (506, "RIBBON_SECONDARY_CALIBER", "命中"),
-    (507, "RIBBON_MAIN_CALIBER_OVER_PENETRATION", "命中(过穿)"),
-    (508, "RIBBON_MAIN_CALIBER_PENETRATION", "命中(击穿)"),
-    (509, "RIBBON_MAIN_CALIBER_NO_PENETRATION", "命中(未击穿)"),
-    (510, "RIBBON_MAIN_CALIBER_RICOCHET", "命中(跳弹)"),
-    (511, "RIBBON_BUILDING_KILL", "已击毁"),
-    (512, "RIBBON_DETECTED", "已发现"),
-    (513, "RIBBON_BOMB_OVER_PENETRATION", "炸弹(过穿)"),
-    (514, "RIBBON_BOMB_PENETRATION", "炸弹(击穿)"),
-    (515, "RIBBON_BOMB_NO_PENETRATION", "炸弹(未击穿)"),
-    (516, "RIBBON_BOMB_RICOCHET", "炸弹(跳弹)"),
-    (517, "RIBBON_ROCKET", "命中"),
-    (518, "RIBBON_ROCKET_PENETRATION", "火箭(击穿)"),
-    (519, "RIBBON_ROCKET_NO_PENETRATION", "火箭(未击穿)"),
-    (520, "RIBBON_SPLANE", "被战斗机击落"),
-    (521, "RIBBON_BULGE", "命中防雷鼓包"),
-    (522, "RIBBON_BOMB_BULGE", "炸弹命中防雷鼓包"),
-    (523, "RIBBON_ROCKET_BULGE", "火箭命中防雷鼓包"),
-    (524, "RIBBON_DBOMB", "命中目标"),
-    (525, "RIBBON_ACOUSTIC_HIT", "声学命中"),
-    (526, "RIBBON_DROP", "已取得增益"),
-    (527, "RIBBON_ROCKET_RICOCHET", "火箭(跳弹)"),
-    (528, "RIBBON_ROCKET_OVER_PENETRATION", "火箭(过穿)"),
-    (529, "RIBBON_WAVE_KILL_TORPEDO", "震波摧毁鱼雷"),
-    (530, "RIBBON_WAVE_CUT_WAVE", "震波切分"),
-    (531, "RIBBON_WAVE_HIT_VEHICLE", "震波命中"),
-    (532, "RIBBON_ACOUSTIC_HIT_VEHICLE_NEW", "声学命中"),
-    (533, "RIBBON_ACOUSTIC_HIT_VEHICLE_CURR", "声学命中"),
-    (534, "RIBBON_ACOUSTIC_HIT_VEHICLE_BLOCK", "声学被阻挡"),
-    (535, "RIBBON_ACID", "强酸命中"),
-    (536, "RIBBON_DBOMB_FULL_DAMAGE", "深弹全伤"),
-    (537, "RIBBON_DBOMB_PARTIAL_DAMAGE", "深弹部分伤害"),
-    (538, "RIBBON_MINE", "水雷伤害"),
-    (539, "RIBBON_DEMINING_MINE", "水雷已摧毁"),
-    (540, "RIBBON_DEMINING_MINEFIELD", "雷区已清除"),
-    (541, "RIBBON_TORPEDO_PHOTON_HIT", "光子鱼雷命中"),
-    (542, "RIBBON_TORPEDO_PHOTON_SPLASH", "光子鱼雷溅射"),
-    (543, "RIBBON_AIM_PULSE_TORPEDO_PHOTON", "瞄准光子鱼雷"),
-    (544, "RIBBON_PHASER_LASER", "激光命中"),
-    (545, "RIBBON_SHIELD_HIT", "命中护盾"),
-    (546, "RIBBON_SHIELD_REMOVED", "护盾移除"),
-    (547, "RIBBON_ASSIST", "协助摧毁"),
-    (548, "RIBBON_MISSILE", "导弹命中"),
-    (549, "SHOT_DOWN_MISSILE", "拦截导弹"),
+const RIBBONS: &[(usize, &str)] = &[
+    (493, "RIBBON_MAIN_CALIBER"),
+    (494, "RIBBON_TORPEDO"),
+    (495, "RIBBON_BOMB"),
+    (496, "RIBBON_PLANE"),
+    (497, "RIBBON_CRIT"),
+    (498, "RIBBON_FRAG"),
+    (499, "RIBBON_BURN"),
+    (500, "RIBBON_FLOOD"),
+    (501, "RIBBON_CITADEL"),
+    (502, "RIBBON_BASE_DEFENSE"),
+    (503, "RIBBON_BASE_CAPTURE"),
+    (504, "RIBBON_BASE_CAPTURE_ASSIST"),
+    (505, "RIBBON_SUPPRESSED"),
+    (506, "RIBBON_SECONDARY_CALIBER"),
+    (507, "RIBBON_MAIN_CALIBER_OVER_PENETRATION"),
+    (508, "RIBBON_MAIN_CALIBER_PENETRATION"),
+    (509, "RIBBON_MAIN_CALIBER_NO_PENETRATION"),
+    (510, "RIBBON_MAIN_CALIBER_RICOCHET"),
+    (511, "RIBBON_BUILDING_KILL"),
+    (512, "RIBBON_DETECTED"),
+    (513, "RIBBON_BOMB_OVER_PENETRATION"),
+    (514, "RIBBON_BOMB_PENETRATION"),
+    (515, "RIBBON_BOMB_NO_PENETRATION"),
+    (516, "RIBBON_BOMB_RICOCHET"),
+    (517, "RIBBON_ROCKET"),
+    (518, "RIBBON_ROCKET_PENETRATION"),
+    (519, "RIBBON_ROCKET_NO_PENETRATION"),
+    (520, "RIBBON_SPLANE"),
+    (521, "RIBBON_BULGE"),
+    (522, "RIBBON_BOMB_BULGE"),
+    (523, "RIBBON_ROCKET_BULGE"),
+    (524, "RIBBON_DBOMB"),
+    (525, "RIBBON_ACOUSTIC_HIT"),
+    (526, "RIBBON_DROP"),
+    (527, "RIBBON_ROCKET_RICOCHET"),
+    (528, "RIBBON_ROCKET_OVER_PENETRATION"),
+    (529, "RIBBON_WAVE_KILL_TORPEDO"),
+    (530, "RIBBON_WAVE_CUT_WAVE"),
+    (531, "RIBBON_WAVE_HIT_VEHICLE"),
+    (532, "RIBBON_ACOUSTIC_HIT_VEHICLE_NEW"),
+    (533, "RIBBON_ACOUSTIC_HIT_VEHICLE_CURR"),
+    (534, "RIBBON_ACOUSTIC_HIT_VEHICLE_BLOCK"),
+    (535, "RIBBON_ACID"),
+    (536, "RIBBON_DBOMB_FULL_DAMAGE"),
+    (537, "RIBBON_DBOMB_PARTIAL_DAMAGE"),
+    (538, "RIBBON_MINE"),
+    (539, "RIBBON_DEMINING_MINE"),
+    (540, "RIBBON_DEMINING_MINEFIELD"),
+    (541, "RIBBON_TORPEDO_PHOTON_HIT"),
+    (542, "RIBBON_TORPEDO_PHOTON_SPLASH"),
+    (543, "RIBBON_AIM_PULSE_TORPEDO_PHOTON"),
+    (544, "RIBBON_PHASER_LASER"),
+    (545, "RIBBON_SHIELD_HIT"),
+    (546, "RIBBON_SHIELD_REMOVED"),
+    (547, "RIBBON_ASSIST"),
+    (548, "RIBBON_MISSILE"),
+    (549, "SHOT_DOWN_MISSILE"),
 ];
 
 /// Parsed settlement data for one completed battle.
@@ -341,8 +341,11 @@ pub struct CounterReport {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DamageLine {
+    /// Internal damage-source key (`missile`, `fire`, ...).
+    /// Internal damage-source key (`missile`, `fire`, ...).
     pub key: String,
-    pub label: String,
+    /// Client localization key for the row label (empty when none exists).
+    pub label_key: String,
     pub hits: f64,
     pub damage: f64,
 }
@@ -382,14 +385,19 @@ pub struct KillerReport {
     pub account_id: i64,
     /// Per-battle vehicle entity id; the ship type id comes from the player row.
     pub vehicle_id: i64,
+    /// Damage source id. The client prints it by looking up the
+    /// `IDS_BATTLE_STATS_DAMAGED_BY_<weapon>` sentence, so the settlement page
+    /// reads that string from the client (or from the generated
+    /// `game-texts.json` snapshot shipped with a release); ids without a
+    /// sentence fall back to the client's generic `_0`.
     pub weapon: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RibbonCount {
+    /// `RIBBON_*` key; its label is `IDS_RIBBON_RIBBON_<key>` in the bundle.
     pub key: String,
-    pub label: String,
     pub count: f64,
 }
 
@@ -970,7 +978,7 @@ fn extra_damage_lines(array: &[Value]) -> Vec<DamageLine> {
     push_line(
         &mut lines,
         "missile",
-        "导弹",
+        "IDS_BATTLE_STATS_MISSILES",
         number(array, PUBLIC_HITS_MISSILE),
         number(array, PUBLIC_DAMAGE_MISSILE),
     );
@@ -978,15 +986,33 @@ fn extra_damage_lines(array: &[Value]) -> Vec<DamageLine> {
         number(array, PUBLIC_HITS_PHASER_LASER) + number(array, PUBLIC_HITS_PHASER_LASER_SPLASH);
     let phaser_damage = number(array, PUBLIC_DAMAGE_PHASER_LASER)
         + number(array, PUBLIC_DAMAGE_PHASER_LASER_SPLASH);
-    push_line(&mut lines, "phaser", "激光", phaser_hits, phaser_damage);
+    push_line(
+        &mut lines,
+        "phaser",
+        "IDS_SHIP_PARAM_LASER",
+        phaser_hits,
+        phaser_damage,
+    );
     for (index, key, label) in [
-        (PUBLIC_DAMAGE_WAVE, "wave", "震波"),
-        (PUBLIC_DAMAGE_CHARGE_LASER, "charge_laser", "蓄能激光"),
-        (PUBLIC_DAMAGE_PULSE_LASER, "pulse_laser", "脉冲激光"),
-        (PUBLIC_DAMAGE_AXIS_LASER, "axis_laser", "轴激光"),
-        (PUBLIC_DAMAGE_EVENT_1, "event_1", "活动武器"),
-        (PUBLIC_DAMAGE_EVENT_2, "event_2", "活动武器"),
-        (PUBLIC_DAMAGE_EVENT_3, "event_3", "活动武器"),
+        (PUBLIC_DAMAGE_WAVE, "wave", "IDS_SHIP_PARAM_WAVE_AMMO"),
+        (
+            PUBLIC_DAMAGE_CHARGE_LASER,
+            "charge_laser",
+            "IDS_SHIP_PARAM_LASER",
+        ),
+        (
+            PUBLIC_DAMAGE_PULSE_LASER,
+            "pulse_laser",
+            "IDS_SHIP_PARAM_LASER",
+        ),
+        (
+            PUBLIC_DAMAGE_AXIS_LASER,
+            "axis_laser",
+            "IDS_SHIP_PARAM_LASER",
+        ),
+        (PUBLIC_DAMAGE_EVENT_1, "event_1", "IDS_EVENT"),
+        (PUBLIC_DAMAGE_EVENT_2, "event_2", "IDS_EVENT"),
+        (PUBLIC_DAMAGE_EVENT_3, "event_3", "IDS_EVENT"),
     ] {
         push_line(&mut lines, key, label, 0.0, number(array, index));
     }
@@ -998,42 +1024,48 @@ fn received_other_lines(array: &[Value]) -> Vec<DamageLine> {
     push_line(
         &mut lines,
         "missile",
-        "导弹",
+        "IDS_BATTLE_STATS_MISSILES",
         number(array, PUBLIC_RECEIVED_HITS_MISSILE),
         number(array, PUBLIC_RECEIVED_DAMAGE_MISSILE),
     );
     let phaser_damage = number(array, PUBLIC_RECEIVED_DAMAGE_PHASER_LASER)
         + number(array, PUBLIC_RECEIVED_DAMAGE_PHASER_LASER_SPLASH);
-    push_line(&mut lines, "phaser", "激光", 0.0, phaser_damage);
+    push_line(
+        &mut lines,
+        "phaser",
+        "IDS_SHIP_PARAM_LASER",
+        0.0,
+        phaser_damage,
+    );
     push_line(
         &mut lines,
         "sea_mine",
-        "水雷",
+        "IDS_NAVAL_MINES",
         0.0,
         number(array, PUBLIC_RECEIVED_DAMAGE_SEA_MINE),
     );
     push_line(
         &mut lines,
         "special",
-        "特殊伤害",
+        "",
         0.0,
         number(array, PUBLIC_RECEIVED_DAMAGE_SPECIAL),
     );
     push_line(
         &mut lines,
         "event",
-        "活动伤害",
+        "IDS_EVENT",
         0.0,
         number(array, PUBLIC_RECEIVED_DAMAGE_EVENT),
     );
     lines
 }
 
-fn push_line(lines: &mut Vec<DamageLine>, key: &str, label: &str, hits: f64, damage: f64) {
+fn push_line(lines: &mut Vec<DamageLine>, key: &str, label_key: &str, hits: f64, damage: f64) {
     if hits > 0.0 || damage > 0.0 {
         lines.push(DamageLine {
             key: key.into(),
-            label: label.into(),
+            label_key: label_key.into(),
             hits,
             damage,
         });
@@ -1043,11 +1075,11 @@ fn push_line(lines: &mut Vec<DamageLine>, key: &str, label: &str, hits: f64, dam
 fn ribbons(array: &[Value]) -> Vec<RibbonCount> {
     RIBBONS
         .iter()
-        .filter_map(|(index, key, label)| {
+        .filter_map(|(index, key)| {
             let count = number(array, *index);
             (count > 0.0).then(|| RibbonCount {
                 key: (*key).into(),
-                label: (*label).into(),
+
                 count,
             })
         })
@@ -1143,7 +1175,7 @@ mod tests {
     fn sample_results() -> Value {
         let mut player = vec![json!(0); 550];
         player[PUBLIC_ACCOUNT_ID] = json!(7047892805_i64);
-        player[PUBLIC_NAME] = json!("宝贝制造者");
+        player[PUBLIC_NAME] = json!("TestPlayer");
         player[PUBLIC_CLAN_TAG] = json!("HHJD");
         player[PUBLIC_TEAM_ID] = json!(0);
         player[PUBLIC_SHIP_ID] = json!(4179539728_i64);
@@ -1173,7 +1205,7 @@ mod tests {
         assert_eq!(results.players.len(), 1);
         let player = &results.players[0];
         assert_eq!(player.account_id, 7047892805);
-        assert_eq!(player.name, "宝贝制造者");
+        assert_eq!(player.name, "TestPlayer");
         assert_eq!(player.clan_tag.as_deref(), Some("HHJD"));
         assert_eq!(player.team_id, 0);
         assert_eq!(player.ship_id, 4179539728);
