@@ -1,10 +1,15 @@
 name: Release
 
+# Manual fallback lane only: builds WITHOUT game assets and publishes as a
+# prerelease, so it never competes with scripts/release/publish.ps1, the one
+# official publisher that ships the asset bundle from a game install.
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag to build (defaults to the current branch)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -14,6 +19,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - uses: pnpm/action-setup@v4
         with:
@@ -31,15 +38,11 @@ jobs:
         shell: pwsh
         run: pnpm --dir apps/desktop install --frozen-lockfile
 
-      - name: Validate tag and version
+      - name: Report version
         shell: pwsh
         run: |
-          $tag = $env:GITHUB_REF_NAME -replace '^v', ''
           $version = & .\scripts\release\get-version.ps1
-          if ($tag -ne $version) {
-            throw "Tag '$env:GITHUB_REF_NAME' does not match Cargo.toml workspace version '$version'."
-          }
-          Write-Host "Releasing NeoRadar $version"
+          Write-Host "Building NeoRadar $version (no game assets, prerelease)"
 
       - name: Build NSIS + updater artifacts
         shell: pwsh
@@ -103,7 +106,10 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: NeoRadar ${{ github.ref_name }}
-          generate_release_notes: true
+          tag_name: ci-${{ github.run_id }}
+          name: 'CI build ${{ github.ref_name }} (no game assets)'
+          body: |
+            Manual CI build without the game asset bundle (degraded UI).
+            Official releases are published by `scripts/release/publish.ps1`.
+          prerelease: true
           files: release/*

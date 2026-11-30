@@ -37,7 +37,27 @@ GitHub Actions 需要两个 Secrets：
 - `TAURI_SIGNING_PRIVATE_KEY`：私钥文件内容。
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：私钥密码（如果密钥没有密码可以为空）。
 
-## 3. 本地构建
+## 3. 发布：一条命令
+
+日常发布只需要一条命令（预检 → 升版本 → 生成 CHANGELOG → 本地带资产构建 → 推送并创建 GitHub Release）：
+
+```powershell
+$env:WOWS_GAME_PATH='D:\Games\World_of_Warships_CN360'   # 每个会话设一次
+pwsh scripts/release/publish.ps1 patch                    # 或 minor / major；先 -DryRun 看计划
+```
+
+`publish.ps1` 依次执行：
+
+1. **预检**：main 干净且与 origin 同步、gh 已登录、更新签名私钥存在，fmt / clippy / test / svelte-check 全绿；
+2. **升版本**：按 patch/minor/major 递增根 `Cargo.toml` 的 `[workspace.package] version` 并刷新 `Cargo.lock`；
+3. **CHANGELOG**：把上个 tag 以来的 conventional commits 归类成段落，同时用作 Release notes；
+4. **提交**：`chore(release): vX.Y.Z`（只含 Cargo.toml / Cargo.lock / CHANGELOG.md）；
+5. **构建**：调 `build-release.ps1` 生成 NSIS + minisign 签名 + `latest.json`，`WOWS_GAME_PATH` 存在时自动重抽资产；未设置时**直接失败**（除非显式 `-AllowNoAssets`），不会静默发出降级包；
+6. **发布**：推送 main 和 tag，`gh release create` 上传 setup.exe / `.sig` / `latest.json`。
+
+构建失败会自动回滚 release 提交，不会留下半发布状态；tag 推送不触发任何 workflow。发布所需的 minisign 私钥只在本机，GitHub Secrets 不参与正式发布。
+
+## 3b. 手动构建（备用）
 
 发布前先确认游戏资产包是最新的（客户端大版本更新后必须重抽，否则安装包里是旧图标/旧文案）：
 
@@ -75,14 +95,13 @@ target/release/bundle/nsis/latest.json
 
 如果私钥或密码不对，Tauri 会在打包 NSIS 之后报 “A public key has been found, but no private key”，不会生成 `.sig`。
 
-## 4. GitHub Release 自动发布
+## 4. GitHub Release 备用通道（CI）
 
-`.github/workflows/release.yml` 在推送 `v*` tag 时运行：
+`.github/workflows/release.yml` 只在**手动触发**（`workflow_dispatch`）时运行，产物不含游戏资产、以 prerelease 发布——用于在无游戏安装的环境中验证构建链路，不与 `publish.ps1` 的正式发布竞争（`ci-<run_id>` 临时 tag，不占据 `releases/latest`）：
 
-1. 校验 tag `v0.1.0` 与 `Cargo.toml` 的 `workspace.package.version` 一致；
-2. 用 Secrets 构建 NSIS + updater artifacts；
-3. 用 `scripts/release/make-latest-json.ps1` 生成 `latest.json`；
-4. 创建 GitHub Release，上传 setup exe、`.sig` 和 `latest.json`。
+1. 用 Secrets 构建 NSIS + updater artifacts；
+2. 用 `scripts/release/make-latest-json.ps1` 生成 `latest.json`；
+3. 创建 prerelease，上传 setup exe、`.sig` 和 `latest.json`。
 
 发布前：
 

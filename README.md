@@ -33,17 +33,25 @@ pnpm --dir apps/desktop tauri build --no-bundle
 target\release\neoradar.exe
 ```
 
-### 构建 NSIS 安装包
+### 发布新版本
+
+一条命令完成发布：预检（main 同步、fmt/clippy/test/svelte-check 全绿）→ 升版本 → 生成 CHANGELOG → 本地带资产构建 → 推送并创建 GitHub Release：
+
+```powershell
+# 前置（各做一次）：updater 密钥、gh 登录；详见 docs/releasing.md
+pnpm --dir apps/desktop tauri signer generate -w "$env:USERPROFILE\.tauri\neoradar-updater.key"
+gh auth login
+
+$env:WOWS_GAME_PATH='D:\Games\World_of_Warships_CN360'   # 每个会话设一次
+pwsh scripts/release/publish.ps1 patch                    # 先 -DryRun 可预演；或 minor / major
+```
+
+### 手动构建 NSIS 安装包
 
 安装包由 Tauri 原生 NSIS 生成，更新源是 GitHub Releases：
 
 ```powershell
-# 先生成一次 updater 密钥（只需一次；详见 docs/releasing.md）
-pnpm --dir apps/desktop tauri signer generate `
-  -w "$env:USERPROFILE\.tauri\neoradar-updater.key"
-
-# 构建 NSIS + .sig + latest.json
-pwsh -NoProfile -File .\scripts\release\build-release.ps1 -Repo <owner>/<repo>
+pwsh -NoProfile -File .\scripts\release\build-release.ps1 -Repo Joxos/NeoRadar
 ```
 
 产物：
@@ -54,9 +62,9 @@ target/release/bundle/nsis/NeoRadar_0.1.0_x64-setup.exe.sig
 target/release/bundle/nsis/latest.json
 ```
 
-将这三个文件上传到 GitHub Release（tag `v0.1.0`）。`.github/workflows/release.yml` 会在推送 `v*` tag 时自动完成构建和发布；完整步骤见 [docs/releasing.md](docs/releasing.md)。
+日常发布用上面的 `publish.ps1`；手动构建的这三个文件也可自行上传到 GitHub Release。`.github/workflows/release.yml` 只是手动触发的备用通道（无游戏资产、以 prerelease 发布），完整流程见 [docs/releasing.md](docs/releasing.md)。
 
-`<owner>/<repo>` 要换成实际 GitHub 仓库；GitHub Actions 使用 `github.repository` 自动注入。普通 `pnpm tauri build` 只生成 NSIS 安装器，不生成 updater 签名/`latest.json`；发布必须用 `build-release.ps1` 或 release workflow。
+普通 `pnpm tauri build` 只生成 NSIS 安装器，不生成 updater 签名/`latest.json`；正式发布必须走 `publish.ps1` 或 `build-release.ps1`。
 
 应用版本只在根目录 `Cargo.toml` 的 `[workspace.package] version` 维护；`tauri.conf.json` 和 `package.json` 不再重复写版本。
 
