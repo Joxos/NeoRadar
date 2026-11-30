@@ -225,7 +225,7 @@
                       {#if achievementIconSrc(achievement.id)}
                         <img class="ach-line-icon" src={achievementIconSrc(achievement.id)} alt="" />
                       {/if}
-                      <i>{`${gt('IDS_ACHIEVEMENT_TYPE_COMMON')} #${achievement.id}`}</i>
+                      <i>{achievementName(achievement.id) ?? `${gt('IDS_ACHIEVEMENT_TYPE_COMMON')} #${achievement.id}`}</i>
                       {#if achievement.count > 1}<em>×{intText(achievement.count)}</em>{/if}
                     </span>
                   {/each}
