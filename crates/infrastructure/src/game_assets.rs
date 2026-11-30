@@ -63,10 +63,6 @@ pub struct GameAssetsDto {
     pub achievement_icons: BTreeMap<String, GameAsset>,
     /// achievement id -> localized name from the bundle manifest
     pub achievement_names: BTreeMap<String, String>,
-    /// Mastery badge sign (`Sign_1`, ...) -> `gui/mastery_system/<sign>_big.png`
-    pub mastery_icons: BTreeMap<String, GameAsset>,
-    /// `p<grade>`/`d<grade>` -> `gui/ship_achievements/excellence_mark*/big/mark_<grade>.png`
-    pub moe_icons: BTreeMap<String, GameAsset>,
     /// Localized strings from the bundle manifest (tooltips, killed-by family).
     pub texts: BTreeMap<String, String>,
 }
@@ -81,21 +77,6 @@ pub struct GameAssetsRequest {
     pub achievement_ids: Vec<i64>,
     #[serde(default)]
     pub ribbon_keys: Vec<String>,
-    /// Mastery badge signs (`No_Sign`, `Sign_1`, ...).
-    #[serde(default)]
-    pub mastery_signs: Vec<String>,
-    /// Marks of Excellence to fetch icons for.
-    #[serde(default)]
-    pub moe_marks: Vec<MoeAssetRequest>,
-}
-
-/// One Mark of Excellence image request (personal or division).
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MoeAssetRequest {
-    pub division: bool,
-    pub grade: i64,
-    pub nation: String,
 }
 
 const CLASS_ICON_FILES: [(&str, &str); 5] = [
@@ -246,38 +227,6 @@ impl GameAssetStore {
             }
         }
 
-        for sign in &request.mastery_signs {
-            let path = format!("gui/mastery_system/{}_big.png", sign.to_lowercase());
-            if let Some(asset) = self.asset(&path, PNG) {
-                dto.mastery_icons.insert(sign.clone(), asset);
-            }
-        }
-
-        for mark in &request.moe_marks {
-            let dir = if mark.division {
-                "excellence_mark_divisions"
-            } else {
-                "excellence_mark"
-            };
-            let base = format!("mark_{}", mark.grade);
-            // The client appends the nation only for the max grade.
-            let asset = self
-                .asset(
-                    &format!(
-                        "gui/ship_achievements/{dir}/big/{base}_{}.png",
-                        mark.nation.to_lowercase()
-                    ),
-                    PNG,
-                )
-                .or_else(|| {
-                    self.asset(&format!("gui/ship_achievements/{dir}/big/{base}.png"), PNG)
-                });
-            if let Some(asset) = asset {
-                let key = format!("{}{}", if mark.division { "d" } else { "p" }, mark.grade);
-                dto.moe_icons.insert(key, asset);
-            }
-        }
-
         dto.texts = manifest.texts.clone();
         dto
     }
@@ -375,8 +324,6 @@ mod tests {
             ship_ids: vec![4179572688, 1],
             achievement_ids: vec![4288865200],
             ribbon_keys: vec!["RIBBON_FRAG".into(), "RIBBON_MISSING".into()],
-            mastery_signs: vec![],
-            moe_marks: vec![],
         });
 
         assert!(dto.ship_icons.contains_key("4179572688"));

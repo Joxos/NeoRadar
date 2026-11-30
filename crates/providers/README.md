@@ -17,7 +17,7 @@ NeoRadar 的外部统计源适配层：实现 `application::StatsProvider`，通
 | `common.rs` | URL 构建、JSON 解析、`StatValue` 转换 |
 | `http.rs` | `HttpTransport` 端口、`ReqwestTransport`、限速器、重试/退避 |
 | `wg.rs` | WG Public API；账号/军团/舰船 PvP、solo/div2/div3 统计 |
-| `vortex.rs` | Vortex API；RU/CN 必需的数据源，额外提供 mastery/MOE 字段 |
+| `vortex.rs` | Vortex API；RU/CN 必需的数据源 |
 | `fallback.rs` | `FallbackStatsProvider`：主源失败后尝试备源 |
 | `lib.rs` | 公共导出和 WG Public app id |
 

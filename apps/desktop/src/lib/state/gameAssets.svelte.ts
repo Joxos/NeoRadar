@@ -46,13 +46,6 @@ export function achievementName(id: number): string | undefined {
   return gameAssets.current?.achievementNames[String(id)];
 }
 
-export function masteryIconSrc(sign: string | null | undefined): string | undefined {
-  return sign ? dataUri(gameAssets.current?.masteryIcons[sign]) : undefined;
-}
-
-export function moeIconSrc(division: boolean, grade: number): string | undefined {
-  return dataUri(gameAssets.current?.moeIcons[`${division ? 'd' : 'p'}${grade}`]);
-}
 
 /** A localized game string served from the extracted asset bundle. */
 export function gameText(key: string): string | undefined {
@@ -74,24 +67,11 @@ export async function refreshGameAssets(
     .flatMap((player) => player.achievements)
     .map((achievement) => achievement.id);
   const ribbonKeys = (results?.selfReport?.ribbons ?? []).map((ribbon) => ribbon.key);
-  const masterySigns = [
-    ...new Set(players.map((player) => player.masterySign).filter((sign): sign is string => !!sign))
-  ];
-  const moeMarks = players
-    .flatMap((player) =>
-      (['personal', 'division'] as const).map((kind) => {
-        const mark = player.markOfExcellence?.[kind];
-        return mark ? { division: kind === 'division', grade: mark.grade, nation: player.ship.nation } : null;
-      })
-    )
-    .filter((mark): mark is NonNullable<typeof mark> => mark !== null);
   try {
     gameAssets.current = await loadGameAssets({
       shipIds: [...new Set(shipIds)],
       achievementIds: [...new Set(achievementIds)],
-      ribbonKeys: [...new Set(ribbonKeys)],
-      masterySigns,
-      moeMarks
+      ribbonKeys: [...new Set(ribbonKeys)]
     });
   } catch {
     gameAssets.current = null;

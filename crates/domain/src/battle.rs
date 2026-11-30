@@ -193,26 +193,6 @@ impl ShipInfo {
     }
 }
 
-/// One Mark of Excellence (卓越印记) of a ship, per the client's
-/// `markOfExcellence` entity.
-/// A single Mark of Excellence grade, sourced from Vortex.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MoeMark {
-    pub grade: i64,
-    pub percent: Option<f64>,
-    pub battles_left: Option<i64>,
-    pub received_date: Option<i64>,
-}
-
-/// Personal and division Marks of Excellence for one ship.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MarkOfExcellence {
-    pub personal: Option<MoeMark>,
-    pub division: Option<MoeMark>,
-}
-
 /// One participant in a battle, including identity, ship and statistics.
 ///
 /// `account_id` is `None` until a statistics provider resolves the player;
@@ -227,10 +207,7 @@ pub struct Participant {
     pub clan_tag: Option<String>,
     /// Server-side clan tag color (`clanExtended.color` in the client).
     pub clan_color: Option<i64>,
-    /// Mastery badge sign (`No_Sign`, `Sign_1`, ...), Vortex only.
-    pub mastery_sign: Option<String>,
-    /// The ship's Marks of Excellence, Vortex only.
-    pub mark_of_excellence: Option<MarkOfExcellence>,
+
     pub watch_status: WatchStatus,
     pub is_hidden: bool,
     pub stats: PlayerStats,
@@ -252,8 +229,7 @@ impl Participant {
             server,
             clan_tag: None,
             clan_color: None,
-            mastery_sign: None,
-            mark_of_excellence: None,
+
             watch_status: WatchStatus::None,
             is_hidden: false,
             stats: PlayerStats::unavailable(),

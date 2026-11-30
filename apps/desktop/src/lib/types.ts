@@ -34,26 +34,12 @@ export interface ShipDto {
   nation: string;
 }
 
-/** One Mark of Excellence (卓越印记) of a ship. */
-export interface MoeMarkDto {
-  grade: number;
-  percent: number | null;
-  battlesLeft: number | null;
-  receivedDate: number | null;
-}
-
-export interface MarkOfExcellenceDto {
-  personal: MoeMarkDto | null;
-  division: MoeMarkDto | null;
-}
 
 export interface PlayerDto {
   accountId: number | null;
   name: string;
   clanTag: string | null;
   clanColor: number | null;
-  masterySign: string | null;
-  markOfExcellence: MarkOfExcellenceDto | null;
   relation: string;
   server: string;
   ship: ShipDto;
@@ -324,8 +310,6 @@ export interface BattleResultPlayerDto {
   name: string;
   clanTag: string | null;
   clanColor: number | null;
-  masterySign: string | null;
-  markOfExcellence: MarkOfExcellenceDto | null;
   teamId: number;
   divisionId: number | null;
   ally: boolean;
@@ -385,21 +369,11 @@ export interface GameAssetsDto {
   achievementIcon: GameAssetDto | null;
   achievementIcons: Record<string, GameAssetDto>;
   achievementNames: Record<string, string>;
-  masteryIcons: Record<string, GameAssetDto>;
-  moeIcons: Record<string, GameAssetDto>;
   texts: Record<string, string>;
-}
-
-export interface MoeAssetRequest {
-  division: boolean;
-  grade: number;
-  nation: string;
 }
 
 export interface GameAssetsRequest {
   shipIds: number[];
   achievementIds: number[];
   ribbonKeys: string[];
-  masterySigns: string[];
-  moeMarks: MoeAssetRequest[];
 }

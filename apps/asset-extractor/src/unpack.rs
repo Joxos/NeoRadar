@@ -98,39 +98,12 @@ const TEXT_KEYS: &[&str] = &[
     "IDS_AUTOREPLENISHMENT_ECOBOOSTS_PBS",
 ];
 
-/// Tooltip strings of the MoE/mastery badges
-/// (`TooltipMarkOfExcellencePersonal`/`TooltipMastery` templates).
-const TOOLTIP_TEXT_KEYS: &[&str] = &[
-    "IDS_EXCELLENCE_MARK_SUBHEADER",
-    "IDS_EXCELLENCE_MARK_HEADER_MARK_1",
-    "IDS_EXCELLENCE_MARK_HEADER_MARK_2",
-    "IDS_EXCELLENCE_MARK_HEADER_MARK_3",
-    "IDS_EXCELLENCE_MARK_OBTAINED",
-    "IDS_EXCELLENCE_MARK_RESTRICTIONS",
-    "IDS_MARK_OF_EXCELLENCE_STATUS_OBTAINED",
-    "IDS_MARK_OF_EXCELLENCE_STATUS_NOT_OBTAINED",
-    "IDS_MARK_OF_EXCELLENCE_RECEIVE_DATE",
-    "IDS_MARK_OF_EXCELLENCE_STATUS_QUALIFICATION_HEADER",
-    "IDS_MARK_OF_EXCELLENCE_STATUS_QUALIFICATION_SUBHEADER",
-    "IDS_MASTERY_GRADE_SUBHEADER",
-    "IDS_MASTERY_GRADE_HEADER_NO_SIGN",
-    "IDS_MASTERY_GRADE_HEADER_SIGN_1",
-    "IDS_MASTERY_GRADE_HEADER_SIGN_2",
-    "IDS_MASTERY_GRADE_HEADER_SIGN_3",
-    "IDS_MASTERY_GRADE_HEADER_SIGN_M",
-    "IDS_MASTERY_GRADE_BATTLE_CONDITION",
-    "IDS_MASTERY_SYSTEM_DESCRIPTION",
-    "IDS_MASTERY_STATUS_OBTAINED",
-];
-
 /// Client directories mirrored into the bundle as a whole.
 const MIRRORED_DIRS: &[&str] = &[
     "gui/ship_icons",
     "gui/ship_dead_icons",
     "gui/ribbons",
     "gui/achievements",
-    "gui/mastery_system",
-    "gui/ship_achievements",
 ];
 
 /// Client directories where only some files are needed.
@@ -264,7 +237,7 @@ pub(crate) fn extract(game_root: &Path, out: &Path) -> Result<Summary, ExtractEr
             texts.insert(key.clone(), text.clone());
         }
     }
-    for key in TOOLTIP_TEXT_KEYS.iter().chain(TEXT_KEYS) {
+    for key in TEXT_KEYS {
         if let Some(text) = localization.get(*key) {
             texts.insert((*key).to_string(), text.clone());
         }

@@ -143,8 +143,6 @@
         name: player.name,
         clanTag: player.clanTag,
         clanColor: player.clanColor,
-        masterySign: player.masterySign,
-        markOfExcellence: player.markOfExcellence,
         relation: player.selfPlayer ? 'self' : player.ally ? 'ally' : 'enemy',
         server: rosterPlayers[0]?.server ?? '',
         ship: player.ship,

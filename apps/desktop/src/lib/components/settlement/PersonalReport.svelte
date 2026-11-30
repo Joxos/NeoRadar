@@ -14,7 +14,7 @@
   import AchievementBadge from './AchievementBadge.svelte';
   import CurrencyIcon from './CurrencyIcon.svelte';
   import RibbonTile from './RibbonTile.svelte';
-  import ShipBadge from './ShipBadge.svelte';
+
   import ShipSilhouette from './ShipSilhouette.svelte';
 
   let { results }: { results: BattleResultsDto } = $props();
@@ -112,15 +112,7 @@
             <CurrencyIcon kind="freeXp" size={24} />
             <span class="earning-label">{gt('IDS_CURRENCY_FREE_XP')}</span>
           </div>
-          {#if selfPlayer?.markOfExcellence?.personal}
-            <ShipBadge kind="moe" mark={selfPlayer.markOfExcellence.personal} />
-          {/if}
-          {#if selfPlayer?.markOfExcellence?.division}
-            <ShipBadge kind="division" mark={selfPlayer.markOfExcellence.division} />
-          {/if}
-          {#if selfPlayer?.masterySign && selfPlayer.masterySign !== 'No_Sign'}
-            <ShipBadge kind="mastery" sign={selfPlayer.masterySign} />
-          {/if}
+
           {#each selfPlayer?.achievements ?? [] as achievement (achievement.id)}
             <AchievementBadge {achievement} />
           {/each}

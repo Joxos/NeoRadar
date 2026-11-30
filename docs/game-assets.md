@@ -1,6 +1,6 @@
 # 游戏资产：一个抽取应用、一个目录、一个接口
 
-游戏内资产（船剪影、舰种/勋带/成就/精通/卓越印记图标、船只目录、客户端文案）一律由**一个抽取应用**从客户端抽出到**一个目录**，桌面程序只通过**一个接口**读取。运行时不再打开 `res_packages`，也不在代码里写任何游戏文案或船名。
+游戏内资产（船剪影、舰种/勋带/成就图标、船只目录、客户端文案）一律由**一个抽取应用**从客户端抽出到**一个目录**，桌面程序只通过**一个接口**读取。运行时不再打开 `res_packages`，也不在代码里写任何游戏文案或船名。
 
 ```text
 游戏安装 (bin/<build>/idx + res_packages)          ← 只有抽取器读
@@ -29,8 +29,8 @@ cargo run -p neoradar-asset-extractor -- --game-root <dir> --out <bundle dir>
 
 - 只读客户端：`game_info.xml`（build）、`bin/<build>/idx/{gui,system_data}.idx`、`res_packages`、`res/texts/<locale>/LC_MESSAGES/global.mo`。
 - 每次抽取先删除 `<out>/gui`，避免残留已下架船只的图标；`manifest.json` 整体重写。
-- 输出摘要（本机 15.10 CN 客户端实测）：1246 艘船、437 个成就、52 条文案、3134 个文件、约 11.5 MB。
-- 镜像的客户端目录：`gui/ship_icons`、`gui/ship_dead_icons`、`gui/ribbons`、`gui/achievements`、`gui/mastery_system`、`gui/ship_achievements`，以及 `gui/fla/minimap/ship_icons/minimap_*`、`gui/service_kit/battle_results/icon_stat_*`。
+- 输出摘要（本机 15.10 CN 客户端实测）：1246 艘船、437 个成就、567 条文案、3094 个文件、约 11.4 MB。
+- 镜像的客户端目录：`gui/ship_icons`、`gui/ship_dead_icons`、`gui/ribbons`、`gui/achievements`，以及 `gui/fla/minimap/ship_icons/minimap_*`、`gui/service_kit/battle_results/icon_stat_*`。
 
 ## 2. 产物目录
 
@@ -59,7 +59,7 @@ cargo run -p neoradar-asset-extractor -- --game-root <dir> --out <bundle dir>
 - `ships.<id>.index` 同时决定图标路径 `gui/ship_icons/<index>.png` 与 `gui/ship_dead_icons/<index>.png`。
 - 运行时 UI 只查 `texts`：`gameText(key)` / `gt(key)`，缺失时留空（不合成游戏文案）。
 - `achievements.<id>.uiName` 决定成就图标路径 `gui/achievements/icon_achievement_<uiName>.png`，`name` 是本地化名。
-- `texts` 收录结算四页要打印的客户端文案：`IDS_BATTLE_STATS_*`（战报行、被击毁整族等）、`IDS_RIBBON_RIBBON_*` / `IDS_RIBBON_SUBRIBBON_*`（勋带名）、`IDS_SPACES/*`（地图名），以及徽章/精通 tooltip、结果标题、舰种、战斗类型、经济页行名等散装 key（本机 15.10 共 587 条）。
+- `texts` 收录结算四页要打印的客户端文案：`IDS_BATTLE_STATS_*`（战报行、被击毁整族等）、`IDS_RIBBON_RIBBON_*` / `IDS_RIBBON_SUBRIBBON_*`（勋带名）、`IDS_SPACES/*`（地图名），以及结果标题、舰种、战斗类型、经济页行名等散装 key（本机 15.10 共 567 条）。
 - 客户端没有的 id（如 `IDS_BATTLE_STATS_DAMAGED_BY_12/15–19` 等）界面回退同族 `_0` 或留空，不自行拼句、不写死中文。
 - 仍未抽的少量文案：队伍表头排序提示、"火炮"汇总行、空状态说明等——它们在客户端 `global.mo` 里没有可直接对应的独立 key（搜索验证），属于应用自有文案，保留在前端代码里。
 - 格式定义与读取在 `crates/game-assets`（包 `neoradar-game-assets`），`schema` 不匹配会拒绝加载。

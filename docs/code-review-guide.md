@@ -168,7 +168,7 @@ main.rs
 
 1. `crates/domain/src/lib.rs`（导出面）。
 2. `crates/domain/src/stats.rs`：`StatValue`、`AccountStats`、`PlayerStats`。
-3. `crates/domain/src/battle.rs`：`Battle`、`Participant`、`Relation`、`Server`、`ShipInfo`、`ShipClass`、`MarkOfExcellence`。
+3. `crates/domain/src/battle.rs`：`Battle`、`Participant`、`Relation`、`Server`、`ShipInfo`、`ShipClass`。
 4. `crates/domain/src/battlefield.rs`：分队、排序、聚合。
 5. `crates/domain/src/watch.rs`。
 6. 逐段读文件内 `#[cfg(test)]`，特别关注 `hidden_players_do_not_move_the_average`、`teams_follow_the_original_aperadar_order`。
@@ -219,7 +219,7 @@ main.rs
 2. `crates/providers/src/http.rs`（141 行）：`RateLimiter`、重试、退避、超时、状态码、代理、User-Agent。
 3. `crates/providers/src/common.rs`：URL 构造、`winrate`/`average`。
 4. `crates/providers/src/wg.rs`：envelope、account/ship/clan 映射、hidden。
-5. `crates/providers/src/vortex.rs`（453 行）：search/account/clan/ship、MoE、`JoinSet` 并发、错误路径。
+5. `crates/providers/src/vortex.rs`：search/account/clan/ship、`JoinSet` 并发、错误路径。
 6. `crates/providers/src/fallback.rs`：WG → Vortex 的回退条件与错误合并。
 7. `crates/providers/tests/providers.rs`：fixture 映射、hidden、fallback。
 
@@ -451,7 +451,7 @@ git grep -n -E 'innerHTML|{@html}|eval\(|new Function' -- '*.svelte' '*.ts'
 | `apps/desktop/src-tauri/src/contracts.rs` | 610 | Rust DTO ↔ 手写 TS 契约，字段漂移风险 |
 | `apps/desktop/src/lib/state/battleSession.svelte.ts` | 451 | 事件/加载/结算/预览的状态竞态 |
 | `apps/asset-extractor/src/unpack.rs` + `crates/infrastructure/src/game_assets.rs` | ≈900 | 不可信二进制解析、文件镜像、路径校验、缓存、base64 内存 |
-| `crates/providers/src/vortex.rs` | 453 | 并发、错误、MoE/隐藏数据 |
+| `crates/providers/src/vortex.rs` | 453 | 并发、错误、隐藏数据 |
 | `crates/providers/src/wg.rs` | 411 | envelope、批量映射、hidden |
 | `crates/infrastructure/src/arena.rs` | 353 | 文件格式/半写入/目录扫描 |
 | `apps/desktop/src-tauri/src/orchestrator.rs` | 212 | 加载状态机、provider 选择、错误映射 |

@@ -3,8 +3,8 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use neoradar_domain::{
-    AccountStats, Battlefield, MarkOfExcellence, Participant, PlayerStats, ShipInfo, ShipStats,
-    StatValue, TeamAggregate,
+    AccountStats, Battlefield, Participant, PlayerStats, ShipInfo, ShipStats, StatValue,
+    TeamAggregate,
 };
 use neoradar_infrastructure::{
     BattleAchievement, BattleEconomy, BattleResultPlayer, BattleResults, SelfReport,
@@ -96,8 +96,6 @@ pub struct PlayerDto {
     pub name: String,
     pub clan_tag: Option<String>,
     pub clan_color: Option<i64>,
-    pub mastery_sign: Option<String>,
-    pub mark_of_excellence: Option<MarkOfExcellence>,
     pub relation: String,
     pub server: String,
     pub ship: ShipDto,
@@ -113,8 +111,6 @@ impl PlayerDto {
             name: participant.name.clone(),
             clan_tag: participant.clan_tag.clone(),
             clan_color: participant.clan_color,
-            mastery_sign: participant.mastery_sign.clone(),
-            mark_of_excellence: participant.mark_of_excellence.clone(),
             relation: participant.relation.code().to_string(),
             server: participant.server.code().to_string(),
             ship: ShipDto::from_ship(&participant.ship),
@@ -155,8 +151,6 @@ pub struct BattleResultPlayerDto {
     pub clan_tag: Option<String>,
     /// Server-side clan tag color, joined in from the live roster when known.
     pub clan_color: Option<i64>,
-    pub mastery_sign: Option<String>,
-    pub mark_of_excellence: Option<MarkOfExcellence>,
     pub team_id: u32,
     pub division_id: Option<i64>,
     pub ally: bool,
@@ -181,7 +175,7 @@ pub struct BattleResultPlayerDto {
     pub achievements: Vec<BattleAchievement>,
 }
 
-type RosterExtras = HashMap<i64, (Option<i64>, Option<String>, Option<MarkOfExcellence>)>;
+type RosterExtras = HashMap<i64, Option<i64>>;
 
 impl BattleResultsDto {
     pub fn from_results(
@@ -209,26 +203,15 @@ impl BattleResultsDto {
             .clone()
             .or_else(|| current.map(|battlefield| battlefield.battle_type.clone()));
 
-        // The replay has no clan color / mastery / MoE; join them in from the
-        // live roster (the same providers that feed the main screen).
+        // The replay has no clan color; join it in from the live roster (the
+        // same providers that feed the main screen).
         let roster_extras: RosterExtras = current
             .map(|battlefield| {
                 battlefield
                     .allies
                     .iter()
                     .chain(battlefield.enemies.iter())
-                    .filter_map(|player| {
-                        player.account_id.map(|id| {
-                            (
-                                id,
-                                (
-                                    player.clan_color,
-                                    player.mastery_sign.clone(),
-                                    player.mark_of_excellence.clone(),
-                                ),
-                            )
-                        })
-                    })
+                    .filter_map(|player| player.account_id.map(|id| (id, player.clan_color)))
                     .collect()
             })
             .unwrap_or_default();
@@ -280,14 +263,12 @@ fn map_player(
     let ally = self_team_id
         .map(|team| player.team_id == team)
         .unwrap_or(player.team_id == 0);
-    let extras = roster_extras.get(&player.account_id).cloned();
+    let extras = roster_extras.get(&player.account_id).copied().flatten();
     BattleResultPlayerDto {
         account_id: player.account_id,
         name: player.name,
         clan_tag: player.clan_tag,
-        clan_color: extras.as_ref().and_then(|extra| extra.0),
-        mastery_sign: extras.as_ref().and_then(|extra| extra.1.clone()),
-        mark_of_excellence: extras.and_then(|extra| extra.2),
+        clan_color: extras,
         team_id: player.team_id,
         division_id: player.division_id,
         ally,

@@ -25,7 +25,7 @@ pub use arena::{
 };
 pub use file_source::FileBattleSource;
 pub use game_assets::{
-    GameAsset, GameAssetStore, GameAssetsDto, GameAssetsError, GameAssetsRequest, MoeAssetRequest,
+    GameAsset, GameAssetStore, GameAssetsDto, GameAssetsError, GameAssetsRequest,
 };
 pub use neoradar_game_assets::{AssetBundle, BundleError, BundleManifest};
 pub use paths::{ensure_user_data_dir, settings_file, user_data_dir, watchlist_file};

@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use neoradar_infrastructure::{GameAssetStore, GameAssetsRequest, MoeAssetRequest};
+use neoradar_infrastructure::{GameAssetStore, GameAssetsRequest};
 
 fn main() {
     let root = std::env::args()
@@ -43,12 +43,6 @@ fn main() {
         ship_ids: ship_ids.clone(),
         achievement_ids,
         ribbon_keys: vec!["RIBBON_FRAG".into(), "RIBBON_MAIN_CALIBER".into()],
-        mastery_signs: vec!["Sign_1".into(), "No_Sign".into()],
-        moe_marks: vec![MoeAssetRequest {
-            division: false,
-            grade: 2,
-            nation: "usa".into(),
-        }],
     });
 
     println!(
@@ -77,11 +71,7 @@ fn main() {
         dto.achievement_icons.keys().collect::<Vec<_>>()
     );
     println!("achievement names: {:?}", dto.achievement_names);
-    println!(
-        "mastery icons: {:?}",
-        dto.mastery_icons.keys().collect::<Vec<_>>()
-    );
-    println!("moe icons: {:?}", dto.moe_icons.keys().collect::<Vec<_>>());
+
     println!(
         "texts: {:?}",
         dto.texts

@@ -1,6 +1,6 @@
 # neoradar-domain
 
-NeoRadar 的纯领域模型。这里只描述“战斗是什么”，不处理文件、网络、Tauri、设置或 UI。
+战舰世界的数据模型。
 
 ## 职责
 
@@ -13,7 +13,7 @@ NeoRadar 的纯领域模型。这里只描述“战斗是什么”，不处理�
 
 | 文件 | 内容 |
 | --- | --- |
-| `battle.rs` | `Server`、`Relation`、`ShipClass`、`ShipNameLanguage`、`ShipInfo`、`Participant`、`Battle`，以及卓越印记类型 |
+| `battle.rs` | 服务器字样和主机枚举`Server`、`Relation`、`ShipClass`、`ShipNameLanguage`、`ShipInfo`、`Participant`、`Battle` |
 | `battlefield.rs` | `Battlefield`、`TeamAggregate`；按原 ApeRadar 规则分阵营、排序和求平均 |
 | `stats.rs` | `StatValue`、`AccountStats`、`ShipStats`、`PlayerStats` |
 | `watch.rs` | `WatchStatus`（本地关注标记） |
